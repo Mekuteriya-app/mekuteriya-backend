@@ -1,0 +1,17 @@
+[project]
+name = "mekuteriya-backend"
+version = "0.1.0"
+description = "API server for the Mekuteriya app: accounts, saints, churches and reminders."
+readme = "README.md"
+authors = [
+    { name = "Eden Neker", email = "eden22neker@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = []
+
+[project.scripts]
+mekuteriya-backend = "mekuteriya_backend:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
