@@ -7,6 +7,10 @@ from alembic import context
 
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.database import Base
+from mekuteriya_backend.models import User # noqa: F401
+
+
+
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.
