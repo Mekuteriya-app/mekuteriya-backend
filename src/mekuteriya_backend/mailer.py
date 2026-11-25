@@ -23,3 +23,13 @@ def send_sign_up_code(to: str, code: str) -> None:
         f"Your Mekuteriya sign-up code is {code}.\n\n"
         "It expires in 10 minutes. If you didn't sign up, ignore this email.",
     )
+
+
+def send_password_reset_code(to: str, code: str) -> None:
+    send_email(
+        to,
+        "Reset your Mekuteriya password",
+        f"Your Mekuteriya password reset code is {code}.\n\n"
+        "It expires in 10 minutes. If you didn't ask to reset your password, "
+        "ignore this email. Your password stays the same.",
+    )

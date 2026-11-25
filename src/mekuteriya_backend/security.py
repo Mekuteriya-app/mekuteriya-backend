@@ -8,6 +8,9 @@ from pwdlib import PasswordHash
 from mekuteriya_backend.config import settings
 
 JWT_ALGORITHM = "HS256"
+ACCESS_TOKEN = "access"
+RESET_TOKEN = "password_reset"
+RESET_TOKEN_LIFETIME = timedelta(minutes=15)
 
 _hasher = PasswordHash.recommended()
 DUMMY_HASH = _hasher.hash("not-a-real-password")
@@ -25,19 +28,39 @@ def generate_code() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
-def create_access_token(user_id: uuid.UUID) -> str:
+def _create_token(user_id: uuid.UUID, token_type: str, lifetime: timedelta) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
+        "type": token_type,
         "iat": now,
-        "exp": now + timedelta(days=settings.access_token_lifetime_days),
+        "exp": now + lifetime,
     }
     return jwt.encode(payload, settings.jwt_secret, algorithm=JWT_ALGORITHM)
 
 
-def read_access_token(token: str) -> uuid.UUID | None:
+def _read_token(token: str, token_type: str) -> uuid.UUID | None:
     try:
         payload = jwt.decode(token, settings.jwt_secret, algorithms=[JWT_ALGORITHM])
+        if payload.get("type") != token_type:
+            return None
         return uuid.UUID(payload["sub"])
     except (jwt.InvalidTokenError, KeyError, ValueError):
         return None
+
+
+def create_access_token(user_id: uuid.UUID) -> str:
+    lifetime = timedelta(days=settings.access_token_lifetime_days)
+    return _create_token(user_id, ACCESS_TOKEN, lifetime)
+
+
+def read_access_token(token: str) -> uuid.UUID | None:
+    return _read_token(token, ACCESS_TOKEN)
+
+
+def create_reset_token(user_id: uuid.UUID) -> str:
+    return _create_token(user_id, RESET_TOKEN, RESET_TOKEN_LIFETIME)
+
+
+def read_reset_token(token: str) -> uuid.UUID | None:
+    return _read_token(token, RESET_TOKEN)

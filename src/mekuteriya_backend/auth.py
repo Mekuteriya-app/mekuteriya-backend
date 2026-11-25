@@ -1,26 +1,31 @@
 from datetime import datetime, timedelta, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import get_current_user
-from mekuteriya_backend.mailer import send_sign_up_code
-from mekuteriya_backend.models import PendingSignUp, User
+from mekuteriya_backend.mailer import send_password_reset_code, send_sign_up_code
+from mekuteriya_backend.models import PasswordReset, PendingSignUp, User
 from mekuteriya_backend.schemas import (
     AuthResponse,
     ConfirmSignUpRequest,
     EmailRequest,
+    ResetPasswordRequest,
+    ResetTokenResponse,
     SignInRequest,
     SignUpRequest,
     UserOut,
+    VerifyResetCodeRequest,
 )
 from mekuteriya_backend.security import (
     DUMMY_HASH,
     create_access_token,
+    create_reset_token,
     generate_code,
     hash_password,
+    read_reset_token,
     verify_password,
 )
 
@@ -31,6 +36,7 @@ CODE_LIFETIME = timedelta(minutes=10)
 WRONG_CODE = "The code is wrong."
 CODE_EXPIRED = "The code has expired. Request a new one."
 WRONG_SIGN_IN = "The email or password is incorrect."
+RESET_EXPIRED = "This password reset has expired. Start again."
 
 
 def _auth_response(user: User) -> AuthResponse:
@@ -40,12 +46,25 @@ def _auth_response(user: User) -> AuthResponse:
     )
 
 
-def _start_code(pending: PendingSignUp) -> str:
+def _start_code(row: PendingSignUp | PasswordReset) -> str:
     code = generate_code()
-    pending.code_hash = hash_password(code)
-    pending.expires_at = datetime.now(timezone.utc) + CODE_LIFETIME
-    pending.attempts = 0
+    row.code_hash = hash_password(code)
+    row.expires_at = datetime.now(timezone.utc) + CODE_LIFETIME
+    row.attempts = 0
     return code
+
+
+def _check_code(row: PendingSignUp | PasswordReset, code: str, db: Session) -> None:
+    if (
+        row.expires_at < datetime.now(timezone.utc)
+        or row.attempts >= MAX_CODE_ATTEMPTS
+    ):
+        raise HTTPException(status.HTTP_410_GONE, CODE_EXPIRED)
+
+    if not verify_password(code, row.code_hash):
+        row.attempts += 1
+        db.commit()
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CODE)
 
 
 @router.post("/sign-up", status_code=status.HTTP_204_NO_CONTENT)
@@ -68,7 +87,11 @@ def sign_up(body: SignUpRequest, db: Session = Depends(get_db)) -> None:
 
 
 @router.post("/resend-sign-up-code", status_code=status.HTTP_204_NO_CONTENT)
-def resend_sign_up_code(body: EmailRequest, db: Session = Depends(get_db)) -> None:
+def resend_sign_up_code(
+    body: EmailRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> None:
     email = body.email.lower()
     pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == email))
     if pending is None:
@@ -76,7 +99,7 @@ def resend_sign_up_code(body: EmailRequest, db: Session = Depends(get_db)) -> No
     code = _start_code(pending)
     db.commit()
 
-    send_sign_up_code(email, code)
+    background_tasks.add_task(send_sign_up_code, email, code)
 
 
 @router.post("/confirm-sign-up")
@@ -87,17 +110,7 @@ def confirm_sign_up(
     pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == email))
     if pending is None:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CODE)
-
-    if (
-        pending.expires_at < datetime.now(timezone.utc)
-        or pending.attempts >= MAX_CODE_ATTEMPTS
-    ):
-        raise HTTPException(status.HTTP_410_GONE, CODE_EXPIRED)
-
-    if not verify_password(body.code, pending.code_hash):
-        pending.attempts += 1
-        db.commit()
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CODE)
+    _check_code(pending, body.code, db)
 
     user = User(email=email, password_hash=pending.password_hash)
     db.add(user)
@@ -123,3 +136,58 @@ def sign_in(body: SignInRequest, db: Session = Depends(get_db)) -> AuthResponse:
 @router.get("/me")
 def me(user: User = Depends(get_current_user)) -> UserOut:
     return UserOut.model_validate(user)
+
+
+@router.post("/forgot-password", status_code=status.HTTP_204_NO_CONTENT)
+def forgot_password(
+    body: EmailRequest,
+    background_tasks: BackgroundTasks,
+    db: Session = Depends(get_db),
+) -> None:
+    email = body.email.lower()
+    user = db.scalar(select(User).where(User.email == email))
+    if user is None:
+        return
+
+    reset = db.scalar(select(PasswordReset).where(PasswordReset.user_id == user.id))
+    if reset is None:
+        reset = PasswordReset(user_id=user.id)
+        db.add(reset)
+    code = _start_code(reset)
+    reset.verified_at = None
+    db.commit()
+
+    background_tasks.add_task(send_password_reset_code, email, code)
+
+
+@router.post("/verify-reset-code")
+def verify_reset_code(
+    body: VerifyResetCodeRequest, db: Session = Depends(get_db)
+) -> ResetTokenResponse:
+    email = body.email.lower()
+    reset = db.scalar(select(PasswordReset).join(User).where(User.email == email))
+    if reset is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CODE)
+    _check_code(reset, body.code, db)
+
+    reset.verified_at = datetime.now(timezone.utc)
+    db.commit()
+    return ResetTokenResponse(reset_token=create_reset_token(reset.user_id))
+
+
+@router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
+def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)) -> None:
+    user_id = read_reset_token(body.reset_token)
+    reset = (
+        db.scalar(select(PasswordReset).where(PasswordReset.user_id == user_id))
+        if user_id
+        else None
+    )
+    if reset is None or reset.verified_at is None:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, RESET_EXPIRED)
+
+    user = db.get_one(User, reset.user_id)
+    user.password_hash = hash_password(body.password)
+    db.delete(reset)
+    db.commit()
+    
