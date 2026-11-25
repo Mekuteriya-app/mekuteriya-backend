@@ -22,3 +22,15 @@ class UserOut(BaseModel):
 
     id: uuid.UUID
     email: str
+
+
+
+class SignInRequest(BaseModel):
+    email: EmailStr
+    password: str = Field(max_length=128)
+
+
+class AuthResponse(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
+    user: UserOut

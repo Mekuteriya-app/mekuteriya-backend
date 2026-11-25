@@ -8,5 +8,7 @@ class Settings(BaseSettings):
     smtp_port: int = 465
     smtp_username: str
     smtp_password: str
+    jwt_secret:str
+    access_token_lifetime_days: int = 30
 
 settings = Settings()
