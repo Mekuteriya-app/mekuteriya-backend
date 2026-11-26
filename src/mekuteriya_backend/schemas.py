@@ -50,6 +50,11 @@ class ResetPasswordRequest(BaseModel):
     reset_token: str
     password: str = Field(min_length=8, max_length=128)
 
+
 class ChangePasswordRequest(BaseModel):
     current_password: str = Field(max_length=128)
     new_password: str = Field(min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    password: str = Field(max_length=128)

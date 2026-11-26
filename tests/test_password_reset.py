@@ -1,0 +1,73 @@
+from conftest import bearer, wait, wrong_code
+
+EMAIL = "abebe@example.com"
+NEW_PASSWORD = "new-password-2"
+
+
+def forgot(client, email=EMAIL):
+    return client.post("/auth/forgot-password", json={"email": email})
+
+
+def verify(client, code, email=EMAIL):
+    return client.post("/auth/verify-reset-code", json={"email": email, "code": code})
+
+
+def reset(client, reset_token, password=NEW_PASSWORD):
+    return client.post(
+        "/auth/reset-password", json={"reset_token": reset_token, "password": password}
+    )
+
+
+def test_full_reset_flow(client, outbox, sign_up, sign_in):
+    old_token = sign_up()
+
+    assert forgot(client).status_code == 204
+    response = verify(client, outbox.last_code(EMAIL))
+    assert response.status_code == 200
+    reset_token = response.json()["reset_token"]
+
+    assert reset(client, reset_token).status_code == 204
+    assert outbox.kinds(EMAIL)[-1] == "changed"
+
+    # every old session is ended, and only the new password works
+    assert client.get("/auth/me", headers=bearer(old_token)).status_code == 401
+    assert client.post(
+        "/auth/sign-in", json={"email": EMAIL, "password": "correct-horse-1"}
+    ).status_code == 401
+    sign_in(password=NEW_PASSWORD)
+
+
+def test_unknown_email_gets_204_and_no_email(client, outbox):
+    assert forgot(client, email="nobody@example.com").status_code == 204
+    assert outbox.emails == []
+
+
+def test_wrong_code_is_400(client, outbox, sign_up):
+    sign_up()
+    forgot(client)
+    assert verify(client, wrong_code(outbox.last_code(EMAIL))).status_code == 400
+
+
+def test_new_forgot_password_cancels_the_verified_code(client, outbox, sign_up, db):
+    sign_up()
+    forgot(client)
+    reset_token = verify(client, outbox.last_code(EMAIL)).json()["reset_token"]
+    wait(db, 61)
+    forgot(client)  # a new code: the old verification no longer counts
+    assert reset(client, reset_token).status_code == 400
+
+
+def test_reset_token_works_only_once(client, outbox, sign_up):
+    sign_up()
+    forgot(client)
+    reset_token = verify(client, outbox.last_code(EMAIL)).json()["reset_token"]
+    assert reset(client, reset_token).status_code == 204
+    assert reset(client, reset_token).status_code == 400
+
+
+def test_reset_token_is_not_an_access_token(client, outbox, sign_up):
+    access_token = sign_up()
+    forgot(client)
+    reset_token = verify(client, outbox.last_code(EMAIL)).json()["reset_token"]
+    assert client.get("/auth/me", headers=bearer(reset_token)).status_code == 401
+    assert reset(client, access_token).status_code == 400

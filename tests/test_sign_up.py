@@ -1,0 +1,92 @@
+from datetime import datetime, timedelta, timezone
+
+from sqlalchemy import select, update
+
+from conftest import PASSWORD, bearer, wait, wrong_code
+from mekuteriya_backend.models import PendingSignUp
+
+EMAIL = "abebe@example.com"
+
+
+def start(client, email=EMAIL, password=PASSWORD):
+    return client.post("/auth/sign-up", json={"email": email, "password": password})
+
+
+def confirm(client, code, email=EMAIL):
+    return client.post("/auth/confirm-sign-up", json={"email": email, "code": code})
+
+
+def test_sign_up_sends_a_code_and_confirm_signs_in(client, outbox):
+    assert start(client).status_code == 204
+    assert outbox.kinds(EMAIL) == ["sign-up"]
+
+    response = confirm(client, outbox.last_code(EMAIL))
+    assert response.status_code == 200
+    body = response.json()
+    assert body["user"]["email"] == EMAIL
+    assert body["token_type"] == "bearer"
+    assert client.get("/auth/me", headers=bearer(body["access_token"])).status_code == 200
+
+
+def test_email_is_saved_in_lowercase(client, outbox):
+    start(client, email="Abebe@Example.COM")
+    response = confirm(client, outbox.last_code(EMAIL), email="ABEBE@example.com")
+    assert response.json()["user"]["email"] == EMAIL
+
+
+def test_short_password_and_bad_email_are_rejected(client):
+    assert start(client, password="short").status_code == 422
+    assert start(client, email="not-an-email").status_code == 422
+
+
+def test_existing_email_gets_409(client, sign_up):
+    sign_up()
+    assert start(client).status_code == 409
+
+
+def test_wrong_code_is_400_and_right_code_still_works(client, outbox):
+    start(client)
+    code = outbox.last_code(EMAIL)
+    wrong = wrong_code(code)
+    assert confirm(client, wrong).status_code == 400
+    assert confirm(client, code).status_code == 200
+
+
+def test_confirm_without_sign_up_is_400(client):
+    assert confirm(client, "123456").status_code == 400
+
+
+def test_five_wrong_codes_expire_the_code(client, outbox):
+    start(client)
+    code = outbox.last_code(EMAIL)
+    wrong = wrong_code(code)
+    for _ in range(5):
+        assert confirm(client, wrong).status_code == 400
+    assert confirm(client, code).status_code == 410
+
+
+def test_expired_code_is_410(client, outbox, db):
+    start(client)
+    db.execute(
+        update(PendingSignUp).values(
+            expires_at=datetime.now(timezone.utc) - timedelta(minutes=1)
+        )
+    )
+    db.commit()
+    assert confirm(client, outbox.last_code(EMAIL)).status_code == 410
+
+
+def test_resend_sends_a_new_code(client, outbox, db):
+    start(client)
+    wait(db, 61)
+    assert client.post("/auth/resend-sign-up-code", json={"email": EMAIL}).status_code == 204
+    assert outbox.kinds(EMAIL) == ["sign-up", "sign-up"]
+    pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == EMAIL))
+    assert pending is not None and pending.attempts == 0
+    assert confirm(client, outbox.last_code(EMAIL)).status_code == 200
+
+
+def test_resend_for_unknown_email_is_204_and_sends_nothing(client, outbox):
+    response = client.post("/auth/resend-sign-up-code", json={"email": "nobody@example.com"})
+    assert response.status_code == 204
+    assert outbox.emails == []
