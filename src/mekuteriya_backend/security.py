@@ -28,34 +28,43 @@ def generate_code() -> str:
     return f"{secrets.randbelow(1_000_000):06d}"
 
 
-def _create_token(user_id: uuid.UUID, token_type: str, lifetime: timedelta) -> str:
+def _create_token(
+    user_id: uuid.UUID, token_type: str, lifetime: timedelta, **extra: str
+) -> str:
     now = datetime.now(timezone.utc)
     payload = {
         "sub": str(user_id),
         "type": token_type,
         "iat": now,
         "exp": now + lifetime,
+        **extra,
     }
     return jwt.encode(payload, settings.jwt_secret, algorithm=JWT_ALGORITHM)
 
 
-def _read_token(token: str, token_type: str) -> uuid.UUID | None:
+def _read_token(token: str, token_type: str) -> dict | None:
     try:
         payload = jwt.decode(token, settings.jwt_secret, algorithms=[JWT_ALGORITHM])
-        if payload.get("type") != token_type:
-            return None
-        return uuid.UUID(payload["sub"])
-    except (jwt.InvalidTokenError, KeyError, ValueError):
+    except jwt.InvalidTokenError:
         return None
+    if payload.get("type") != token_type:
+        return None
+    return payload
 
 
-def create_access_token(user_id: uuid.UUID) -> str:
+def create_access_token(user_id: uuid.UUID, session_id: uuid.UUID) -> str:
     lifetime = timedelta(days=settings.access_token_lifetime_days)
-    return _create_token(user_id, ACCESS_TOKEN, lifetime)
+    return _create_token(user_id, ACCESS_TOKEN, lifetime, sid=str(session_id))
 
 
-def read_access_token(token: str) -> uuid.UUID | None:
-    return _read_token(token, ACCESS_TOKEN)
+def read_access_token(token: str) -> tuple[uuid.UUID, uuid.UUID] | None:
+    payload = _read_token(token, ACCESS_TOKEN)
+    if payload is None:
+        return None
+    try:
+        return uuid.UUID(payload["sub"]), uuid.UUID(payload["sid"])
+    except (KeyError, ValueError):
+        return None
 
 
 def create_reset_token(user_id: uuid.UUID) -> str:
@@ -63,4 +72,10 @@ def create_reset_token(user_id: uuid.UUID) -> str:
 
 
 def read_reset_token(token: str) -> uuid.UUID | None:
-    return _read_token(token, RESET_TOKEN)
+    payload = _read_token(token, RESET_TOKEN)
+    if payload is None:
+        return None
+    try:
+        return uuid.UUID(payload["sub"])
+    except (KeyError, ValueError):
+        return None

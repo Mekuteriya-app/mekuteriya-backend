@@ -1,13 +1,14 @@
 from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, status
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend.config import settings
 from mekuteriya_backend.database import get_db
-from mekuteriya_backend.dependencies import get_current_user
+from mekuteriya_backend.dependencies import get_current_session, get_current_user
 from mekuteriya_backend.mailer import send_password_reset_code, send_sign_up_code
-from mekuteriya_backend.models import PasswordReset, PendingSignUp, User
+from mekuteriya_backend.models import PasswordReset, PendingSignUp, User, UserSession
 from mekuteriya_backend.schemas import (
     AuthResponse,
     ChangePasswordRequest,
@@ -40,9 +41,22 @@ WRONG_SIGN_IN = "The email or password is incorrect."
 RESET_EXPIRED = "This password reset has expired. Start again."
 WRONG_CURRENT_PASSWORD = "The current password is wrong."
 
-def _auth_response(user: User) -> AuthResponse:
+
+def _start_session(user: User, db: Session) -> AuthResponse:
+    now = datetime.now(timezone.utc)
+    db.execute(
+        delete(UserSession).where(
+            UserSession.user_id == user.id, UserSession.expires_at < now
+        )
+    )
+    session = UserSession(
+        user_id=user.id,
+        expires_at=now + timedelta(days=settings.access_token_lifetime_days),
+    )
+    db.add(session)
+    db.commit()
     return AuthResponse(
-        access_token=create_access_token(user.id),
+        access_token=create_access_token(user.id, session.id),
         user=UserOut.model_validate(user),
     )
 
@@ -117,7 +131,7 @@ def confirm_sign_up(
     db.add(user)
     db.delete(pending)
     db.commit()
-    return _auth_response(user)
+    return _start_session(user, db)
 
 
 @router.post("/sign-in")
@@ -131,7 +145,7 @@ def sign_in(body: SignInRequest, db: Session = Depends(get_db)) -> AuthResponse:
     if not verify_password(body.password, user.password_hash):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, WRONG_SIGN_IN)
 
-    return _auth_response(user)
+    return _start_session(user, db)
 
 
 @router.get("/me")
@@ -189,6 +203,7 @@ def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)) ->
 
     user = db.get_one(User, reset.user_id)
     user.password_hash = hash_password(body.password)
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     db.delete(reset)
     db.commit()
 
@@ -196,6 +211,7 @@ def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)) ->
 @router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
 def change_password(
     body: ChangePasswordRequest,
+    session: UserSession = Depends(get_current_session),
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
@@ -203,6 +219,29 @@ def change_password(
         raise HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CURRENT_PASSWORD)
 
     user.password_hash = hash_password(body.new_password)
+    db.execute(
+        delete(UserSession).where(
+            UserSession.user_id == user.id, UserSession.id != session.id
+        )
+    )
+    db.commit()
+
+
+@router.post("/sign-out", status_code=status.HTTP_204_NO_CONTENT)
+def sign_out(
+    session: UserSession = Depends(get_current_session),
+    db: Session = Depends(get_db),
+) -> None:
+    db.delete(session)
+    db.commit()
+
+
+@router.post("/sign-out-everywhere", status_code=status.HTTP_204_NO_CONTENT)
+def sign_out_everywhere(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     db.commit()
 
 
