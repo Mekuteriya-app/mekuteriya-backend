@@ -10,6 +10,7 @@ from mekuteriya_backend.mailer import send_password_reset_code, send_sign_up_cod
 from mekuteriya_backend.models import PasswordReset, PendingSignUp, User
 from mekuteriya_backend.schemas import (
     AuthResponse,
+    ChangePasswordRequest,
     ConfirmSignUpRequest,
     EmailRequest,
     ResetPasswordRequest,
@@ -37,7 +38,7 @@ WRONG_CODE = "The code is wrong."
 CODE_EXPIRED = "The code has expired. Request a new one."
 WRONG_SIGN_IN = "The email or password is incorrect."
 RESET_EXPIRED = "This password reset has expired. Start again."
-
+WRONG_CURRENT_PASSWORD = "The current password is wrong."
 
 def _auth_response(user: User) -> AuthResponse:
     return AuthResponse(
@@ -190,4 +191,25 @@ def reset_password(body: ResetPasswordRequest, db: Session = Depends(get_db)) ->
     user.password_hash = hash_password(body.password)
     db.delete(reset)
     db.commit()
-    
+
+
+@router.post("/change-password", status_code=status.HTTP_204_NO_CONTENT)
+def change_password(
+    body: ChangePasswordRequest,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    if not verify_password(body.current_password, user.password_hash):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CURRENT_PASSWORD)
+
+    user.password_hash = hash_password(body.new_password)
+    db.commit()
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)
+def delete_account(
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+) -> None:
+    db.delete(user)
+    db.commit()
