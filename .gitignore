@@ -11,3 +11,6 @@ wheels/
 
 # Secrets (passwords, keys)
 .env
+
+# Source books (374 MB, read by the loader only, never committed)
+mekuteriya-books/

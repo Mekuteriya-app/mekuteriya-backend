@@ -5,7 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from mekuteriya_backend import auth
+from mekuteriya_backend import auth, saints
 from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 
 logging.basicConfig(
@@ -28,6 +28,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 
 app = FastAPI(title="Mekuteriya API", lifespan=lifespan)
 app.include_router(auth.router)
+app.include_router(saints.router)
 
 
 @app.get("/health")

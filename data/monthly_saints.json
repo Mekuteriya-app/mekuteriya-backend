@@ -1,0 +1,272 @@
+[
+  {
+    "id": "lideta",
+    "monthly_day": 1,
+    "name_am": "ልደታ ለማርያም",
+    "name_en": "Lideta Mariam",
+    "title_am": "የእመቤታችን ልደት",
+    "title_en": "Nativity of the Holy Virgin",
+    "major": true
+  },
+  {
+    "id": "thaddeus",
+    "monthly_day": 2,
+    "name_am": "ቅዱስ ታዴዎስ",
+    "name_en": "St. Thaddeus",
+    "title_am": "ሐዋርያ",
+    "title_en": "The Apostle",
+    "major": false
+  },
+  {
+    "id": "baata",
+    "monthly_day": 3,
+    "name_am": "በዓታ ለማርያም",
+    "name_en": "Ba'ata Mariam",
+    "title_am": "የእመቤታችን ወደ ቤተ መቅደስ መግባት",
+    "title_en": "Presentation of the Virgin",
+    "major": false
+  },
+  {
+    "id": "yohannes",
+    "monthly_day": 4,
+    "name_am": "ቅዱስ ዮሐንስ",
+    "name_en": "St. John",
+    "title_am": "ወንጌላዊ ወልደ ነጎድጓድ",
+    "title_en": "The Evangelist, Son of Thunder",
+    "major": false
+  },
+  {
+    "id": "gebre-menfes-kidus",
+    "monthly_day": 5,
+    "name_am": "አቡነ ገብረ መንፈስ ቅዱስ",
+    "name_en": "Abune Gebre Menfes Kidus",
+    "title_am": "ጻድቅ",
+    "title_en": "Righteous Father of the Desert",
+    "major": false
+  },
+  {
+    "id": "iyesus",
+    "monthly_day": 6,
+    "name_am": "ኢየሱስ",
+    "name_en": "Iyesus",
+    "title_am": "ጌታችን ኢየሱስ ክርስቶስ",
+    "title_en": "Our Lord Jesus Christ",
+    "major": false
+  },
+  {
+    "id": "selassie",
+    "monthly_day": 7,
+    "name_am": "ቅድስት ሥላሴ",
+    "name_en": "Holy Trinity",
+    "title_am": "አብ ወወልድ ወመንፈስ ቅዱስ",
+    "title_en": "Father, Son and Holy Spirit",
+    "major": true
+  },
+  {
+    "id": "kiros",
+    "monthly_day": 8,
+    "name_am": "አባ ኪሮስ",
+    "name_en": "Abba Kiros",
+    "title_am": "ጻድቅ",
+    "title_en": "Righteous Father",
+    "major": false
+  },
+  {
+    "id": "thomas",
+    "monthly_day": 9,
+    "name_am": "ቅዱስ ቶማስ",
+    "name_en": "St. Thomas",
+    "title_am": "ሐዋርያ",
+    "title_en": "The Apostle",
+    "major": false
+  },
+  {
+    "id": "meskel",
+    "monthly_day": 10,
+    "name_am": "በዓለ መስቀል",
+    "name_en": "Feast of the Cross",
+    "title_am": "ክቡር መስቀል",
+    "title_en": "The Precious Cross",
+    "major": false
+  },
+  {
+    "id": "hanna-iyakem",
+    "monthly_day": 11,
+    "name_am": "ሐና ወኢያቄም",
+    "name_en": "Sts. Hanna & Joachim",
+    "title_am": "የእመቤታችን ወላጆች",
+    "title_en": "Parents of the Holy Virgin",
+    "major": false
+  },
+  {
+    "id": "st-michael",
+    "monthly_day": 12,
+    "name_am": "ቅዱስ ሚካኤል",
+    "name_en": "St. Michael",
+    "title_am": "የምሕረትና የጥበቃ ሊቀ መላእክት",
+    "title_en": "Archangel of Mercy & Protection",
+    "major": true
+  },
+  {
+    "id": "egziabher-ab",
+    "monthly_day": 13,
+    "name_am": "እግዚአብሔር አብ",
+    "name_en": "God the Father",
+    "title_am": "ፈጣሬ ዓለማት",
+    "title_en": "Creator of All",
+    "major": true
+  },
+  {
+    "id": "aregawi",
+    "monthly_day": 14,
+    "name_am": "አቡነ አረጋዊ",
+    "name_en": "Abune Aregawi",
+    "title_am": "ከተስዓቱ ቅዱሳን",
+    "title_en": "One of the Nine Saints",
+    "major": false
+  },
+  {
+    "id": "kirkos",
+    "monthly_day": 15,
+    "name_am": "ቅዱስ ቂርቆስ",
+    "name_en": "St. Kirkos",
+    "title_am": "ከእናቱ ኢየሉጣ ጋር ሰማዕት",
+    "title_en": "Child martyr with his mother Iyeluta",
+    "major": false
+  },
+  {
+    "id": "kidane-mihret",
+    "monthly_day": 16,
+    "name_am": "ኪዳነ ምሕረት",
+    "name_en": "Kidane Mihret",
+    "title_am": "የምሕረት ቃል ኪዳን",
+    "title_en": "Covenant of Mercy",
+    "major": true
+  },
+  {
+    "id": "estifanos",
+    "monthly_day": 17,
+    "name_am": "ቅዱስ እስጢፋኖስ",
+    "name_en": "St. Stephen",
+    "title_am": "ቀዳሜ ሰማዕት",
+    "title_en": "The First Martyr",
+    "major": false
+  },
+  {
+    "id": "ewostatewos",
+    "monthly_day": 18,
+    "name_am": "አቡነ ኤዎስጣቴዎስ",
+    "name_en": "Abune Ewostatewos",
+    "title_am": "ጻድቅ",
+    "title_en": "Righteous Father",
+    "major": false
+  },
+  {
+    "id": "st-gabriel",
+    "monthly_day": 19,
+    "name_am": "ቅዱስ ገብርኤል",
+    "name_en": "St. Gabriel",
+    "title_am": "ብሥራታዊ መልአክ",
+    "title_en": "Archangel of the Annunciation",
+    "major": true
+  },
+  {
+    "id": "elias",
+    "monthly_day": 20,
+    "name_am": "ነቢዩ ኤልያስ",
+    "name_en": "Prophet Elijah",
+    "title_am": "ነቢይ",
+    "title_en": "The Prophet",
+    "major": false
+  },
+  {
+    "id": "st-mary",
+    "monthly_day": 21,
+    "name_am": "ቅድስት ድንግል ማርያም",
+    "name_en": "St. Mary",
+    "title_am": "ወላዲተ አምላክ",
+    "title_en": "Mother of God",
+    "major": true
+  },
+  {
+    "id": "st-uriel",
+    "monthly_day": 22,
+    "name_am": "ቅዱስ ዑራኤል",
+    "name_en": "St. Uriel",
+    "title_am": "ሊቀ መላእክት",
+    "title_en": "The Archangel",
+    "major": false
+  },
+  {
+    "id": "st-george",
+    "monthly_day": 23,
+    "name_am": "ቅዱስ ጊዮርጊስ",
+    "name_en": "St. George",
+    "title_am": "ልዳዊ ሰማዕት",
+    "title_en": "The Great Martyr",
+    "major": true
+  },
+  {
+    "id": "tekle-haymanot",
+    "monthly_day": 24,
+    "name_am": "አቡነ ተክለ ሃይማኖት",
+    "name_en": "Abune Tekle Haymanot",
+    "title_am": "ጻድቅ",
+    "title_en": "Righteous Father of Ethiopia",
+    "major": true
+  },
+  {
+    "id": "merkorios",
+    "monthly_day": 25,
+    "name_am": "ቅዱስ መርቆሬዎስ",
+    "name_en": "St. Mercurius",
+    "title_am": "ሰማዕት",
+    "title_en": "The Martyr",
+    "major": false
+  },
+  {
+    "id": "habte-mariam",
+    "monthly_day": 26,
+    "name_am": "አቡነ ሀብተ ማርያም",
+    "name_en": "Abune Habte Mariam",
+    "title_am": "ጻድቅ",
+    "title_en": "Righteous Father",
+    "major": false
+  },
+  {
+    "id": "medhane-alem",
+    "monthly_day": 27,
+    "name_am": "መድኃኔ ዓለም",
+    "name_en": "Medhane Alem",
+    "title_am": "የዓለም መድኃኒት",
+    "title_en": "Saviour of the World",
+    "major": true
+  },
+  {
+    "id": "amanuel",
+    "monthly_day": 28,
+    "name_am": "አማኑኤል",
+    "name_en": "Amanuel",
+    "title_am": "እግዚአብሔር ከእኛ ጋር",
+    "title_en": "God with Us",
+    "major": false
+  },
+  {
+    "id": "bale-wold",
+    "monthly_day": 29,
+    "name_am": "ባለ ወልድ",
+    "name_en": "Bale Wold",
+    "title_am": "የጌታችን ልደት",
+    "title_en": "Nativity of Our Lord",
+    "major": false
+  },
+  {
+    "id": "markos",
+    "monthly_day": 30,
+    "name_am": "ቅዱስ ማርቆስ",
+    "name_en": "St. Mark",
+    "title_am": "ወንጌላዊ",
+    "title_en": "The Evangelist",
+    "major": false
+  }
+]

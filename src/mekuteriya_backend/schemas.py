@@ -64,3 +64,48 @@ class GoogleSignInRequest(BaseModel):
 class DeleteAccountRequest(BaseModel):
     password: str | None = Field(default=None, max_length=128)
     google_id_token: str | None = Field(default=None, max_length=4096)
+
+
+# ---------- saints and the Synaxarium ----------
+
+
+class Localized(BaseModel):
+    """Text in both app languages. null = not available yet in that language."""
+
+    am: str | None
+    en: str | None
+
+
+class SaintOut(BaseModel):
+    id: str
+    monthly_day: int | None
+    name: Localized
+    title: Localized
+    about: Localized
+    image_url: str | None
+    major: bool
+
+
+class CommemorationSummary(BaseModel):
+    id: int
+    position: int
+    name: Localized
+    major: bool
+    saint_id: str | None
+
+
+class CommemorationOut(CommemorationSummary):
+    month: int
+    day: int
+    text: Localized
+
+
+class CalendarDayOut(BaseModel):
+    month: int
+    day: int
+    saint: SaintOut | None  # the monthly saint shown in the calendar
+    summary: Localized
+
+
+class SynaxariumDayOut(CalendarDayOut):
+    commemorations: list[CommemorationSummary]
