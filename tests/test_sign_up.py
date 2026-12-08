@@ -25,6 +25,7 @@ def test_sign_up_sends_a_code_and_confirm_signs_in(client, outbox):
     body = response.json()
     assert body["user"]["email"] == EMAIL
     assert body["token_type"] == "bearer"
+    assert body["user"]["has_password"] is True
     assert client.get("/auth/me", headers=bearer(body["access_token"])).status_code == 200
 
 
@@ -39,9 +40,16 @@ def test_short_password_and_bad_email_are_rejected(client):
     assert start(client, email="not-an-email").status_code == 422
 
 
-def test_existing_email_gets_409(client, sign_up):
+def test_existing_email_looks_the_same_but_gets_a_different_email(
+    client, outbox, sign_up, db
+):
     sign_up()
-    assert start(client).status_code == 409
+    outbox.emails.clear()
+
+    response = start(client, password="another-password")
+    assert response.status_code == 204  # same answer as a new email
+    assert outbox.kinds(EMAIL) == ["exists"]  # "you already have an account"
+    assert db.scalar(select(PendingSignUp).where(PendingSignUp.email == EMAIL)) is None
 
 
 def test_wrong_code_is_400_and_right_code_still_works(client, outbox):

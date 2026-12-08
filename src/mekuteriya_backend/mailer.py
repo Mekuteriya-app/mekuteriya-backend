@@ -49,3 +49,15 @@ def send_password_changed(to: str) -> None:
         "If this was you, you don't need to do anything. If it wasn't you, "
         "reset your password right away with \"Forgot password\" in the app.",
     )
+
+
+def send_account_exists(to: str) -> None:
+    send_email(
+        to,
+        "You already have a Mekuteriya account",
+        "Someone, maybe you, tried to create a Mekuteriya account with this "
+        "email. You already have an account, so no new one was made.\n\n"
+        "To get in, sign in with your password or with Google. If you forgot "
+        "your password, use \"Forgot password\" in the app.\n\n"
+        "If this wasn't you, you can ignore this email.",
+    )

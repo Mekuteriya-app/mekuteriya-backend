@@ -56,6 +56,11 @@ def outbox(monkeypatch: pytest.MonkeyPatch) -> Outbox:
     )
     monkeypatch.setattr(
         auth,
+        "send_account_exists",
+        lambda to: box.emails.append({"to": to, "kind": "exists", "code": ""}),
+    )
+    monkeypatch.setattr(
+        auth,
         "send_password_changed",
         lambda to: box.emails.append({"to": to, "kind": "changed", "code": ""}),
     )

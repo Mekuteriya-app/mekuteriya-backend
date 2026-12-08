@@ -22,6 +22,7 @@ class UserOut(BaseModel):
 
     id: uuid.UUID
     email: str
+    has_password: bool
 
 
 
@@ -56,5 +57,10 @@ class ChangePasswordRequest(BaseModel):
     new_password: str = Field(min_length=8, max_length=128)
 
 
+class GoogleSignInRequest(BaseModel):
+    id_token: str = Field(max_length=4096)
+
+
 class DeleteAccountRequest(BaseModel):
-    password: str = Field(max_length=128)
+    password: str | None = Field(default=None, max_length=128)
+    google_id_token: str | None = Field(default=None, max_length=4096)

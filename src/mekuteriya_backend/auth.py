@@ -8,7 +8,9 @@ from mekuteriya_backend import rate_limit
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import get_current_session, get_current_user
+from mekuteriya_backend.google_auth import GoogleTokenError, verify_google_id_token
 from mekuteriya_backend.mailer import (
+    send_account_exists,
     send_password_changed,
     send_password_reset_code,
     send_sign_up_code,
@@ -21,6 +23,7 @@ from mekuteriya_backend.schemas import (
     ConfirmSignUpRequest,
     DeleteAccountRequest,
     EmailRequest,
+    GoogleSignInRequest,
     ResetPasswordRequest,
     ResetTokenResponse,
     SignInRequest,
@@ -48,6 +51,12 @@ WRONG_SIGN_IN = "The email or password is incorrect."
 RESET_EXPIRED = "This password reset has expired. Start again."
 WRONG_CURRENT_PASSWORD = "The current password is wrong."
 WRONG_PASSWORD = "The password is wrong."
+NO_PASSWORD_YET = 'Your account has no password yet. Use "Forgot password" to create one.'
+GOOGLE_FAILED = "Google sign-in failed. Try again."
+GOOGLE_OTHER_ACCOUNT = "This email is already linked to a different Google account."
+CONFIRM_IDENTITY = "Confirm with your password or with Google."
+CONFIRM_WITH_GOOGLE_AGAIN = "Please confirm with Google again."
+GOOGLE_CONFIRM_MAX_AGE = timedelta(minutes=10)
 
 
 # ---------- helpers ----------
@@ -74,12 +83,16 @@ def _limit_code_sending(db: Session, request: Request, email: str) -> None:
     )
 
 
-def _start_code(row: PendingSignUp | PasswordReset) -> str:
+def _new_code() -> tuple[str, str]:
+    """A new 6-digit code and its hash."""
     code = generate_code()
-    row.code_hash = hash_password(code)
+    return code, hash_password(code)
+
+
+def _set_code(row: PendingSignUp | PasswordReset, code_hash: str) -> None:
+    row.code_hash = code_hash
     row.expires_at = datetime.now(timezone.utc) + CODE_LIFETIME
     row.attempts = 0
-    return code
 
 
 def _check_code_limits(db: Session, request: Request, email: str) -> None:
@@ -112,9 +125,21 @@ def _check_password(
 ) -> None:
     key = f"password-fail:{user.id}"
     rate_limit.check(db, key, rate_limit.PASSWORD_FAILS)
-    if not verify_password(password, user.password_hash):
+    stored_hash = user.password_hash
+    if not verify_password(password, stored_hash or DUMMY_HASH) or stored_hash is None:
         rate_limit.record(db, key)
         raise HTTPException(status.HTTP_400_BAD_REQUEST, message)
+
+
+def _confirm_with_google(user: User, id_token: str) -> None:
+    """The user just signed in with Google again, to prove it is really them."""
+    try:
+        google = verify_google_id_token(id_token)
+    except GoogleTokenError:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, GOOGLE_FAILED) from None
+    too_old = google.issued_at < datetime.now(timezone.utc) - GOOGLE_CONFIRM_MAX_AGE
+    if google.sub != user.google_sub or too_old:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, CONFIRM_WITH_GOOGLE_AGAIN)
 
 
 # ---------- sign up ----------
@@ -129,17 +154,21 @@ def sign_up(
 ) -> None:
     email = body.email.lower()
     _limit_code_sending(db, request, email)
+    # The slow hashing happens on every request, so the answer takes the same
+    # time whether or not this email already has an account.
+    password_hash = hash_password(body.password)
+    code, code_hash = _new_code()
+
     if db.scalar(select(User).where(User.email == email)):
-        raise HTTPException(
-            status.HTTP_409_CONFLICT, "An account with this email already exists."
-        )
+        background_tasks.add_task(send_account_exists, email)
+        return
 
     pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == email))
     if pending is None:
         pending = PendingSignUp(email=email)
         db.add(pending)
-    pending.password_hash = hash_password(body.password)
-    code = _start_code(pending)
+    pending.password_hash = password_hash
+    _set_code(pending, code_hash)
     db.commit()
 
     background_tasks.add_task(send_sign_up_code, email, code)
@@ -154,10 +183,11 @@ def resend_sign_up_code(
 ) -> None:
     email = body.email.lower()
     _limit_code_sending(db, request, email)
+    code, code_hash = _new_code()  # always, so every answer takes the same time
     pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == email))
     if pending is None:
         return
-    code = _start_code(pending)
+    _set_code(pending, code_hash)
     db.commit()
 
     background_tasks.add_task(send_sign_up_code, email, code)
@@ -194,14 +224,43 @@ def sign_in(
     rate_limit.check(db, ip_key, rate_limit.SIGN_IN_FAILS_PER_IP)
 
     user = db.scalar(select(User).where(User.email == email))
-    password_ok = verify_password(
-        body.password, user.password_hash if user else DUMMY_HASH
-    )
-    if user is None or not password_ok:
+    stored_hash = user.password_hash if user else None
+    password_ok = verify_password(body.password, stored_hash or DUMMY_HASH)
+    if user is None or stored_hash is None or not password_ok:
         rate_limit.record(db, email_key)
         rate_limit.record(db, ip_key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, WRONG_SIGN_IN)
 
+    return _start_session(user, db)
+
+
+@router.post("/google")
+def sign_in_with_google(
+    body: GoogleSignInRequest, request: Request, db: Session = Depends(get_db)
+) -> AuthResponse:
+    if not settings.google_client_ids:
+        raise HTTPException(
+            status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in is not available."
+        )
+    ip_key = f"google-fail-ip:{client_ip(request)}"
+    rate_limit.check(db, ip_key, rate_limit.SIGN_IN_FAILS_PER_IP)
+    try:
+        google = verify_google_id_token(body.id_token)
+    except GoogleTokenError:
+        rate_limit.record(db, ip_key)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, GOOGLE_FAILED) from None
+
+    user = db.scalar(select(User).where(User.google_sub == google.sub))
+    if user is None:
+        user = db.scalar(select(User).where(User.email == google.email))
+        if user is None:
+            user = User(email=google.email)
+            db.add(user)
+        elif user.google_sub is not None:
+            raise HTTPException(status.HTTP_409_CONFLICT, GOOGLE_OTHER_ACCOUNT)
+        user.google_sub = google.sub
+        db.execute(delete(PendingSignUp).where(PendingSignUp.email == google.email))
+        db.commit()
     return _start_session(user, db)
 
 
@@ -240,6 +299,7 @@ def forgot_password(
 ) -> None:
     email = body.email.lower()
     _limit_code_sending(db, request, email)
+    code, code_hash = _new_code()  # always, so every answer takes the same time
     user = db.scalar(select(User).where(User.email == email))
     if user is None:
         return
@@ -248,7 +308,7 @@ def forgot_password(
     if reset is None:
         reset = PasswordReset(user_id=user.id)
         db.add(reset)
-    code = _start_code(reset)
+    _set_code(reset, code_hash)
     reset.verified_at = None
     db.commit()
 
@@ -305,6 +365,8 @@ def change_password(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
+    if not user.has_password:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, NO_PASSWORD_YET)
     _check_password(db, user, body.current_password, WRONG_CURRENT_PASSWORD)
 
     user.password_hash = hash_password(body.new_password)
@@ -324,7 +386,12 @@ def delete_account(
     user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ) -> None:
-    _check_password(db, user, body.password, WRONG_PASSWORD)
+    if body.google_id_token is not None:
+        _confirm_with_google(user, body.google_id_token)
+    elif body.password is not None:
+        _check_password(db, user, body.password, WRONG_PASSWORD)
+    else:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, CONFIRM_IDENTITY)
 
     db.delete(user)
     db.commit()
