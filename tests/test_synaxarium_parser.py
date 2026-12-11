@@ -78,3 +78,43 @@ def test_the_last_day_does_not_include_the_index():
     pagume_6 = parse()[-1]
     assert pagume_6.entries[-1].text == "On this day the year ends."
     assert pagume_6.entries[-1].name == "End of the year"
+
+
+def _day(name: str, *entries: str) -> str:
+    return f"{name}\n(November 1)\n" + "\n".join(entries) + "\nGlory be to God Who is glorified in His Saints. Amen.\n"
+
+
+def test_a_copied_day_keeps_only_its_index_names():
+    # In the real book ኅዳር 11 prints ኅዳር 10's pages again.
+    book = (
+        _day("HEDAR 10", "On this day fifty nuns with their mother Sofia became martyrs.")
+        + _day("HEDAR 11", "On this day fifty nuns with their mother Sofia became martyrs.")
+    )
+    index = "LIST OF THE SAINTS, MARTYRS, AND EVENTS COMMEMORATED\nHEDAR\n   DAY\n  10     Sofia and fifty nuns.\n  11     Hannah, mother of the Virgin Mary.\n"
+    hedar_10, hedar_11 = parse_synaxarium(book, index)
+    assert hedar_10.entries[0].text.startswith("On this day fifty nuns")
+    assert [(e.name, e.text) for e in hedar_11.entries] == [("Hannah, mother of the Virgin Mary", "")]
+
+
+def test_hedar_21_gets_the_festival_of_mary_first_with_no_text():
+    book = _day(
+        "HEDAR 21",
+        "And on this day also died Saint Gregory, the worker of signs.",
+        "And on this day also died the holy father Abba Cosmas, who loved Mary.",
+        "And on this day also are commemorated the holy martyrs Alphaeus and others.",
+        "And on this day also died Abba John of the city of Asyut.",
+        "And on this day took place the translation of the body of Saint Deborah.",
+    )
+    entries = parse_synaxarium(book)[0].entries
+    assert [e.position for e in entries] == [1, 2, 3, 4, 5, 6]
+    assert (entries[0].name, entries[0].text) == ("Festival of the Virgin Mary", "")
+    assert entries[2].name == "Archbishop Cosmas"
+    assert entries[2].text.startswith("And on this day also died the holy father Abba Cosmas")
+
+
+def test_a_festival_mentioned_in_passing_is_not_a_major_feast():
+    from mekuteriya_backend.load_content import _FESTIVAL
+
+    assert _FESTIVAL.search("And on this day is celebrated the festival of Raguel")
+    assert _FESTIVAL.search("On this day is celebrated a festival in honor of our Lady")
+    assert not _FESTIVAL.search("and on it a festival is held in Rome in honor of Stephen")
