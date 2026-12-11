@@ -14,3 +14,12 @@ wheels/
 
 # Source books (374 MB, read by the loader only, never committed)
 mekuteriya-books/
+
+# Backups made when a review file is rebuilt
+*.bak
+
+# Claude Code's personal settings (local permissions); .claude/agents/ is shared
+.claude/settings.local.json
+
+# Scans and books must never be committed (hundreds of MB)
+*.pdf
