@@ -1,0 +1,173 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ጥቅምት 1 | reviewed: yes
+--- 1 | name: ቅድስት አንስጣስያ | en: On this day the holy woman Anastasia became a martyr.
+--- 2 | name: ኅርጣን ድንግል ሶስናና የአልዓዛር እኅት ማርያም | en: Anastasia, Cheriton, Susannah, and Mary, the sister of Lazarus
+
+### ጥቅምት 2 | reviewed: yes
+--- 1 | name: የአንጾኪያ ሊቀ ጳጳሳት ቅዱስ ሳዊሮስ | en: On this day the great Saint Abba Severus, Archbishop of Antioch, came to the cou
+
+### ጥቅምት 3 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ስምዖን | en: Archbishop Simeon
+--- 2 | name: ሐዲስ ጊዮርጊስ | en: And on this day the new Saint George became a martyr.
+--- 3 | name: መቃርስ ታኦፊላ አውመራና የአርማንያ ሊቀ ጳጳሳት ጎርጎርዮስ | en: George, Macarius, Theophilus, Eumara, Gregory, Theodora; Nineveh and its people 
+
+### ጥቅምት 4 | reviewed: yes
+--- 1 | name: የቅዱስ ሰርጊስ ባልንጀራ ቅዱስ ባኮስ | en: Bacchus and Sergius, Baba and Mama
+--- 2 | name: ሐዋርያው ሐናንያ | en: And on this day Saint Ananias, the preacher, one of the two and seventy disciple
+--- 3 | name: ጃንደረባው ዮሐንስና ገብረ ክርስቶስ | en: Ananias the preacher, Romanus, Gabra Krestor, John the eunuch, and the consecrat
+--- 4 | name: የኢትዮጵያ ነገሥታት አብርሀና አጽብሐ | en: ‘Abreha and ‘Asbeha III
+
+### ጥቅምት 5 | reviewed: yes
+--- 1 | name: የቍስጥንጥንያ ሊቀ ጳጳሳት አባ ጳውሎስ | en: Archbishop Paul
+--- 2 | name: ጳጳሱ ኪራኮስና እናቱ ሐና | en: Cyriacus and Hannah
+--- 3 | name: የእልፍዮስ ልጅ ሐዋርያው ያዕቆብ | en: James the Apostle; ‘Adrawos, ‘Awaras, ‘Aldrakwos, and ‘Endronos
+
+### ጥቅምት 6 | reviewed: yes
+--- 1 | name: የሳሙኤል እናት ቅድስት ሐና | en: Hannah, mother of Samuel
+--- 2 | name: አባ ጳንጠሌዎን | en: Pantaleon
+--- 3 | name: ርዋቅና እንጦንዮስ | en: Rewak and Antonius; Antonius, Bishop of Bana
+--- new | name: አባ በጸሎተ ሚካኤል | en: only in the Amharic book
+--- 4 | name: ነቢዩ ዕንባቆም | en: Habakkuk
+--- 5 | name: የአቴና ኤጲስ ቆጶስ ዲዮናስዮስ | en: Dionysius, Bishop of Athens, Josephus and Urianus
+--- 6 | name: የብና ኤጲስ ቆጶስ እንጦንዮስ | en: On this day also ‘Entona (Antonius), Bishop of the city of Bana, became a martyr
+
+### ጥቅምት 7 | reviewed: yes
+--- 1 | name: አባ ባውላ | en: On this day died the holy father Abba Pawli of the city of Tamaw.
+--- 2 | name: ሰማዕታት ሚናስና ሐናሲ | en: Bawla of Tamaw, Minas, Hasina; Cyprian and Justina
+
+### ጥቅምት 8 | reviewed: yes
+--- 1 | name: ሽማግሌው አባ መጥራ | en: On this day Saint Metra the old man became a martyr, and many others were martyr
+--- 2 | name: ቅዱስ ባኮስና ቅድስት በላግያ | en: And on this day Saint Bacchus and Saint Pelagia became martyrs.
+--- 3 | name: አባ ሖር | en: And on this day also is commemorated Abba Hor the martyr.
+--- 4 | name: ሶስናና ልጆቿ ባሕታዊ አባ አጋቶን | en: Metra, Bacchus and Pelagia, Hor, Bula, Susannah and her children, and Agathon
+
+### ጥቅምት 9 | reviewed: yes
+--- 1 | name: የሮሜ ሊቀ ጳጳሳት ሊዋርዮስ | en: Archbishop Liberius
+--- 2 | name: የአንጾኪያ ሊቀ ጳጳሳት አባ አትናስዮስ | en: And on this day died Abba Athanasius, Archbishop of Antioch.
+--- 3 | name: የአንጾኪያው ሰማዕት እስጢፋኖስ | en: Stephen of Antioch
+--- 4 | name: በኢዮብ ዘመነ መንግሥት የሆነው የሚያስደንቅ ሥራ | en: And on this day also, in the nine hundred and eighty-fifth year of the holy mart
+--- 5 | name: ኤጲስ ቆጶስ ስምዖን | en: Archbishop Simeon
+--- 6 | name: ሐዋርያው ቶማስ በሕንድ ያደረገው ተአምር | en: Thomas the Apostle
+--- 7 | name: የኢትዮጵያ ንጉሥ ዳዊት | en: David a King of Ethiopia
+
+### ጥቅምት 10 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አውማንዮስ | en: Archbishop Eumenius
+--- 3 | name: ቅዱስ ሰርጊስ | en: Sergius
+--- 4 | name: ቀሲስ ዮሐንስ | en: John the priest
+
+### ጥቅምት 11 | reviewed: yes
+--- 1 | name: ሐና ወኢያቄም | en: On this day died the pure and righteous woman Hannah, the mother of our Lady, th
+--- new | name: የአንጾኪያ ሊቀ ጳጳሳት ያዕቆብ | en: only in the Amharic book
+--- new | name: ቅድስት ጲላግያ | en: only in the Amharic book
+--- new | name: ሰማዕቱ አርማሚ | en: only in the Amharic book
+
+### ጥቅምት 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: Feast of St. Michael the Archangel
+--- 2 | name: ሚካኤል ወደ ነቢዩ ሳሙኤል የተላከበት | en: On this day God sent Michael to Samuel the prophet whilst he was in the sanctuar
+--- 3 | name: ሚካኤል ዳዊትን የረዳበት | en: And on this day also God sent Saint Michael the archangel to David the prophet, 
+--- 4 | name: ወንጌላዊው ማቴዎስ | en: Matthew the Apostle
+--- 5 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ድሜጥሮስ | en: Archbishop Demetrius
+--- 6 | name: ጴጥሮስ ጳውሎስ ዲዮናስዮስ ያዕቆብ አቡጥፋ ቴዎድሮስና ሚናስ | en: Peter, Dionymus, Ya’Ekob, Abu Tefa, Theodore and ‘Aminus
+
+### ጥቅምት 13 | reviewed: yes
+--- 1 | name: ቀሲስ አብጥልማኮስና ወንድሞቹ | en: Ptolemachus, Zacharias the monk
+--- 2 | name: መነኩሴው ዘካርያስ | en: And on this day also died the holy father Abba Zachariah the monk.
+--- 3 | name: አውስኖ አውሲኪዮስ ታኦድራስ አብላስ ናውላውስና አቤላ | en: ‘Eulana, Eulacius, Theodore, ‘Ablas, Nitolaus and ‘Abela
+
+### ጥቅምት 14 | reviewed: yes
+--- 1 | name: ከሰባ ሁለቱ አርድእት ቅዱስ ፊልጶስ | en: Philip the Disciple
+--- 2 | name: የእግዚአብሔር ሰው ሙሴ | en: Moses the Great
+--- 3 | name: ገብረ ክርስቶስ | en: Gabra Krestos
+--- 4 | name: አባታችን አረጋዊ ዘሚካኤል | en: And on this day also is commemorated our holy Father Aragawi, who is surnamed Za
+--- 5 | name: መራክዋ ዱማቴዎስ እምራይስና አራት መቶ ሠላሳ አንድ ሰማዕታት | en: ‘Aragawi (Za-Mika’el), Trakwa, Damatius, ‘Emraya and 431 martyrs
+
+### ጥቅምት 15 | reviewed: yes
+--- 1 | name: ቅዱስ ቢላሞን | en: Bilamon and 560 martyrs
+--- 2 | name: የቢላሞን ማኅበር መቶ ሃምሣ ስምንት ሰማዕታት | en: And on this day also five hundred and sixty people who formed the company of Sai
+--- 3 | name: ሰላትዮን አጥራኪስ አርሞሊስና አድማንያ | en: Salation, ‘Atrakius, Yarpes, Andronicus, Armolius, Hermes, Harmoktis, Admania an
+
+### ጥቅምት 16 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ያቃቱ | en: Archbishop Agathon
+--- 3 | name: የእብሎ የባሕታዊ ኢሳይያስ ረድእ ጴጥሮስና አርባ አምስት ጻድቃን | en: Macrobius, ‘Eblo, Abba Peter, Parebu and 45 men, Aron, Karbu, ‘Analyu, Pawli, Ma
+
+### ጥቅምት 17 | reviewed: yes
+--- 1 | name: ኤጲስ ቆጶስ ቅዱስ ፊልያስ | en: On this day died Filias the martyr, bishop the country of Tamias, in the days of
+--- 2 | name: የቅዱስ ባስልዮስ ወንድም ጎርጎርዮስ | en: And on this day also is commemorated Saint Gregory, the brother of the blessed B
+--- 3 | name: ሊቀ ጳጳሳት ዲዮስቆሮስ | en: And on this day also died Saint Dioscorus, the thirty-first Archbishop of the ci
+--- 4 | name: ቅዱስ እስጢፋኖስ የተሾመበት | en: Filyas, Gregory, Archbishop Dioscurus, and Stephen Protomartyr
+
+### ጥቅምት 18 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት ቴዎፍሎስ | en: Archbishop Theophilus, Romanus
+--- 2 | name: መነኩሴው ሮማኖስ | en: And on this day also died Romanus the martyr in the days of Asclepianus, the gov
+--- 3 | name: ሰማዕቱ ዮሐንስ አስማኒትና ሰባቱ ልጆቿ | en: John, ‘Adrani, ‘Artematewos, Hephaestus, Luderius, ‘Asmanit and his 7 children
+
+### ጥቅምት 19 | reviewed: yes
+--- 1 | name: ቅዱስ በርተሎሜዎስና ሚስቱ | en: Bartholomew of the Fayyum and his wife
+--- 2 | name: በአንጾኪያ የተደረገ የቤተ ክርስቲያን ስብሰባ | en: Council of Antioch
+--- 3 | name: የደይለም አባ ዮሐንስ | en: John of Dailam, Simon, and the martyrs of Al-Matra
+--- 4 | name: የመጥራ ጻድቃን | en: And on this day also are commemorated the righteous men of Al-Matra, who were sl
+--- new | name: የኢትዮጵያ ንጉሥ ይምርሐነ ክርስቶስ | en: only in the Amharic book
+
+### ጥቅምት 20 | reviewed: yes
+--- 1 | name: አባ ዮሐንስ ሐጺር | en: John the Short
+--- 2 | name: ነቢዩ ኤልሳዕ | en: Elisha the Prophet
+
+### ጥቅምት 21 | reviewed: yes
+--- 1 | name: የእመቤታችን የቅድስት ድንግል ማርያም በዓል | en: Festival of the Virgin Mary
+--- 3 | name: የኢየሩሳሌም ሊቀ ጳጳሳት አባ ዮሐንስ | en: Archbishop John
+--- 4 | name: ነቢዩ ኢዩኤል | en: Joel the Prophet
+
+### ጥቅምት 22 | reviewed: yes
+--- 1 | name: ወንጌላዊው ሉቃስ | en: Luke the Evangelist, and his fellow martyrs
+
+### ጥቅምት 23 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ዮሴፍ | en: Archbishop Joseph; Joseph of Manuf
+--- 2 | name: የቆሮንቶስ ኤጲስ ቆጶስ ዲዮናስዮስ | en: Dionysius of Corinth
+--- 3 | name: ኢላርዮስ ጣንቅያቅ ቴዎደስዮስ ቴዎላስና ዮሳብ | en: Tenkeyake, Theodosius, Laos, Taxis, Josab and Andrew
+
+### ጥቅምት 24 | reviewed: yes
+--- 1 | name: መነኩሴው አባ አብላርዮስ | en: Ablarius, Sabla Maryam
+--- 2 | name: ሰማዕቱ ለንጊኖስና ሊቀ ጳጳሳት ጳውሎስ | en: Paul, Longinus, Zaina, Ausia and Constantine
+--- 3 | name: ዘይና አውስያና ቈስጠንጢኖስ | en: And on this day also are commemorated Eusia (Ausia), and Constantine.
+
+### ጥቅምት 25 | reviewed: yes
+--- 1 | name: አቢብ የተባለ አባ ቡላ | en: Bula (“Abib)
+--- 2 | name: አባ አብሎይ | en: ‘Ebloy
+--- 3 | name: የሰማዕቱ ዮልዮስ ቤተ ክርስቲያን የከበረችበት | en: Consecration of the Church of St Julius
+
+### ጥቅምት 26 | reviewed: yes
+--- 1 | name: ሐዋርያው ጢሞና | en: Timon
+
+### ጥቅምት 27 | reviewed: yes
+--- 1 | name: የቃው ኤጲስ ቆጶስ አባ መቃርስ | en: Macarius of Kaw
+--- 2 | name: በዋሻ የሚኖር ጳውሎስና ዮልያኖስ ከሰማዕታት ጋር | en: Paul of the Cell; Julianus and his fellow martyrs
+--- new | name: የመድኃኒታችን የስቅለቱ መታሰቢያ | en: only in the Amharic book
+
+### ጥቅምት 28 | reviewed: yes
+--- 1 | name: ቅዱስ መርትያኖስና መርቆሬዎስ | en: Marcianus and Mercurius
+--- 2 | name: አባ መቅብዩና የኖኅ ልጅ ያፌት | en: Maksu, Macarius,; Death of Japhet the son of Noah, and Yam’Ata
+--- 3 | name: ከዘጠኙ ቅዱሳን አንዱ አባ ይምዓታ | en: And on this day also died Saint Abba Yam’ata, who was one of the Nine Saints.
+
+### ጥቅምት 29 | reviewed: yes
+--- 1 | name: የጌታችን የኢየሱስ ክርስቶስ ልደት | en: Festival of the Nativity of our Lord Redeemer Jesus Christ
+--- 2 | name: ሰማዕቱ ቅዱስ ድሜጥሮስ | en: And on this day also the great Saint Demetrius became a martyr.
+--- new | name: የድሜጥሮስ ወዳጅ ሰማዕቱ ስቅጣር | en: only in the Amharic book
+--- new | name: የደብረ ዘኸኝ መምህር ጸቃውዐ ድንግል | en: only in the Amharic book
+
+### ጥቅምት 30 | reviewed: yes
+--- 1 | name: ባሕታዊ አብርሃም | en: Abraham the Anchorite
+--- 2 | name: የመጥምቁ ዮሐንስ ራስ የታየበት | en: Falibun, Kayna, Martes, Mars, Isaac the King; Apearance of the head of John the 

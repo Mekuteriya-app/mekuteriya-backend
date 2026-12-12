@@ -1,0 +1,185 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### መስከረም 1 | reviewed: yes
+--- 1 | name: የተባረከ የመስከረም ወር | en: This blessed month of Maskaram is the first of the circle of the years of Egypt 
+--- 2 | name: ጻድቁ ኢዮብ | en: Job, and his washing in the Takaze (Atbara)
+--- 3 | name: ሐዋርያው በርተሎሜዎስ | en: Bartholomew the Apostle
+--- 4 | name: አባ ሚልዮስ ሊቀ ጳጳሳት | en: Melyos, Archbishop of Alexandria
+--- 5 | name: ጻድቁ አባ ሚልኪ | en: Melki of Clysma
+--- 6 | name: መልአኩ ራጉኤል | en: Raguel the Archangel
+
+### መስከረም 2 | reviewed: yes
+--- 1 | name: አጥማቂው ዮሐንስ | en: John the Baptist
+--- 2 | name: ሰማዕቱ ዳስያ | en: Dasya, an Egyptian soldier
+--- 3 | name: ሰማዕቱ ዲዲሞስና ቅድስት መሪና | en: Didymus and Marina
+
+### መስከረም 3 | reviewed: yes
+--- 1 | name: በአባ ዲዮናስዮስ የተደረገ የኤጲስ ቆጶሳት ጉባኤ | en: Dionysius, President of the Council of Bishops at Alexandria
+--- 3 | name: ሰማዕቱ አባ ዲዮስቆሮስና የፋርስ ሰማዕታት | en: Dioscurus the martyr, the martyrs in Tensel Yakoton, and certain martyrs in Pers
+--- 4 | name: ኢትዮጵያዊው አባ አንበስ | en: Death of ‘Anbas the Ethiopian
+--- 5 | name: የገዳመ ሲሐት አባ ሙሴ | en: Death of Moses of Scete
+
+### መስከረም 4 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ መቃርስ | en: Death of Macarius, Archbishop of Alexandria
+--- 2 | name: የነዌ ልጅ ኢያሱ | en: Simon the Anchorite, Joshua the son of Nun, ‘Ardase the Archbishop, 150 martyrs 
+
+### መስከረም 5 | reviewed: yes
+--- 1 | name: ቅድስት ሶፍያ ከሁለት ልጆቿ ጋር | en: Sophia and her two daughters (Faith, Hope and Charity)
+--- 2 | name: ሰማዕቱ ማማስ | en: Mamas the martyr
+--- new | name: ንጉሥ ልብነ ድንግል | en: only in the Amharic book
+
+### መስከረም 6 | reviewed: yes
+--- 1 | name: ነቢዩ ኢሳይያስ | en: Isaiah the Prophet
+--- 3 | name: መነኩሴው ያዕቆብና ኤጲስ ቆጶስ አናጢሞስ | en: ‘Ebnodi, Baslantya, James a monk, ‘Atimos a bishop, and the martyrs Baslis, ‘Aro
+
+### መስከረም 7 | reviewed: yes
+--- 1 | name: ሊቀ ጳጳሳት አባ ዲዮስቆሮስ | en: Dioscurus, Archbishop of Alexandria
+--- 2 | name: የገባላ ኤጲስ ቆጶስ አባ ሳዊርያኖስ | en: Death of Severianus, Bishop of Byblos
+--- 3 | name: አጋቶን ጴጥሮስ ዮሐንስ አሞንና እናታቸው ርብቃ | en: Agathon, Peter, John, Ammon, Ammona, Rebecca, Fasiladas and 2,000 fellow martyrs
+--- 4 | name: ፋሲለደስ ከሁለት ሺህ ሰዎች ጋር | en: And on this day also Fasiladas and two thousand [of his companions] were martyre
+--- 5 | name: ዳስ ናውላና መነኩሴው ጴጥሮስ | en: Das, Gagra, Nawla, Bishop of Antioch, and Peter the monk
+--- 6 | name: የቅድስት ሐና ልደት | en: Birth of Hanna, mother of the Virgin Mary
+
+### መስከረም 8 | reviewed: yes
+--- new | name: የወሮች መቁጠሪያ የመጀመሪያ ኮከብ መውጣት | en: only in the Amharic book
+--- 1 | name: የበራክዩ ልጅ ነቢዩ ዘካርያስ | en: Zacharias
+--- 2 | name: የነቢያት አለቃ ሙሴ | en: Death of Moses
+--- 3 | name: ሰማዕቱ ዲማድዮስ | en: And on this day also Dimasyos (Dimasius) became a martyr.
+--- new | name: ገዳማዊ ቂርቆስ | en: only in the Amharic book
+--- 4 | name: ሰማዕቱ ሉክዮስ | en: Dimasius, Lucianus, Jeremiah, ‘Andewa, ‘Elyanos and ‘Ammon
+
+### መስከረም 9 | reviewed: yes
+--- 1 | name: አባ ቢሶራ | en: Pisoura
+--- 2 | name: ፋሲለደስና ዐሥራ አራት ሺህ ሰባት መቶ ሠላሳ ሰባት ሰማዕታት | en: Fasiladas and 14,737 martyrs
+--- 3 | name: በሮም የሆነው የቅዱስ ሚካኤል ተአምር | en: Miracle of Michael the Archangel
+--- 4 | name: ንጉሥ ያሳይ | en: Death of King Yasay
+
+### መስከረም 10 | reviewed: yes
+--- 1 | name: በጽዴንያ የእመቤታችን ሥዕል ተአምር | en: The miracle worked by a picture of the Virgin Mary
+--- 2 | name: ዮዲት | en: Death of Judith
+--- 4 | name: ሰማዕቷ መጥሮንያ | en: Matronya the martyr
+--- 5 | name: ቅድስት አትናስያና ሦስት ልጆቿ | en: Athanasia and her three children
+
+### መስከረም 11 | reviewed: yes
+--- 1 | name: ሰማዕቱ ቅዱስ ፋሲለደስ | en: Basilides of Antioch; Death of Theodora
+--- 2 | name: ቅድስት በነፍዝዝ | en: Banafzez, a Persian lady
+--- 3 | name: ሱርስ አጤኪዎስና መስተሐድራ | en: Sures, ‘Ankityos and Maskhadra of Esneh
+--- 4 | name: የጭፍራ አለቃ ቆርኔሌዎስ | en: Cornelius
+--- 5 | name: ቅድስት ታኦድራ | en: And on this day also died Saint Theodora.
+--- 6 | name: ሰማዕቱ ባስልዮስ የኢየሩሳሌም ኤጲስ ቆጶስ ቴዎድሮስና ቀውስጦስ | en: Basil, Theodore, Bishop of Jerusalem, Caustus
+
+### መስከረም 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: Michael the Archangel
+--- 2 | name: ነቢዩ ኢሳይያስ ወደ ንጉሥ ሕዝቅያስ መላኩ | en: On this day God, to Whom be glory, sent him to Isaiah the prophet, the son of Am
+--- 3 | name: በኤፌሶን የሁለት መቶ ኤጲስ ቆጶሳት ጉባኤ | en: Council of Ephesus (200 bishops)
+--- 4 | name: የሰማዕቱ አፍላሆስ ሥጋ ፍልሰት | en: ‘Aflahos and his fellow martyrs, and the translation of his body
+--- 5 | name: ሰማዕታት ሉዩራስና ባሉኒኮስ | en: Luyuras and Galanicus; Joachim and Hanna; Stephen the Protomartyr
+
+### መስከረም 13 | reviewed: yes
+--- 1 | name: የቂሣርያ ሊቀ ጳጳሳት ባስልዮስ ተአምር | en: Miracle of Basil, Bishop of Caesarea. (Story of the man who sold himself to the 
+--- 2 | name: ባሕታዊ አባ ይስሐቅ | en: Isaac the martyr
+
+### መስከረም 14 | reviewed: yes
+--- 1 | name: አባ አጋግዮን ዘዓምድ | en: Agathon Stylites
+--- 2 | name: ሰማዕታቱ መቃሪ በርተሎሜዎስ አውዳራና ናሶን | en: Macarius and martyr, Bartholomew, ‘Awedra, Naso and Degana
+--- 3 | name: ቀሲስ ደጋና | en: And on this day also died Abba Degana the priest.
+--- new | name: የጻና መምህር አባ ጴጥሮስ | en: only in the Amharic book
+
+### መስከረም 15 | reviewed: yes
+--- 1 | name: የቅዱስ እስጢፋኖስ ሥጋ ፍልሰት | en: Translation of the body of Stephen
+--- 2 | name: ጻድቁ አባ ጴጥሮስ | en: Peter of Daraw
+
+### መስከረም 16 | reviewed: yes
+--- 1 | name: በጌታችን መቃብር ላይ የታነፀች ቤተ ክርስቲያን መቀደስ | en: On this day took place the consecration of the Church, and the Sanctuary, and th
+--- 2 | name: ጦቢት | en: Death of Tobit
+--- 3 | name: ወርቅላ ስምዖን መርቄኖስና ሐሊ | en: Warkela, Simeon, Marcianus, ‘Azyanos, Hali, Ronikos, Lucianus, ‘Azremanos, Peter
+
+### መስከረም 17 | reviewed: yes
+--- 1 | name: የከበረ መስቀል በዓል | en: Festival of the Holy Cross
+--- 2 | name: ሮማዊት ታኦግንስጣ | en: Death of Theognosta
+--- 3 | name: ሊቀ ጳጳሳት ዲዮናስዮስ | en: Death of Dionysius
+--- 4 | name: ሊባ ኪርያኖስ ዮስጢናና ቴክሴልጥስ | en: Liba, Cirianus, Justin and Tekaseltes
+
+### መስከረም 18 | reviewed: yes
+--- 1 | name: አባታችን ኤዎስጣቴዎስ | en: Death of Eustathius
+--- 2 | name: ንግሥት ዕሌኒ | en: The Empress Helena; Festival of the Holy Cross
+--- 3 | name: የደብረ ጽጋግ አባ አኖሬዎስ | en: Death of Honorius of Segad
+--- 4 | name: ሰማዕቱ መርቆሬዎስ | en: Mercurius the martyr
+--- 5 | name: የከበረ መስቀል በዓል | en: And on this day it is meet that we should celebrate also the festival of the Hon
+--- 6 | name: ግብጻዊው ያዕቆብ | en: Death of Jacob the Egyptian
+--- 7 | name: ቀሲስ እስጢፋኖስና ሰማዕቱ ነኪጣ | en: Stephen the priest, Niceta
+--- 8 | name: የቶማስና የአትናቴዎስ ዐፅም መገኘት | en: Discovery of the bones of Thomas and Athanasius
+--- 9 | name: አባ ፊላታዎስ ባሕታዊ አባ ኖብና የአቦሊ ማኅበር | en: Philotheus, Nob, ‘Aboli and 60 fellow martyrs, Euphemia, Fnomis, Selhan, ‘Akalae
+--- 10 | name: ሐዋርያው ቶማስ በሕንድ ያደረገው ተአምር | en: Miracle of Thomas the Apostle
+
+### መስከረም 19 | reviewed: yes
+--- 1 | name: የአርማንያ ሊቀ ጳጳሳት ጎርጎርዮስ | en: Archbishop Gregory the martyr
+--- 2 | name: የከበረ መስቀል በዓል | en: Festival of the Holy Cross
+--- 3 | name: ገዳማዊ ቂርቆስ | en: Death of Cyriacus the dweller in the desert
+--- new | name: ርማነ ወርቅ | en: only in the Amharic book
+
+### መስከረም 20 | reviewed: yes
+--- 2 | name: ድንግል መሊዳማ | en: And on this day also the holy virgin Malidama became a martyr.
+--- 3 | name: ድንግል አቴና ፊናና ፊላ | en: Malidama, Athene, Marema, Pila, Abraham the monk, Rade’E, Sades, Thaddeus, Epiph
+
+### መስከረም 21 | reviewed: yes
+--- 1 | name: ቅዱስ ቆጵርያኖስና ድንግሊቱ ዮስቴና | en: Cyprianus and Justina
+--- 2 | name: የእመቤታችን የቅድስት ድንግል ማርያም በዓል | en: Festival of the Virgin Mary
+--- 3 | name: ሐዋርያው ጢባርዮስ | en: Death of Tiberius the Apostle
+
+### መስከረም 22 | reviewed: yes
+--- 1 | name: ኮቶሎስና እኅቱ አክሱ | en: Cotylus, ‘Aksu and Tatos
+--- 2 | name: ዮልዮስ | en: Julius of ‘Akfehas
+--- 3 | name: ሰማዕቱ ባላን | en: Balan
+
+### መስከረም 23 | reviewed: yes
+--- 1 | name: አውናብዮስና እንድርያስ | en: On this day the righteous Saints Eunabius and Andreas became martyrs.
+--- 2 | name: ሰማዕቱ ኤዎስጣቴዎስ | en: And on this day also Eustathius and his son and his wife became martyrs.
+--- 3 | name: ቅድስት ቴክላና አርባ አራት ሰማዕታት | en: Eunabius and Andreas, Eustathius and his wife, Thecla, 44 martyrs, Gregory, ‘Ens
+
+### መስከረም 24 | reviewed: yes
+--- 1 | name: መነኩሴው ጎርጎርዮስ | en: Gregory the monk
+--- 2 | name: ሐዋርያው አድሊጦስ | en: And on this day also died Saint Bedratos (Quadratus), one of the two and seventy
+
+### መስከረም 25 | reviewed: yes
+--- 1 | name: ነቢዩ ዮናስ | en: Jonah
+--- 2 | name: ፎቃ ዮሐንስ እንድርያስና ጴጥሮስ | en: Roka, John, Andrew, Peter and Antonius
+--- new | name: የክረምት መውጫ | en: only in the Amharic book
+
+### መስከረም 26 | reviewed: yes
+--- 1 | name: መልአኩ ገብርኤል ለዘካርያስ ያበሠረበት | en: Gabriel’s visit to Zacharias
+--- 3 | name: ዐሥር ሺህ ሰማዕታት ቅድስት አጋታና አባ ጊዮርጊስ | en: ‘Agati and 10,000 martyrs of Egypt, and George
+
+### መስከረም 27 | reviewed: yes
+--- 1 | name: ቅዱስ ኤዎስጣቴዎስ ከሚስቱና ከሁለት ልጆቹ ጋር | en: Eustathius and his wife and his two sons
+--- 3 | name: አንጢላርዮስ | en: Antilarius the tax gatherer
+--- 4 | name: የደብረ ጽጌ አባ ዮሐንስ | en: John of Dabra Sege
+--- new | name: የመድኃኒታችን የስቅለቱ መታሰቢያ | en: only in the Amharic book
+
+### መስከረም 28 | reviewed: yes
+--- 1 | name: አባዲርና እኅቱ ኢራኢ | en: ‘Abadir and Irene
+--- 2 | name: ቅድስት ሶስና | en: And on this day also died Sosena.
+
+### መስከረም 29 | reviewed: yes
+--- 1 | name: የጌታችን የመድኃኒታችን ልደት | en: Festival of the Navitity of our Lord Redeemer Jesus Christ
+--- 2 | name: ወንጌላዊው ዮሐንስ | en: Translation of the body of St. John
+--- 3 | name: ቅድስት አርሴማና እመምኔቷ አጋታ | en: ‘Arsima and Agatha, and their companions
+
+### መስከረም 30 | reviewed: yes
+--- 1 | name: በአባ አትናቴዎስ ላይ የተደረገ ተአምር | en: Festival of St. Athanasius
+--- 2 | name: የአርማንያ ሊቀ ጳጳሳት ጎርጎርዮስ | en: Archbishop Gregory of Armenia
+--- 3 | name: የዘብዴዎስ ልጆች ያዕቆብና ዮሐንስ የተጠሩበት | en: The calling of James and John, the sons of Zebedee; Bula, Maryu, Peter, and ‘Aso
+--- 4 | name: ቅዱስ አባ ሣሉሲ | en: Death of Shalusi

@@ -1,0 +1,178 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ግንቦት 1 | reviewed: yes
+--- 1 | name: የእመቤታችን የቅድስት ድንግል ማርያም ልደት | en: The birth of the Virgin Mary
+
+### ግንቦት 2 | reviewed: yes
+--- 1 | name: ጻድቁ ኢዮብ | en: Job the just
+--- 2 | name: የአባ ጳኩሚስ ረድእ አባ ቴዎድሮስ | en: Theodore, disciple of Pachomius
+--- 3 | name: ከአባ ኤሲ ጋራ የሞቱ ሃያ ሁለት ሰዎች | en: The twenty-two men who were martyrs with ‘Esi
+
+### ግንቦት 3 | reviewed: yes
+--- 1 | name: ሐዋርያው ቅዱስ ያሶን | en: Jason the apostle
+--- 2 | name: የቤልጌት ሰው አባ ብሶይ | en: Besoy of Balget
+--- new | name: የንጉሥ ወናግ ሰገድ እናት ንግሥት ወለተ ማርያም | en: only in the Amharic book
+--- 3 | name: ቀሲስ አውሳብዮስና ሰማዕቱ ቅዱስ ሴም | en: Eusebius the priest and Sem the martyr
+
+### ግንቦት 4 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ዮሐንስ | en: John, Archbishop of Alexandria
+--- 2 | name: የቡሩክ ፊቅጦር አገልጋዮች ሶሲማና ኖዳ | en: Sosima and Noda, slaves of Victor
+
+### ግንቦት 5 | reviewed: yes
+--- 1 | name: የኬልቅዩ ልጅ ታላቁ ነቢይ ኤርምያስ | en: Jeremiah the prophet
+
+### ግንቦት 6 | reviewed: yes
+--- 1 | name: ዳፍራ ከሚባል አገር አባ ይስሐቅ | en: Isaac of Defra (Tiphre)
+--- 2 | name: የእስክንድርያ ቄስ አባ መቃርስ | en: Macarius, the Alexandrian priest
+--- 3 | name: የቅዱስ ኤስድሮስ አባት በንደላዮስ | en: Pantaleon, father of Isidore
+--- 4 | name: ጵጵስና አልሾምም ያለ ጻድቁ አባ አሞን | en: And on this day also died Amon the Just, who refused the office of bishop, sayin
+--- 5 | name: ቅድስት ዲላጊና አራቱ ልጆቿ | en: Dilagi (Pelagia) and her sons Sures, Kherman, Yanufa and Santonya
+--- 6 | name: የወረብ አገሯ ተሐራሚት ሰሎሜ | en: Salome of Warab
+--- 7 | name: ገድሉን በሰይፍ የፈጸመ አባ ዴናስዮስ | en: Dionysius and Pelagia, the Samaritan woman; Sinoda the arch-anchorite
+
+### ግንቦት 7 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት ሐዋርያዊ አትናቴዎስ | en: Athanasius, Archbishop of Alexandria
+
+### ግንቦት 8 | reviewed: yes
+--- 1 | name: የስንሑት አገሩ ቅዱስ ዮሐንስ | en: John of Senhut
+--- 2 | name: የዮሐንስ ማኅበር ሁለት መቶ ሃያ አራት ሰዎች ሉሲስና ንቡረ እድ ማትያስ | en: The company of 224 martyrs who were with John, and Lulius and Matthias of Scete;
+--- 3 | name: ጌታችን ወደ ሰማይ ያረገበት | en: The Ascension of Christ into heaven
+--- 4 | name: የአስቄጥስ ገዳም አበ ምኔት አባ ዳንኤል | en: Daniel of Scete
+--- 5 | name: ታጋዩ መክሲሞስ | en: Maximus the martyr
+
+### ግንቦት 9 | reviewed: yes
+--- 1 | name: የጻድቁ ንጉሥ ቈስጠንጢኖስ እናት ቅድስት ዕሌኒ | en: The Empress Helena
+--- 2 | name: በይደርና ስልዋኖስ | en: Baydar and Sylvanus
+
+### ግንቦት 10 | reviewed: yes
+--- 1 | name: ሠለስቱ ደቂቅ አናንያ አዛርያና ሚሳኤል | en: Ananias, Azarias and Misael
+--- 3 | name: አብርሃም ዐራቢ | en: Abraham the artisan
+--- 4 | name: አባ ሚካኤልና ቤተ ክርስቲያኑ የከበረችበት | en: Consecration of the church of Abba Misa’El
+--- 5 | name: ከአባ ኖብ ጋራ የሞቱ ሦስት መቶ ሃምሳ ስምንት ሰዎች | en: The 358 fellow martyrs of Abba Nob
+--- 6 | name: ፓትርያርክ አባ ዮሐንስ | en: John the patriarch
+
+### ግንቦት 11 | reviewed: yes
+--- 1 | name: የቅዱስ ዮስጦስ ሚስት ቅድስት ታውክልያ | en: Theocleia, wife of Justus
+--- 2 | name: ኤጲስ ቆጶስ አባ ጳፍኖትዮስ | en: And on this day also is the commemoration of Saint Pafnotyos (Paphnutius), the b
+--- 3 | name: የባሌ መምህር አባ አሴር | en: Abba Asher
+--- 4 | name: ኢትዮጵያዊው ማኅሌታይ ያሬድ | en: Yared the hymn writer; Onesima the virgin
+--- 5 | name: ቅድስት አናሲማ | en: And on this day also died the blessed woman Arsema.
+--- 6 | name: ቅድስት ኤፎምያ | en: Euphemia
+--- 7 | name: የኤስድሮስ እናት ቅድስት ሶፍያና እኅቱ ኤፎምያ | en: Sophia and Euphemia, mother and sister of Isidore
+--- 8 | name: አባ በኪሞስና አብላዲን | en: Bakimos, Ablanius and Julius
+
+### ግንቦት 12 | reviewed: yes
+--- 1 | name: ቅዱስ ሚካኤል ወደ ነቢዩ ዕንባቆም የተላከበት | en: The mission of Michael to Habakkuk
+--- new | name: የንጉሥ በእደ ማርያም ልጅ የኢትዮጵያ ንጉሥ እስክንድር | en: only in the Amharic book
+--- 2 | name: የዓለሙ ሁሉ መምህር ዮሐንስ አፈ ወርቅ | en: John Chrysostom
+--- 3 | name: በጎልጎታ የከበረ መስቀል የተገለጠበት | en: The appearance of the Cross of Light at Golgtha
+--- 4 | name: ሰማዕታት ዲያቆን ሚናስና እስጢፋኖስ | en: Minas the deacon, and Stephen
+--- 5 | name: የመላልኤል ልጅ ያሬድ | en: And on this day also died Jared, the son of Mahalaleel.
+--- 6 | name: የአባታችን ተክለ ሃይማኖት የሥጋው ፍልሰት | en: And on this day also took place the translation of the body of the glorious fath
+--- new | name: የደብረ ሊባኖስ መምህር አባ አብርሃም | en: only in the Amharic book
+
+### ግንቦት 13 | reviewed: yes
+--- 1 | name: አባ አርሳንዮስ | en: Arsenius of Rome
+
+### ግንቦት 14 | reviewed: yes
+--- 1 | name: አባ ጳኩሚስ | en: Pachomius
+--- 2 | name: የፈርማ ሰማዕት አባ ሲማኮስ | en: Symmachus of Farma
+
+### ግንቦት 15 | reviewed: yes
+--- 1 | name: ናትናኤል የተባለ ሐዋርያው ስምዖን | en: Simon Zelotes (Nathaniel)
+--- 2 | name: በደንደራ ከተማ የሞቱ አራት መቶ ሰዎች | en: The 400 martyrs of Denderah
+--- 3 | name: ባሕታዊ ሚናስ ዲያቆን ሐርበጥላክያ ቀርጢኖስና ሚስቱ | en: Minas the deacon; Hor, Baklawaya, Katinos and his wife
+
+### ግንቦት 16 | reviewed: yes
+--- 1 | name: የአልዓዛር ልጅ ኢያሱ ሲራክ | en: Jesus Sirak
+--- 2 | name: ወንጌላዊው ቅዱስ ዮሐንስ | en: John the Evangelist
+--- 3 | name: የዮሴፍ ልጅ ይምንዋስና ሰማዕታት ኤጲስ ቆጶሳት | en: Yemen, son of Joseph
+
+### ግንቦት 17 | reviewed: yes
+--- 1 | name: የቆጵሮስ ኤጲስ ቆጶስ ቅዱስ ኤጲፋንዮስ | en: Epiphanius, Bishop of Cyprus
+
+### ግንቦት 18 | reviewed: yes
+--- 1 | name: መንፈስ ቅዱስ በሐዋርያት ላይ የወረደበት | en: The Descent of the Holy Spirit
+--- 2 | name: የአባ አብርሃም ጓደኛ አባ ገዐርጊ | en: Abba Ga’Argi
+--- 3 | name: ሰማዕቱ ሲኖዳ | en: Sinoda
+
+### ግንቦት 19 | reviewed: yes
+--- 1 | name: የአባ መቃርስ ገዳም ቀሲስ ይስሐቅ | en: Isaac of Dabra Macarius
+--- 2 | name: ኃይለኛ ተጋዳይ ቅዱስ ኤስድሮስ | en: Isidore of Antioch, and 85,007 martyrs
+--- 3 | name: ከቅዱስ ኤስድሮስ ጋራ የሞቱ ሰማዕታት | en: And on this day also eighty-five thousand and seven people became martyrs with I
+--- 4 | name: የዓለም ብርሃን አባ ዮሴፍ | en: Abba Joseph
+
+### ግንቦት 20 | reviewed: yes
+--- 1 | name: ጻድቁ የኢትዮጵያ ንጉሥ ካሌብ | en: Kaleb, King of Ethiopia
+--- 2 | name: የሀገረ ቶና አባ አሞንዮስ | en: Ammonius of Dabra Tona
+--- 3 | name: የቅዱስ አሞኒ ረድእ አባ ዳርማ | en: Abba Hor and Abba Darama; Abba ‘Amoni
+--- 4 | name: ከአባ ኄሮዳና ከአባ ዘካርያስ ጋራ በሰማዕትነት የሞቱት | en: Heroda and Zacharias, and their fellow martyrs at Antioch
+--- 5 | name: የደብረ ሊባኖስ አበ ምኔት አባ ዘትረ ወንጌል | en: Batra Wangel, Abbot of Dabra Libanos
+
+### ግንቦት 21 | reviewed: yes
+--- 1 | name: እመቤታችን በደብረ ምጥማቅ የተገለጠችበት | en: The appearance of the Virgin in Dabra Metmak
+--- 2 | name: አባ መርትያኖስ | en: Abba Martianus
+--- 3 | name: አባ አሮን ሶርያዊ | en: Aaron the Syrian
+--- 4 | name: ነቢዩ አሞጽና መርዶላ | en: Amos the prophet; Mardala
+
+### ግንቦት 22 | reviewed: yes
+--- 1 | name: ሐዋርያው እንድራኒቆስ | en: Andronicus
+--- 2 | name: ምሥራቃዊ ያዕቆብ | en: And on this day also is commemorated Jacob Sharakawi.
+
+### ግንቦት 23 | reviewed: yes
+--- 1 | name: ሐዋርያው ቅዱስ ዮልዮስ | en: Julian the apostle; Julianus and his mother
+--- 2 | name: ሰማዕታት አንስያ አፍሮዲጡ ዮልያ ቀሲስ ታኦድሮጦስ ጳጳስ ታድሮስና የኤስድሮስ ማኅበር | en: Ensia, Aphroiditus, Julia, Theodoretus and Tadros; The companions of Isidore
+
+### ግንቦት 24 | reviewed: yes
+--- 1 | name: ጌታችን ወደ ግብጽ የወረደበት | en: The visit of our Lord to Egypt
+--- 2 | name: ነቢዩ ዕንባቆም | en: Habakkuk
+--- 3 | name: የእንጽና አገር ቀሲስ አብቍልታ | en: And on this day also the blessed and chosen fighter Abba Abkuelta became a marty
+--- 4 | name: የአሮን ልጅ አልዓዛር | en: Eleazer, son of Aaron
+--- 5 | name: አርከሌድስ ቴፍላስና ማርዩ | en: ‘Akledis, Teflas and Da’Ala Maryu
+
+### ግንቦት 25 | reviewed: yes
+--- 1 | name: የእመቤታችን የአክስቷ ልጅ ብፅዕት ሰሎሜ | en: Salome, sister of the Virgin Mary
+--- 2 | name: የእንዴናው ቅዱስ ኮጦሉስ | en: Cotylus, physician of Antinoe
+--- 3 | name: አባ ኄሮዳ | en: Heroda
+--- 5 | name: ጌታችን የዮሴፍን በትሮች የተከለበት | en: The planting of slices from Joseph’s rod
+--- 4 | name: በላኖስ እሉንትራን ራምኔሳ መቶ ኃምሳ ሰማዕታት ቈስጠንጢኖስና እናቱ | en: Balanus, ‘Alontran, Romanus and 250 martyrs; Constantine and Queen Helena
+
+### ግንቦት 26 | reviewed: yes
+--- 1 | name: ዲዲሞስ የተባለ ሐዋርያው ቶማስ | en: Thomas the apostle
+--- 2 | name: አልፋዮስ ዘካርያስ ሉክዮስና ቅድስት አርሶንያ | en: Alphaeus, Zacharias and ‘Arsonwa
+
+### ግንቦት 27 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ዮሐንስ | en: John, Archbishop of Alexandria
+--- 2 | name: የማርያና የማርታ ወንድም ጻድቁ አልዓዛር | en: Lazarus
+
+### ግንቦት 28 | reviewed: yes
+--- 1 | name: አባ ጌርሎስና አርባ አምስቱ ልጆቹ | en: Gerlos and his 45 sons who became martyrs; Paul and his 45 sons
+--- 2 | name: አብርሃም ይስሐቅና ያዕቆብ | en: Abraham, Isaac and Jacob
+--- 3 | name: የአባ ጳኩሚስ ገዳም አባ መርቆሬዎስ | en: Macarius, a disciple of Pachomius
+--- 4 | name: ቅድስት አመተ ክርስቶስ | en: And on this day also died Saint Amette Christos, the woman who fought the spirit
+--- 5 | name: የቅዱስ ኤጲፋንዮስ ሥጋ ወደ ቆጵሮስ የደረሰበት | en: Translation of the body of Epiphanius to Cyprus
+--- 6 | name: አባ ስንጣና ሰማዕቱ አጋቦስ | en: Senta and ‘Agabos
+
+### ግንቦት 29 | reviewed: yes
+--- 1 | name: የጌታችን የኢየሱስ ክርስቶስ የልደቱ መታሰቢያ | en: The Nativity of our Lord
+--- 2 | name: የአንጾኪያ ገዳሙ አባ ስምዖን | en: Simon of Antioch
+--- 3 | name: ዘጠኙ ቅዱሳን አባ አፍጼና አባ ጉባ መነኩሴው ይስሐቅና የፊልጶስ ልጅ ንጉሥ እስክንድር | en: Abba ‘Afse, Abba Guba and Isaac the monk; Alexander the Great
+
+### ግንቦት 30 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሚካኤል | en: Michael, Archbishop of Alexandria
+--- 2 | name: ከሰባ ሁለቱ አርድእት አንዱ ሐዋርያው ቅርስ | en: Sisticorus
+--- 3 | name: ቅድስት ኦርዋ | en: ‘Arwa
+--- 4 | name: ሰማዕቱ ዲማዲስ | en: Dimadis

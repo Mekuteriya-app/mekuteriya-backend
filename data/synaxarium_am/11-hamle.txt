@@ -1,0 +1,181 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ሐምሌ 1 | reviewed: yes
+--- 1 | name: ቅድስት ድንግል መስተጋድልት ትፍሮንያ | en: Cephronia the virgin
+--- 2 | name: የሮሜ ሊቀ ጳጳሳት ክልዮስ በርተሎሜዎስና ጻድቁ መነኩስ ገብረ መድኅን | en: Kalyos, Archbishop of Rome, Bartholomew and Gabra Madkhan
+--- 3 | name: ቅዱሳን መስተጋድላን ብዮክና ብንያሚን | en: Beyus and Benjamin
+--- 4 | name: ሊቀ ጳጳሳቱ አግናጥዮስ | en: And on this day also [took place] the testimony of ‘Agnatyos (Ignatius), the Arc
+--- 5 | name: ሐዋርያው ቶማስ በመሸታ ቤት በታረደች ሴት ላይ ያደረገው ተአምር | en: A miracle of Thomas in India
+
+### ሐምሌ 2 | reviewed: yes
+--- 1 | name: ሐዋርያው ቅዱስ ታዴዎስ | en: Thaddeus the apostle
+
+### ሐምሌ 3 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት ቅዱስ አባት ቄርሎስ | en: Cyril, Archbishop of Alexandria
+--- 2 | name: የሮሜ ሊቀ ጳጳሳት ክልስቲያኖስ | en: Coelestinus, Archbishop of Rome
+
+### ሐምሌ 4 | reviewed: yes
+--- 1 | name: የቅዱሳን አቡቂርና ዮሐንስ የሥጋቸው ፍልሰት | en: The translation of the bodies of ‘Abukir and John
+--- 2 | name: የኩሲ ልጅ ነቢዩ ሶፎንያስ | en: Zephaniah the prophet
+--- 3 | name: ዐሥራ ሁለቱ ደቂቀ ነቢያት | en: The Twelve Minor Prophets
+
+### ሐምሌ 5 | reviewed: yes
+--- 1 | name: ሐዋርያት ቅዱስ ጴጥሮስና ቅዱስ ጳውሎስ | en: Peter and Paul
+--- 2 | name: ልሳነ ዕፍረት ቅዱስ ሐዋርያ ጳውሎስ | en: And on this day also became a martyr Saint Paul, the tongue of oil, the tongue o
+--- 3 | name: ሰባ ሁለቱ አርድእት የጋዛው ሰማዕት ይስሐቅና የደብረ ዓሣ ጻድቃን | en: The Seventy-two disciples
+--- 4 | name: የመላእክት አለቃ ሳቁኤል | en: Sakue’el the Archangel; Maskal Kabra; Marcellus, a disciple of Paul
+
+### ሐምሌ 6 | reviewed: yes
+--- 1 | name: የነቢዩ ዕዝራ ዕርገት | en: Ezra Beher
+--- 2 | name: ቅድስት ንስተሮኒን | en: Saturnina of Jerusalem
+--- 3 | name: ጳውሎስ የተባለ ቅዱስ መርቄሉስ | en: Olympius, surnamed Paul
+--- 4 | name: ሐዋርያው በርተሎሜዎስ አንድ ሺህ ሰማዕታትና ሊቀ ጳጳሳት ቀላድያኖስ | en: Bartholomew of Rosetta, and 1070 martyrs; Claudian the archbishop
+--- 5 | name: የቅዱስ አብሮኮሮንዮስ እናት ቴዎዳስያና አሥራ ሁለት ሴቶች | en: Theodosia and twelve women
+
+### ሐምሌ 7 | reviewed: yes
+--- 1 | name: የባሕታውያን አለቃ አባ ሲኖዳ | en: Sinoda, the Archimandrite of Akhmim
+--- 2 | name: አባ መቃቢስ አባ ጊዮርጊስና አግራጥስ | en: Maccabaeus of the desert of Hur
+--- 3 | name: የሮሜ ሊቀ ጳጳሳት ቅዱስ አግናጥዮስ | en: Ignatius, Archbishop of Rome
+--- new | name: ሦስቱ አካላት ወደ አብርሃም ቤት የገቡበት | en: only in the Amharic book
+
+### ሐምሌ 8 | reviewed: yes
+--- 1 | name: የዓለም ሁሉ ኮከብ አባ ብሶይ | en: Besoy of Scete
+--- 2 | name: የእስክንድርያ ቅዱሳን አበርንና አቶም | en: ‘Aberokh of ‘Atom
+--- 3 | name: የባሪ ሰማዕት አባ በላኔ | en: Belane of Bari
+--- 4 | name: አባ ኪሮስ የቀበረው የንጉሥ ልጅ አባ ሚሳኤል | en: And on this day also died Abba Mesael, whom Abba Kiros (Cyrus), the beggar, buri
+--- 6 | name: የብህንሳ ሰው አባ ቢማ | en: Bima of Behensa
+--- 7 | name: በምዕራባዊ በረሀ የሚኖር አባ ኪሮስ | en: Kiros of Upper Egypt
+--- 8 | name: ከአባ ኖብ ጋር የሞቱ ዐሥራ አምስት ሰማዕታት | en: The 15 martyrs who suffered with Abba Nob; Pawli of Tamwa
+
+### ሐምሌ 9 | reviewed: yes
+--- new | name: የአምስቱ አህጉር ኤጲስ ቆጶስ ቅዱስ ቴዎድሮስ | en: only in the Amharic book
+--- new | name: የቆጵሮስ ሰው ቅዱስ ታድሮስ ሉክያኖስና ድግናንዮስ | en: only in the Amharic book
+--- new | name: መስተጋድል አባ ኀልያን | en: only in the Amharic book
+--- new | name: የመብራጣንና የቀፈሐላ ኤጲስ ቆጶስ እንድራኦስና የቅዱስ ሰርጊስ ቤተ ክርስቲያን ቅዳሴ | en: only in the Amharic book
+--- new | name: ከአባ ኤሲ ጋራ የሞቱ አምስት ሺህ አምስት መቶ አራት ጭፍሮች | en: only in the Amharic book
+
+### ሐምሌ 10 | reviewed: yes
+--- new | name: ናትናኤል የተባለው ሐዋርያ ስምዖን ቀለዮጳ | en: only in the Amharic book
+--- new | name: የእስክንድርያ ሊቀ ጳጳሳት ቅዱስ ቀላድያኖስ | en: only in the Amharic book
+--- new | name: በውኃ ጉድጓድ ውስጥ ቆሞ የተጋደለ አባ ብስንዳ | en: only in the Amharic book
+
+### ሐምሌ 11 | reviewed: yes
+--- 1 | name: የመርባስ ሰዎች ቅዱሳን ዮሐንስና ስምዖን | en: John and Simon of Sermalak
+--- 2 | name: የአስቄጥስ ገዳም አባ ኢሳይያስ | en: Isaiah of Scete
+--- 3 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ገብርኤል | en: Gabriel, Archbishop of Alexandria
+
+### ሐምሌ 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: St Michael, who slew 185,000 of Sennacherib’s soldiers; Hor and 127 men and 20 w
+--- 2 | name: የስርያቆስ ሰው አባ ሖር | en: And on this day also Saint Abba Hor became a martyr.
+
+### ሐምሌ 13 | reviewed: yes
+--- 1 | name: የቅፍጥ ኤጲስ ቆጶስ ብስንድዮስ | en: Basendius, Bishop of Coptos
+--- 2 | name: የጡሕ ሰው ቅዱስ አሞን | en: Ammon of Tuh
+
+### ሐምሌ 14 | reviewed: yes
+--- 1 | name: የክርስቶስ ጭፍራ ቅዱስ አብሮኮሮንዮስ | en: ‘Abrokonyos of Jerusalem
+--- new | name: ታላቁ አባ መቃርስና ሰማዕቱ አሞንዮስ | en: only in the Amharic book
+
+### ሐምሌ 15 | reviewed: yes
+--- 1 | name: የሶርያ ሰው ቅዱስ አባት ኤፍሬም | en: Ephraim the Syrian
+--- 2 | name: አባ ሐርዮን የፍሬ ምናጦስና አርባ አምስት ሰማዕታት | en: Kharayon, Fere-Menatos, and 45 martyrs; Cyriacus and Frumentius
+--- 3 | name: ሐዋርያት ጴጥሮስና ጳውሎስ በንጉሥ ጳራግሞስ ላይ ያደረጉት ተአምር | en: The miracle wrought by Peter and Paul in Rome
+
+### ሐምሌ 16 | reviewed: yes
+--- 1 | name: ወንጌሉ ዘወርቅ የተባለ ዮሐንስ | en: John of the Gospel of Gold
+
+### ሐምሌ 17 | reviewed: yes
+--- 1 | name: ቅድስት አውፎምያ | en: Jonah’s exit from the whale; Euphemia
+--- 2 | name: ዮናስ ከዐንበሪ ሆድ የወጣበት ኤስድሮስ ቢዱል ዘካርያስ አውልንያና የሰማዕቱ ዮስጦስ ዐፅም የተገኘበት | en: Bedel, Zacharias, Aulenius, Marat and Isidore; Ayna Sahay, Neron, Gida, ‘Awa and
+
+### ሐምሌ 18 | reviewed: yes
+--- 1 | name: የጌታችን ወንድም የኢየሩሳሌም ኤጲስ ቆጶስ ያዕቆብ | en: James, Bishop of Jerusalem
+--- 2 | name: የቁልዝም ሰው ቅዱስ አትናቴዎስ | en: Athanasius of Clysma
+--- 3 | name: እንድራኒቆስ ጦቢያና የኤስድሮስ ማኅበር ዘጠኙ ሺህ | en: ‘Edrona and Tobia; The 9000 soldiers of Antioch who served under Isidore and And
+
+### ሐምሌ 19 | reviewed: yes
+--- 1 | name: የእስና ሀገር ሰማዕታት | en: The martyrs of ‘Esna: Dilaj, Sares, Kharman, Yanufa and Sentonita; Eusaphius, Ta
+--- 2 | name: ሕፃኑ ቅዱስ ቂርቆስና እናቱ ኢየሉጣ | en: Cyriacus and Julitta
+--- 3 | name: የትዕማዳን ሰው ብልሁ ቅዱስ በጥላን | en: Matlan, a physician
+--- 4 | name: አባ አቃራቦን መቃርስና የስኮው ሙሴ | en: Batrabo, Macarius of Falga Halib and Moses of Shoki; Abel, son of Takla Haymanot
+
+### ሐምሌ 20 | reviewed: yes
+--- 1 | name: የሠራዊት አለቃ ቅዱስ ቴዎድሮስ | en: Theodore the Great
+--- 2 | name: አኪቦጦስ ሊቀ ጳጳሳት ጢሞቴዎስ ሙሴ ኢየሉጣና ከሕፃኑ ቂርቆስ ጋራ የሞቱ ሰማዕታት | en: Theocytus, Timothy, Archbishop of Alexandria, and Moses; Julitta and Cyriacus an
+--- new | name: እመቤታችን በሰማንያ ቀን ወደ ቤተ መቅደስ የገባችበት | en: only in the Amharic book
+
+### ሐምሌ 21 | reviewed: yes
+--- 1 | name: የእመቤታችን የቅድስት ድንግል ማርያም በዓል | en: The Virgin Mary
+--- 2 | name: ጃንደረባው ቅዱስ ሱስንዮስ | en: Susenius the eunuch
+--- 3 | name: አስተዋይና የተመሰገነ አው ክርስቶስ | en: Lawa-Krestos
+--- 4 | name: የመላእክት አለቃ ዑራኤል በዓል በጸሎቱ ሚካኤልና የመኰንኑ የራኖስ መታሰቢያ | en: ‘Oyoranos
+--- new | name: ምጽዋትን የሚወድ ላእከ ማርያም | en: only in the Amharic book
+
+### ሐምሌ 22 | reviewed: yes
+--- 1 | name: የፋሲለደስ ልጅ ቅዱስ መቃርስ | en: Macarius, the son of Basilides
+--- 2 | name: የጠራብሎስ ሰው ቅዱስ ለውንትዮስ | en: Leontius of Tripoli
+
+### ሐምሌ 23 | reviewed: yes
+--- 1 | name: ቅድስት መሪና | en: Marina of Antioch
+--- 2 | name: ሰማዕቱ ለንጊኖስ | en: Longinus, a Cappadocian Greek
+--- 3 | name: አብጥልማዎስ | en: ‘Abtlemanos of Shoka
+
+### ሐምሌ 24 | reviewed: yes
+--- 1 | name: የንሒሳ ከተማ ቅዱስ አባ ኖብ | en: Nob of Nekhisa
+--- 2 | name: የደብረ ሊባኖስ አባ ተክለ አዶናይና ተወልደ መድኅን | en: Takla ‘Adonaya
+--- 3 | name: አንድ መቶ ዘጠና ሺህ ሰማንያ አራት የአባ ኖብ ማኅበር ሰማዕታት | en: The company of martyrs of Nob, 14,084
+--- 4 | name: የእስክንድርያ ሊቀ ጳጳሳት ቅዱስ አባ ስምዖን | en: Simon, Archbishop of Alexandria
+
+### ሐምሌ 25 | reviewed: yes
+--- 1 | name: በምስር የቅዱስ መርቆሬዎስ ቤተ ክርስቲያን ቅዳሴ | en: The dedication of the church of Mercurius in Cairo
+--- 3 | name: የደብረ ሊባኖስ አባ ዘኢየሱስ | en: Za-Iyasus of Dabra Libanos
+--- 4 | name: ሐዋርያዊት ቅድስት ቴክላ | en: Thecla, a disciple of Paul
+--- 5 | name: የባና ሰው ቅዱስ እንዲኒና | en: ‘Andonin of Bana
+--- 6 | name: አባ ይስሐቅ | en: Isaac the gardener
+--- 7 | name: የድምድል ሰው ቅድስት ኢላርያ | en: Liyarya of Lemdeya
+--- 8 | name: ቴክላና ሙጊ | en: Thecla and Mugi
+--- 9 | name: የባንዋን ሰው ቅዱስ አበከረዙን | en: Karazun of Banwan
+--- 10 | name: ስድስት መቶ ሰማዕታት | en: And on this day also is celebrated the commemoration of seven thousand, three hu
+--- 11 | name: የሶርያ ሰው ሰማዕቱ ዲማድዮስ | en: Ladimadyos the Syrian
+--- 12 | name: የአትሪብ ሃያ አምስት ሺህ ሰማዕታት | en: And on this day also are commemorated the Seven Thousand Martyrs of Athribis, an
+--- 2 | name: የሄኖክ ዕርገት | en: The ascension of Enoch
+
+### ሐምሌ 26 | reviewed: yes
+--- 1 | name: የጌታችን አሳዳጊ ጻድቁ ዮሴፍ | en: Joseph the carpenter
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት ቅዱስ ጢሞቴዎስ | en: Timothy, Archbishop of Alexandria
+--- 3 | name: ለኢትዮጵያ ብርሃንን የገለጠ አባ ሰላማ | en: Abba Salama, Bishop of Ethiopia
+--- 4 | name: አባ ሮዲስና ሳሙኤል | en: Abba Roys; Samuel and Zacharias
+
+### ሐምሌ 27 | reviewed: yes
+--- 1 | name: የተርኑጥ ሰው ቅዱስ አሞን | en: Ammon of Tarnut
+--- 2 | name: የነቢዩ ሕዝቅኤል ራእይ የወንጌላዊው ዮሐንስ ቤተ ክርስቲያን የከበረችበትና የአዳም ልጅ ሴት | en: The vision of Ezekiel; Dedication of the church of St John in Alexandria; Transl
+
+### ሐምሌ 28 | reviewed: yes
+--- 1 | name: ክርስቶስን የሚወዱ እንድራኒቆስና ሚስቱ አትናስያ | en: Andronicus and Athanasia of Antioch
+--- new | name: አብርሃም ይስሐቅና ያዕቆብ | en: only in the Amharic book
+
+### ሐምሌ 29 | reviewed: yes
+--- 1 | name: የጌታችን የኢየሱስ ክርስቶስ ልደት | en: The Nativity of Christ
+--- 2 | name: የሐዋርያው ታዴዎስ ሥጋ ከሶርያ ወደ ቍስጥንጥንያ የፈለሰበት | en: Translation of the body of Thaddeus from Syria to Constantinople
+--- 3 | name: ቅዱስ ወርስኖፋ | en: Warestefa
+
+### ሐምሌ 30 | reviewed: yes
+--- 1 | name: የገሊላ ሰዎች መርቆሬዎስና ኤፍሬም | en: Mercurius and Ephraim
+--- 2 | name: የሊቀ ጳጳሳት አባ ጢሞቴዎስ ሥጋ ፍልሰት | en: Translation of the body of Timothy the Archbishop from Cairo to Scete
+--- 3 | name: ክብርንና ብልጽግናን የተወ ጳውሎስ | en: Paul the monk
+--- 4 | name: የሱርያል ቤተ ክርስቲያን የከበረችበት | en: Dedication of the church of Suriel in Constantinople
+--- 5 | name: ሐዋርያው እንድርያስ ያደረገው ተአምር | en: Andrew the apostle, and Matthew
+--- new | name: የንጉሥ ናዖድ ሚስት ንግሥት ማርያም ክብራ | en: only in the Amharic book

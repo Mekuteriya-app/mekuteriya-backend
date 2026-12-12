@@ -1,0 +1,160 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### የካቲት 1 | reviewed: yes
+--- 1 | name: በቍስጥንጥንያ የመቶ ሃምሳው ኤጲስ ቆጶሳት ጉባኤ | en: Council of Constantinople, at which 150 Bishops were present
+--- 2 | name: የሊቀ ጳጳሳት የቅዱስ ጴጥሮስ ቤተ ክርስቲያን የከበረችበት | en: Consecration of the Church of St Peter, the Archbishop; The miracle of Thomas
+
+### የካቲት 2 | reviewed: yes
+--- 1 | name: የደብረ ዝጋግ አበ ምኔት ለንጊኖስ | en: On this day died Saint Abba Longinus, abbot of the monastery of Zegag, which is 
+--- 2 | name: የገዳማውያን አለቃ ታላቁ ጳውሊ | en: And on this day also died Abba Pawli (Paul) who was the greatest of all the dese
+--- 3 | name: ሐዋርያው ቶማስ ያደረገው ተአምር | en: And on this day Thomas made manifest a miracle when he went forth to preach wher
+
+### የካቲት 3 | reviewed: yes
+--- 1 | name: መነኩሴው አባ ያዕቆብ | en: On this day died the holy father and ascetic, the blessed Jacob, the monk.
+--- 3 | name: አባ ዕብሎይ | en: And on this day also took place the death of Abba Ebelo, the chief of the anchor
+--- 2 | name: የሶርያዊው ቅዱስ ኤፍሬም ሥጋ ፍልሰት | en: And on this day also took place the translation of the body of Abba Ephraim, the
+
+### የካቲት 4 | reviewed: yes
+--- 1 | name: ሐዋርያው አጋቦስ | en: Agabus
+--- 2 | name: አባ ዘካርያስ | en: Zacharias
+
+### የካቲት 5 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አክርጵዮስ | en: ‘Akrepinu, Archbishop of Alexandria
+--- 2 | name: ጴጥሮስ የተባለ አባ ብሶይ | en: Besoy, surnamed Peter
+--- 3 | name: መነሳንሱ የወርቅ የሆነ ጻድቁ አባ ኖብ | en: Nob
+--- 5 | name: በአስቄጥስ የሞቱ አርባ ዘጠኝ መነኮሳትና አቡሊዲስ | en: Translation of the bodies of 49 martyrs of Scete to the cave of Benyami
+--- 7 | name: ጽኑዕ ተጋዳይ አባ ዕብሎይ | en: ‘Ebelo the shepherd
+
+### የካቲት 6 | reviewed: yes
+--- 1 | name: የሮሜ ሊቀ ጳጳሳት አቡሊዲስ ሥጋ ከባሕር የወጣበት | en: The raising of the body of Hippolytus from the sea
+--- 2 | name: አቡቂርና ዮሐንስ ሦስቱ ደናግልና እናታቸው አትናስያ | en: ‘Abukir, John, Theodora, Theophana and Anastasia
+--- 3 | name: ጌታን ሽቱ የቀባችው ማርያም | en: Mary, who anointed our Lord
+
+### የካቲት 7 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት እለእስክንድሮስ | en: Alexander, Archbishop of Alexandria; The companion of ‘Ebeloy for seventy years
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት ቴዎድሮስ | en: Theodore, Archbishop of Alexandria
+--- 3 | name: አብራቅያ አባዲር አባርያኖስ አብዱልማስና ዕብሎይን ያረጋጋው ገዳማዊ | en: And on this day also took place the deaths of Abraken, and Abadir, and Abarianus
+
+### የካቲት 8 | reviewed: yes
+--- 1 | name: ጌታችን ወደ ቤተ መቅደስ የገባበት | en: The entrance of Christ into the Temple
+--- 2 | name: የፋኑኤል ልጅ ነቢዪት ሐና | en: Hannah, daughter of Penuel
+--- 3 | name: እመቤት አመተ ክርስቶስና ሁለቱ አገልጋዮቿ | en: ‘Ammata Krestos and her two maids
+--- 4 | name: የገዳመ ሲሐቱ ኤልያስ | en: Elias of Scete
+
+### የካቲት 9 | reviewed: yes
+--- 1 | name: የሶርያ መነኮሳት አባት ታላቁ አባ በርሱማ | en: Baroma the Syrian
+--- 2 | name: ሶርያዊው ጳውሎስ | en: Paul the Syrian
+--- 3 | name: ሰማዕቱ ጴጥሮስ | en: Peter the martyr
+
+### የካቲት 10 | reviewed: yes
+--- 1 | name: የእልፍዮስ ልጅ ሐዋርያው ያዕቆብ | en: James, son of Alphaeus
+--- 2 | name: የንጉሥ ኑማርያኖስ ልጅ ዮስጦስ | en: Justus
+--- 3 | name: የፈርማው አባ ኤስድሮስ | en: Isidore of Farma
+--- 5 | name: ኒቆላዎስና ስምዖን | en: Nicolaus, Simon and Sadalakos
+
+### የካቲት 11 | reviewed: yes
+--- 1 | name: የሮሜ ሊቀ ጳጳሳት በላትያኖስ | en: Belanteyanos
+--- 2 | name: ባለ አንበሳው አውሎግ | en: ‘Eulog, the friend of lions
+--- 3 | name: ኤጲስ ቆጶስ አብርሃም መነኩሴው መቃቢስና ኮንቲ | en: Abraham, a bishop, Kanti and Makabis
+--- 4 | name: የአባ ስልዋኖስ ረድእ አባ በትራ | en: Patra
+
+### የካቲት 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: St Michael the Archangel
+--- 2 | name: አባ ገላስዮስ | en: Gelasius
+--- 3 | name: ዶርቃስ | en: Derkalas
+
+### የካቲት 13 | reviewed: yes
+--- 1 | name: ሰርግዮስና ቤተሰቡ | en: Sergius of Athribis and his fellow martyrs
+--- 4 | name: የእስክንድርያ ሊቀ ጳጳሳት ጢሞቴዎስ | en: Timothy, Archbishop of Alexandria; Severus the lion; Jacob, restorer of monaster
+--- 5 | name: የፋሲለደስ ልጅ ቴዎድሮስ አባ ክፍላና አባ ኅብስ | en: Theodore, Kaphes and Hephes
+--- 2 | name: የሶርያ መስፍን ልጅ ሁለተኛው አውሳብዮስ | en: Eusebius
+--- 6 | name: የሰማዕቱ ፊቅጦር ልደት | en: Victor; Birth of Victor
+
+### የካቲት 14 | reviewed: yes
+--- 4 | name: የእስክንድርያ ሊቀ ጳጳሳት ቄርሎስ | en: Cyril, Archbishop of Alexandria
+--- 1 | name: የአንጾኪያ ሊቀ ጳጳሳት ሳዊሮስ | en: Severus of Antioch
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ያዕቆብ | en: Jacob, Archbishop of Alexandria
+--- 3 | name: ዳርዮስ ጳውሎስ አኩደራስና ሊድና | en: Darius, Paul, ‘Abudiras and Sedna
+
+### የካቲት 15 | reviewed: yes
+--- 1 | name: ነቢዩ ዘካርያስ | en: Zachariah the prophet
+--- 2 | name: በስብስጥያ የአርባው ሰማዕታት ቤተ ክርስቲያን የከበረችበት | en: The consecration of the Church of the Forty martyrs of Sebastia
+--- 3 | name: አባ በፍኑትዮስ | en: Paphnutius
+
+### የካቲት 16 | reviewed: yes
+--- 1 | name: የመጥምቁ ዮሐንስ እናት ኤልሳቤጥ | en: Elisabeth, mother of St John the Baptist
+--- 2 | name: እመቤታችን የምሕረት ቃል ኪዳንን የተቀበለችበት | en: The gift of the Covenant of Mercy to the Virgin Mary
+
+### የካቲት 17 | reviewed: yes
+--- 1 | name: የአክሚሙ መነኩሴ ሚናስ | en: Minas the martyr of Akhmim
+
+### የካቲት 18 | reviewed: yes
+--- 1 | name: የአንጾኪያ ሊቀ ጳጳሳት አባ መላልዮስ | en: Melanius, Archbishop of Antioch
+--- new | name: የጌታችን ወንድም ሐዋርያው ያዕቆብ | en: only in the Amharic book
+
+### የካቲት 19 | reviewed: yes
+--- 1 | name: የአባ መርትያኖስ ሥጋ ከአቴና ወደ አንጾኪያ የፈለሰበት | en: Translation of the body of Martianus from Athens to Antioch
+
+### የካቲት 20 | reviewed: yes
+--- 2 | name: ባስልዮስ ቴዎዶስዮስና ጢሞቴዎስ | en: Basil, Theodore, and Timothy of Alexandria
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት ጴጥሮስ | en: Peter, Archbishop of Alexandria
+--- new | name: አዝማሪው ፊልሞን | en: only in the Amharic book
+--- new | name: የአግዶ ገዳም አባ ገብረ መርዓዊና የድባጋ ገዳም አባ ክፍለ ማርያም | en: only in the Amharic book
+
+### የካቲት 21 | reviewed: yes
+--- 1 | name: እመቤታችን ቅድስት ድንግል ማርያም | en: On this day is commemorated our holy Lady, the Virgin Mary, the God-bearer.
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ገብርኤል | en: Gabriel, Archbishop of Alexandria
+--- 3 | name: የስሐ ኤጲስ ቆጶስ አባ ዘካርያስ | en: Zacharias, Bishop of Saha
+--- 4 | name: የጳውሎስ ደቀ መዝሙር አናሲሞስ | en: Onesimus, the disciple of Paul
+--- 5 | name: አባ አካክዮስና የኢትዮጵያ ጳጳስ አባ ገብርኤል | en: Peter, Bishop of Damascus; ‘Akyos and Gabriel, Bishop of Ethiopia
+
+### የካቲት 22 | reviewed: yes
+--- 1 | name: ኤጲስ ቆጶስ አባ ማሩናና የፋርስ ሰማዕታት | en: On this day died the holy father Abba Maruna, the bishop.
+--- 3 | name: አባ ቡላና ሦስት መቶ ሰማንያ ሰማዕታት | en: Bula
+
+### የካቲት 23 | reviewed: yes
+--- 1 | name: የፋሲለደስ ልጅ አውሳብዮስ | en: Eusebius, son of Basilides; ‘Awsegneyos, Theodore and Agapetus
+--- new | name: የምሥራቃዊው ቴዎድሮስ አገልጋይ አውስግንዮስ | en: only in the Amharic book
+
+### የካቲት 24 | reviewed: yes
+--- 1 | name: ኤጲስ ቆጶስ አጋቢጦስ | en: Agapetus the bishop
+--- 2 | name: የጋዛው ጢሞቴዎስና የቆጵሮሱ ሚናስ | en: Timothy of Gaza and Matyas of Cyprus
+
+### የካቲት 25 | reviewed: yes
+--- 1 | name: አውሳንዮስ ፊልሞናና ድንግሊቱ ሉቅያ | en: Ausanius, Philemon and Likaia, a virgin
+--- 2 | name: ዲያቆን ቶና ሚናስና ይልማድዮስ | en: Kona of Rome, Minas of Kus, Delmadius of Gaza; Kumuta and Antonius; Damayelnos, 
+--- new | name: ሐዲስ እንጦኒ (ረውሕ) | en: only in the Amharic book
+--- new | name: አባ አቡፋና | en: only in the Amharic book
+
+### የካቲት 26 | reviewed: yes
+--- 1 | name: ነቢዩ ሆሴዕ | en: Hosea the prophet
+--- 2 | name: ሳዶቅና ሁለት ሺህ ስምንት ሰዎች | en: Sadok and his 128 fellow martyrs
+
+### የካቲት 27 | reviewed: yes
+--- 1 | name: የአንጾኪያ ሊቀ ጳጳሳት አንስጣስዮስ | en: Eustathius, Archbishop of Antioch
+--- new | name: የመድኃኒታችን የስቅለቱ መታሰቢያ | en: only in the Amharic book
+
+### የካቲት 28 | reviewed: yes
+--- 1 | name: ሮማዊው ቅዱስ ቴዎድሮስ | en: Theodore the Roman, and his companions
+--- new | name: የቅዱስ ቴዎድሮስ ማኅበር | en: only in the Amharic book
+
+### የካቲት 29 | reviewed: yes
+--- new | name: የጌታችን የልደቱ በዓል መታሰቢያ | en: only in the Amharic book
+--- 1 | name: የአርሞኒ ኤጲስ ቆጶስ ቢላካርዮስ | en: Polycarp, Bishop of Smyrna
+
+### የካቲት 30 | reviewed: yes
+--- 1 | name: የመጥምቁ ዮሐንስ ራስ የተገኘበት | en: The finding of the head of St John the Baptist
+--- new | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሚናስ | en: only in the Amharic book

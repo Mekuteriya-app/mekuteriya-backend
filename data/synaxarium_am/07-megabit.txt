@@ -1,0 +1,153 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### መጋቢት 1 | reviewed: yes
+--- 1 | name: የኢየሩሳሌም ኤጲስ ቆጶስ በርኪሶስ | en: Praxius, Bishop of Jerusalem
+--- 2 | name: ሰማዕቱ ቅዱስ እለእስክንድሮስ | en: Alexander of Rome
+--- 3 | name: መርቆሬዎስና የሄኖክ ልጅ ማቱሳላ | en: Mercurius the bishop; Methuselah
+
+### መጋቢት 2 | reviewed: yes
+--- 1 | name: የኒቅዮስ ኤጲስ ቆጶስ አባ መከራዊ | en: Abba Makarawi
+--- 2 | name: የሮሀ አገር ቅዱስ ጎርጎርዮስ | en: Gregory of Edessa
+
+### መጋቢት 3 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ቆዝሞስ | en: Cosmas, Archbishop of Alexandria
+--- 2 | name: የፍንዮስ አገር አባ በርፎንዮስ | en: Barronyos of Banyos
+
+### መጋቢት 4 | reviewed: yes
+--- 1 | name: በአሞር ደሴት የሆነ የአንድነት ስብሰባ | en: The General Council of Daset
+--- 2 | name: መኰንን ሐኑልዮስ | en: Hanulyos of Bergya
+
+### መጋቢት 5 | reviewed: yes
+--- 1 | name: አባ ሰረባሞን | en: Sarapamon of Scete
+--- 2 | name: ቅድስት አውዶክስያ | en: Eudoxia, the Samaritan woman
+--- new | name: አባ ገብረ መንፈስ ቅዱስ | en: only in the Amharic book
+
+### መጋቢት 6 | reviewed: yes
+--- 1 | name: ሰማዕቱ ዲዮስቆሮስ | en: Dioscurus of Alexandria
+--- 2 | name: ኤጲስ ቆጶስ ቴዎዶስዮስ | en: Theodosius the confessor
+--- 3 | name: እንጦንስና አርከሌድስ ጻድቁ ዘሩፋኤል | en: Antony and Arkaladius
+
+### መጋቢት 7 | reviewed: yes
+--- 1 | name: ፊልሞንና አብላንዮስ | en: Philemon and Apollonius
+--- 2 | name: ጻድቅ ንጉሥ ቴዎድሮስ | en: The Emperor Theodosius
+--- 3 | name: ቅዱስ ቴዎዶጦስ | en: Theodotus of Galatia
+
+### መጋቢት 8 | reviewed: yes
+--- 1 | name: የእንዴናው መኰንን ቅዱስ አርያኖስ | en: Arianus, governor of Antinoe, and the four Galatians who were his fellow martyrs
+--- 2 | name: ሐዋርያው ማትያስ | en: Matthias the apostle
+
+### መጋቢት 9 | reviewed: yes
+--- 1 | name: እንድርያኖስና ሚስቱ አውሳብዮስ አርማና አርባ ሰዎች | en: Andrianus and his wife, Eusebius and ‘Arma, and forty martyrs
+--- 2 | name: ከአባ ኖብ ጋር የሞቱ ሁለት ሺህ ሰዎች | en: Abba Nob and 2000 fellow martyrs
+--- 3 | name: አባ ኩትን | en: Cythinus (or, Cutenius)
+
+### መጋቢት 10 | reviewed: yes
+--- 1 | name: የከበረ መስቀል በዓል | en: The Appearance of the Cross
+
+### መጋቢት 11 | reviewed: yes
+--- 1 | name: ቅዱስ ቴዎቴጢኖስ | en: On this day Saint Tewokanitos became a martyr, in the days of the Emperor Maximi
+--- 2 | name: ኤጲስ ቆጶስ አባ ባስሊዖስ | en: Basil, Bishop of the Pagans
+--- 3 | name: ከተስዐቱ ቅዱሳን አንዱ አባ አሌፍ | en: ‘Alef, one of the Nine Saints
+--- 4 | name: አውሳብዮስ ኤፍሬም አርቃድዮስና ሰማዕቱ ኤልያስ | en: Ausanius, Ephraim, Arcadius and Elias
+
+### መጋቢት 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: Balaam the magician
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት ድሜጥሮስ | en: Demetrius, Archbishop of Alexandria
+--- 3 | name: የፍልስጥኤም አገሩ መላዚ | en: Malazi of Felte’Em; Joseph, who was healed of a sickness
+
+### መጋቢት 13 | reviewed: yes
+--- 1 | name: አርባው ሐራ ሰማይ | en: The Forty soldier martyrs of Sebastia
+--- 2 | name: የታላቁ አባ መቃርስና የእስክንድርያው መቃርስ ስደት | en: The persecution of Macarius the Great, and Macarius the Alexandrian
+--- 3 | name: የእስክንድርያ ሊቀ ጳጳሳት ዲዮናስዮስ | en: Dionysius, Archbishop of Alexandria
+
+### መጋቢት 14 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት ቄርሎስ | en: Cyril, the 75th Archbishop of Alexandria
+--- 2 | name: አባ ባጥል | en: And on this day also died Abba Barles.
+--- 3 | name: አባ ሲኖዳ | en: Sinoda (Shenuti) of Behnesa
+--- 4 | name: አጋንዮስ አውንድርዮስና ብንድዮስ | en: Eugenius, Eugandarus and Alibidius
+--- 5 | name: ሐዋርያው ቶማስ ያደረገው ተአምር | en: The miracle wrought by Thomas on a woman
+
+### መጋቢት 15 | reviewed: yes
+--- 1 | name: መነኩሲት ሣራ | en: Sara, an Egyptian nun
+--- 2 | name: የአስጠራጦኒቃ እጮኛ ቅዱስ ሰለፍኪስ | en: Sulpicius, bridgroom of Stratonice
+--- 3 | name: አባ ሕልያስ ሰፍንዮስና አዲስ ጊዮርጊስ | en: Helyas of ‘Ahnas, Sephinius, and the “New” George
+
+### መጋቢት 16 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሚካኤል | en: Michael, Archbishop of Alexandria
+
+### መጋቢት 17 | reviewed: yes
+--- 1 | name: ጻድቁ አልዓዛር | en: Lazarus, the friend of Christ
+--- 2 | name: አናጕንስጢስ ቴዎቅሪጦስ | en: Theocritus the reader
+--- 3 | name: ጊዮርጊስ ተላስስ ኤጲስ ቆጶስ ዮሴፍና ሊቀ ካህናት ኒቆር | en: Gregory the fighter, Talasius, and Joseph the bishop; The translation of the bod
+
+### መጋቢት 18 | reviewed: yes
+--- 1 | name: ቅዱስ ሦና እና ጓደኛው ኤስድሮስ | en: Isidore, friend of Sona
+
+### መጋቢት 19 | reviewed: yes
+--- 1 | name: የጳውሎስ ደቀ መዝሙር ሐዋርያው አርስጥቡሎስ | en: Aristobulus, disciple of Paul
+--- 2 | name: ሰባቱ ሰማዕታት | en: Alexander the Egyptian; Alexander and Agabius of Gaza; ‘Amilas of Bunitos; Diony
+--- 3 | name: አስከናፍርና ሚስቱ ማርታ ልጆቹ አርቃድዮስና ዮሐንስ | en: ‘Askenafer and his wife Martha, and Arcadius and John his sons
+
+### መጋቢት 20 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሚካኤል | en: Michael, Archbisho of Alexandria
+--- 2 | name: ጌታችን አልዓዛርን ከሙታን ያስነሣበት | en: Resurrection of Lazarus; The Journey of our Lord from Jerusalem to Bethany; Sege
+--- 3 | name: ቅድስት አስጠራጦኒቃ | en: Stratonice and her fellow martyrs, 6185 in number
+--- 4 | name: ቅድስት ጽጌ ሥላሴና የቅዱስ አስቃራን ቤተ ክርስቲያን | en: Consecration of the Church of Abba ‘Askaran
+
+### መጋቢት 21 | reviewed: yes
+--- 2 | name: እመቤታችን ቅድስት ድንግል ማርያም | en: The Virgin Mary
+--- 1 | name: ጌታችን ወደ አልዓዛር ቤት የሄደበት | en: Our Lord’s visit to Bethany
+--- 3 | name: የካህናት አለቆች አልዓዛርን ሊገድሉት የተማከሩበት | en: The plot of the high priests against Lazarus
+--- 4 | name: የማቱሳላ ልጅ ላሜሕ | en: Lamech, son of Methuselah
+
+### መጋቢት 22 | reviewed: yes
+--- 1 | name: ጌታችን ወደ ኢየሩሳሌም የገባበት | en: Our Lord’s ride into Jerusalem (Palm Sunday)
+--- 2 | name: የኢየሩሳሌም ኤጲስ ቆጶስ አባ ቄርሎስ | en: Cyril, Bishop of Jerusalem
+
+### መጋቢት 23 | reviewed: yes
+--- 1 | name: ነቢዩ ዳንኤል | en: Daniel the prophet
+--- 2 | name: አይሁድ በቀያፋ ቤት የተሰበሰቡበት | en: Caiaphas and his Council
+
+### መጋቢት 24 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ መቃርስ | en: Macarius, Archbishop of Alexandria
+--- 2 | name: አይሁድ በጌታችን ላይ አጽንተው የመከሩበት | en: And on this day also the Council of the Jews (i.e. the Sanhedrim) devised many p
+
+### መጋቢት 25 | reviewed: yes
+--- 1 | name: ሐዋርያው አንሲፎሮስ | en: Onesiphorus
+
+### መጋቢት 26 | reviewed: yes
+--- 1 | name: ቅድስት ኢዮጳራቅስያ | en: Eupraxia of Rome
+--- 2 | name: ቅዱስ ፍርፍርዮስ | en: Perpeius and Saraius
+--- 3 | name: ጌታችን የደቀ መዛሙርቱን እግር ያጠበበት | en: The washing of the feet of the disciples by our Lord
+--- 4 | name: ይሁዳ ጌታችንን አሳልፎ የሰጠበት | en: Betrayal of our Lord by Judas
+
+### መጋቢት 27 | reviewed: yes
+--- 1 | name: ታላቁ አባ መቃርስ | en: Macarius of Scete; ‘Ammat Wahed and ‘Ammat Hanna, who were burned to death
+--- 2 | name: ጌታችን ስለ ዓለም ድኅነት በሥጋ የተሰቀለበት | en: The Crucifixion of Christ
+--- 4 | name: የኢትዮጵያ ንጉሥ ሰማዕት ገላውዴዎስ | en: Claudius, King of Ethiopia
+
+### መጋቢት 28 | reviewed: yes
+--- 1 | name: ጻድቅ ንጉሥ ቈስጠንጢኖስ | en: The Emperor Constantine, builder of churches; Queen Helena
+
+### መጋቢት 29 | reviewed: yes
+--- 1 | name: መልአኩ ገብርኤል ለእመቤታችን የምሥራች የነገረበት | en: The Annunciation
+--- 2 | name: ጌታችን ከሙታን የተነሣበት | en: The Resurrection of Christ
+--- 3 | name: ሐዋርያው ጳውሎስ እልዋሪቆን ደርሶ ያስተማረበት | en: The preaching of Paul in Sharkon
+
+### መጋቢት 30 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ገብርኤል | en: Gabriel the archbishop
+--- 2 | name: ሶምሶን | en: Samson, Judge of Israel
+--- 3 | name: የያዕቆብ ግሙድ ሥጋ ፍልሰት | en: Translation of the body of James the “chopped.”; John the ascetic; Gabra Manfas 

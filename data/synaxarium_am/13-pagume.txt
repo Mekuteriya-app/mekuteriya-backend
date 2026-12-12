@@ -1,0 +1,41 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ጳጉሜን 1 | reviewed: yes
+--- 1 | name: የወንጌላዊ ዮሐንስ ረድእ ሐዋርያና ሰማዕት ዑቲኮስ | en: Eutychius; The imprisonment of John the Baptist
+--- 2 | name: የአባ ሖር ወንድም ቅዱስ ብሶይ | en: Besoy
+--- 3 | name: አባ ጳኩሚስና ሰራብዮን | en: Pachomius and Serapion
+
+### ጳጉሜን 2 | reviewed: yes
+--- 1 | name: ሐዋርያ ጳውሎስ መልእክት የጻፈለት ቲቶ | en: Titus the apostle
+
+### ጳጉሜን 3 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሩፋኤል | en: Raphael the Archangel
+--- 2 | name: ለእግዚአብሔር ልጅ ምሳሌው የሆነ መልከ ጼዴቅ | en: The death of Melchisedek
+--- 3 | name: የሰንዱን ሰው ቅዱስ ሰራጵዮን | en: Serapion of Landun
+--- 4 | name: የኢትዮጵያ ንጉሥ ዘርዐ ያዕቆብ | en: And on this day also died the good, and honorable, and Orthodox, and apostolic k
+
+### ጳጉሜን 4 | reviewed: yes
+--- 1 | name: ተጋዳይ አባ ባይሞን | en: Benjamin of Cairo
+--- 2 | name: የሮሜ ሊቀ ጳጳሳት አባ ሊባርዮስ | en: Liberius, Archbishop of Rome
+
+### ጳጉሜን 5 | reviewed: yes
+--- 1 | name: የምስር ኤጲስ ቆጶስ አባ ያዕቆብ | en: Jacob, Bishop of Cairo
+--- 2 | name: ከዐሥራ ሁለቱ ደቂቀ ነቢያት አንዱ ነቢዩ አሞጽ | en: Amos the prophet
+--- 3 | name: ከልብስ ተራቍቶ የሚኖር አባ በርሱማ | en: Barsuma the naked
+--- 4 | name: አባ መግደር | en: And on this day also died Abba Magder.
+
+### ጳጉሜን 6 | reviewed: yes
+--- 1 | name: ጳጉሜን ስድስት ስትሆን የሚነበብ ትምህርት | en: And if the month of Paguemen containeth six days he (i.e. the priest or monk) sh

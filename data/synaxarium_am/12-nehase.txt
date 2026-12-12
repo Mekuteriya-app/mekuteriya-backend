@@ -1,0 +1,158 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ነሐሴ 1 | reviewed: yes
+--- 1 | name: የዮስጦስ ልጅ ቅዱስ አቦሊ | en: ‘Aboli, son of Justus
+--- 2 | name: የእመቤታችን እናት ሐና የፋኑኤል ልጅ ነቢይት ሐና የንግሥት ሶፍያ ልጆች ቅዱሳት ደናግልና ዮሴፍና ኒቆዲሞስ | en: Hannah, mother of the Virgin Mary, and Hannah, mother of Samuel; The Virgins Fai
+
+### ነሐሴ 2 | reviewed: yes
+--- 1 | name: የመኑፍ ሰው ቅድስት አትናስያ | en: Athanasia of Manuf
+--- 2 | name: ሰማዕቱ ደሚናና ወንድሞቹ | en: Demina and her brother
+--- 3 | name: ቅድስት ኢዮጰራቅስያ | en: Eupraxia
+
+### ነሐሴ 3 | reviewed: yes
+--- 1 | name: መስተጋድል አባ ስምዖን ዘዓምድ | en: Simon Stylites
+--- 2 | name: ከሦስት ሴቶች ልጆቿ ጋራ ወደ ሮሜ የሄደች ቅድስት ሶፍያ | en: Sophia of Rome
+
+### ነሐሴ 4 | reviewed: yes
+--- 1 | name: የአካዝ ልጅ ንጉሥ ሕዝቅያስ | en: Hezekiah the prophet
+--- 2 | name: የስንካር ሰዎች የከበሩ ዳዊትና ወንድሞቹ | en: David and his brethren and Philip of Sengera
+--- 3 | name: የበግ ጸጕር ለብሶ በበረሃ የሚኖር አባ ማቴዎስ | en: Matthew the anchorite
+
+### ነሐሴ 5 | reviewed: yes
+--- 1 | name: ሌላው አብርሃም | en: Abraham the second
+--- 2 | name: ተጋዳይ ወታደር ዮሐንስ | en: John, a soldier of Julian
+--- 3 | name: የደብረ ቢዘን አባ ፊልጶስ | en: Philip of Dabra Bizan
+
+### ነሐሴ 6 | reviewed: yes
+--- 1 | name: የቂሣርያ ሰው ቅድስት ኢየሉጣ | en: Justa of Caesarea
+--- 2 | name: የአባ ሲኖዳ ረድእ ቅዱስ አባ ዊሳ | en: Abba Wisa (Besa)
+--- 3 | name: መግደላዊት ማርያም | en: Mary Magdalawit
+
+### ነሐሴ 7 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ገብርኤል ወደ ኢያቄም የተላከበት የእመቤታችን ፅንሰት | en: Gabriel the Archangel
+--- 2 | name: የሐዋርያት አለቃ ቅዱስ ጴጥሮስ በዓል | en: Peter the apostle
+--- 3 | name: ሃያ ስድስተኛው የእስክንድርያ ሊቀ ጳጳሳት ጢሞቴዎስ | en: Timothy, Archbishop of Alexandria
+--- 4 | name: የራሔል ልጅ ዮሴፍ | en: Joseph, son of Rachel
+--- new | name: የኢትዮጵያ ንጉሥ ናዖድ | en: only in the Amharic book
+
+### ነሐሴ 8 | reviewed: yes
+--- 1 | name: አልዓዛርና ሚስቱ ሰሎሜና ሰባቱ ልጆቻቸው | en: Lazarus and Salome and their seven children: ‘An’imo. Antonitus, ‘Ozya, Lazarus,
+--- 2 | name: ሰማዕቱ አሞን | en: Ammon
+
+### ነሐሴ 9 | reviewed: yes
+--- 1 | name: የስጥኑፍ ሰው ቄስ አባ ኦሪ | en: ‘Ori of Satanuf
+--- 2 | name: ሊቀ ጳጳሳት ጲላጦስ | en: Pilate (?) the archbishop
+
+### ነሐሴ 10 | reviewed: yes
+--- 1 | name: ቅዱስ መጥራ | en: Matra; Christopher; A company of 3220 men and two women
+--- 2 | name: ቅዱስ ሐርስጥፎሮስ | en: And on this day also Saint Christopher became a martyr in the days of Maximianus
+--- 3 | name: የአስሙናይን ሰዎች ቢካቦስና ዮሐንስ | en: Bikabos and John
+
+### ነሐሴ 11 | reviewed: yes
+--- 1 | name: ከፋሲለደስ ጋራ የሞቱ ሦስት መቶ የአንጾኪያ ሰዎች | en: The 300 martyrs of Antioch
+--- 2 | name: የአውሲም ኤጲስ ቆጶስ አባ ሞይስስ | en: Mysis, Bishop of ‘Awsim
+--- 3 | name: የላይኛው መኑፍ ሰው አብጥልማዎስ | en: Ptolemy of Upper Manuf
+
+### ነሐሴ 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: St Michael the Archangel
+--- 2 | name: ንጉሥ ቈስጠንጢኖስ ሮሜ ገብቶ የነገሠበት | en: Beginning of the reign of Constantine
+
+### ነሐሴ 13 | reviewed: yes
+--- 1 | name: የጌታችን በደብረ ታቦር መገለጥ | en: The Transfiguration on Mount Tabor (Dabra Telul); Benjamin, who was caught up in
+--- 2 | name: ቅድስት ሶፍሪራ የሙሴ ልደትና ብንያም | en: Safrifa, daughter of Moses
+--- 3 | name: ተጋዳይ አባ ጋልዮን | en: Abba Galyon
+
+### ነሐሴ 14 | reviewed: yes
+--- 1 | name: አባ ስምዖንና ዮሐንስ | en: Simon and John Fekru
+--- 2 | name: ጌታችን በእስክንድርያ ያደረገው ተአምር | en: The miracle of Theophilus, Archbishop of Alexandria
+--- 3 | name: ተወግሮ የሞተ ሰማዕት ድምጥያ | en: Damiates, who was stoned to death
+--- 4 | name: ቅዱስ ባስሊቆስ | en: Basilicus
+
+### ነሐሴ 15 | reviewed: yes
+--- 1 | name: የኡርባኖስ ልጅ ቅድስት ክርስጢና | en: Christina, a virgin
+--- 2 | name: ቅድስት መሪናና እመቤታችንን ለመገነዝ ሐዋርያት የተሰበሰቡበት | en: The coming of the Apostles to the Virgin Mary before her death; Marina the virgi
+--- 3 | name: ቅዱስ ለውረንዮስ | en: Laurentius
+
+### ነሐሴ 16 | reviewed: yes
+--- 1 | name: የእመቤታችን ዕርገት | en: The Assumption of the Virgin Mary into heaven
+--- 2 | name: የቅዱስ ጊዮርጊስ ሥጋ ወደ ልዳ የፈለሰበት | en: The translation of the body of St George from Persia to Lydda
+--- 3 | name: የሶርያ መስፍን ጊጋር | en: Gegar, the governor of Syria, who befriended the Virgin
+
+### ነሐሴ 17 | reviewed: yes
+--- 1 | name: ቅዱስ እንጣዎስ | en: ‘Entawos of Damascus, and ‘Akrates his brother
+--- 2 | name: የእንጣዎስ ወንድም ቅዱስ አክራጥስ | en: And on this day also ‘Akrates, the brother of Antaeus, became a martyr.
+--- 3 | name: የመኑፍ ሰው ቅዱስ ያዕቆብ | en: James of Manug
+--- new | name: የቍስጥንጥንያ ሊቀ ጳጳሳት እለእስክንድሮስ | en: only in the Amharic book
+
+### ነሐሴ 18 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ እለእስክንድሮስ | en: Alexander, Archbishop of Alexandria
+--- new | name: ዲያቆን እንድራኒቆስ | en: only in the Amharic book
+
+### ነሐሴ 19 | reviewed: yes
+--- 1 | name: የታላቁ አባ መቃርስ ሥጋ ከሳስዊር ወደ አስቄጥስ የፈለሰበት | en: The translation of the body of Macarius to Scete
+--- new | name: የአልዓዛር ልጅ ፊንሐስ | en: only in the Amharic book
+
+### ነሐሴ 20 | reviewed: yes
+--- 1 | name: መጻሕፍትን የተረጐመ አባ ሰላማና ቅድስት ሄዛዊ | en: Abba Salama, the interpreter; James the pure
+--- 2 | name: ሰባቱ የኤፌሶን ደቂቅ | en: The Seven Sleepers: Maximanus, Tamukigros, Mardimus, John, Constantine, Antonius
+
+### ነሐሴ 21 | reviewed: yes
+--- 1 | name: የእመቤታችን የቅድስት ድንግል ማርያም በዓል | en: The Virgin Mary
+--- 2 | name: የንጉሥ ሉክያኖስ ልጅ ቅድስት ኢሬኔ | en: Irene, daughter of King Lucianus
+
+### ነሐሴ 22 | reviewed: yes
+--- 1 | name: ነቢዩ ሚክያስ | en: Micah the prophet
+
+### ነሐሴ 23 | reviewed: yes
+--- 1 | name: ሠላሳ ሺህ የእስክንድርያ ሰማዕታት | en: A company of 3000 martyrs of Alexandria
+--- 2 | name: የአንጾኪያ ሰው ድምያኖስ | en: Damianus of Antioch; Mary, daughter of Abraham; Abraham, the friend of God
+
+### ነሐሴ 24 | reviewed: yes
+--- 2 | name: የመርዓስ ኤጲስ ቆጶስ ቶማስ | en: Thomas, Bishop of Mar’as
+--- 1 | name: አባ ተክለ ሃይማኖት | en: On this day died the head of the monks and father of all the world, Abuna Takla 
+--- new | name: ኢትዮጵያዊት ተጋዳይ ክርስቶስ ሠምራና አብርሃም ይስሐቅና ያዕቆብ | en: only in the Amharic book
+
+### ነሐሴ 25 | reviewed: yes
+--- 1 | name: ቅዱስ እንድርያኖስና ሃያ አራቱ ባልንጀሮቹ | en: On this day Saint Andrianus, and four and twenty other men who were with him, we
+--- 2 | name: አባ ቢጻርዮን | en: Bisaryon the Great
+--- 3 | name: ኤልያኖስና እኅቱ አውዶክስያ | en: Andrianus and 24 martyrs and his priesthood; Elianus and Eudoxia
+
+### ነሐሴ 26 | reviewed: yes
+--- 1 | name: አባ ሞይስስና እኅቱ ሣራ | en: Moyses and Sara the martyrs
+--- 3 | name: የአብርሃም ሚስት ሣራ | en: Sara, wife of Abraham
+--- new | name: መነኮሳት አጋቦስና ቴክላ | en: only in the Amharic book
+
+### ነሐሴ 27 | reviewed: yes
+--- 1 | name: ብንያሚንና እኅቱ አውዶክስያ | en: Benjamin and Eudoxia
+--- 2 | name: ነቢዩ ሳሙኤል የተጠራበት | en: Samuel the prophet
+--- 3 | name: የእስክንድርያ ሰው ፊቅጦርና እናቱ ሣራ | en: Victor and his mother Sara
+--- 4 | name: የመላእክት አለቃ ሱርያል | en: Suri’el, the fourth Archangel
+--- new | name: ዐሥራ ሁለቱ የያዕቆብ ልጆች | en: only in the Amharic book
+
+### ነሐሴ 28 | reviewed: yes
+--- 1 | name: አብርሃም ይስሐቅና ያዕቆብ | en: Abraham, Isaac and Jacob; Isaac, son of Abraham; The death of Jacob; The 800 men
+--- 2 | name: የአብርሃም ልጅ ይስሐቅ | en: And on this day also our fathers and doctors of the Church have commanded us to 
+--- 3 | name: እስራኤል የተባለ ያዕቆብ | en: And on this day also our fathers, the doctors of the Church, have commanded us t
+
+### ነሐሴ 29 | reviewed: yes
+--- 1 | name: የጌታችን የኢየሱስ ክርስቶስ ልደት | en: The Nativity of Christ
+--- 2 | name: አትናቴዎስና አገልጋዮቹ ገርሲሞስና ቴዎዶጦስ | en: Athanasius the bishop, Garomes and Theodotus
+--- 4 | name: የአባ ዮሐንስ ሐጺር ሥጋ ወደ አስቄጥስ የፈለሰበት | en: The translation of the body of John the Short to Scete
+
+### ነሐሴ 30 | reviewed: yes
+--- 1 | name: ነቢዩ ሚልክያስ | en: `Malachi the prophet
+--- 2 | name: የፈርማ ኤጲስ ቆጶስ አባ ሙሴ | en: Moses of Farma
+--- 3 | name: ሐዋርያው እንድርያስ ያደረገው ተአምር | en: A miracle of Andrew

@@ -1,0 +1,163 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ኅዳር 1 | reviewed: yes
+--- 1 | name: የተባረከ የኅዳር ወር | en: Month of Hedar the blessed.
+--- 2 | name: መክሲሞስ ማንፍዮስ ፊቅጦርና ፊልጶስ | en: Maximus, Manfius, Victorius, Philip
+--- new | name: የኢትዮጵያ ንጉሥ ጻድቁ ነአኩቶ ለአብ | en: only in the Amharic book
+
+### ኅዳር 2 | reviewed: yes
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ጴጥሮስ | en: And on this day also died the holy father Abba Peter, the twenty-seventh Archbis
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሱንትዩ | en: Archbishop Sanitius, Archbishop Peter
+--- 3 | name: ቅድስት አንስጣስያና አባ ሊባኖስ | en: Setenna, ‘Anesgesya, Abba Libanos
+--- new | name: መነኩሴው መድኃኒነ እግዚእ | en: only in the Amharic book
+
+### ኅዳር 3 | reviewed: yes
+--- 1 | name: የቆሮንቶስ አባ ኪርያቆስ | en: Cyriacus of Corinth
+--- new | name: የሠራዊት አለቃ ቅዱስ ዓምደ ሚካኤል | en: only in the Amharic book
+
+### ኅዳር 4 | reviewed: yes
+--- 1 | name: አቢማኮስና አዛርያኖስ | en: Epimachus and Azarianus
+--- 2 | name: ያዕቆብና የፋርስ ኤጲስ ቆጶስ ዮሐንስ | en: James and John of Persia
+--- 3 | name: የደማስቆ ኤጲስ ቆጶስ ቶማስ | en: Thomas of Damascus, Zacharias, ‘Abaydo and John and their fellow martyrs, and Ar
+--- 4 | name: ታላቁ አባት ዘካርያስ | en: And on this day also is commemorated the great father Zachariah.
+--- 5 | name: አባ አበይዶ | en: And on this day also are commemorated Abba ‘Abaydo (Abaidus) the perfect monk, w
+
+### ኅዳር 5 | reviewed: yes
+--- 2 | name: ሰማዕቱ ጢሞቴዎስና የሠራዊት አለቃ ቴዎድሮስ | en: Timothy, Abba Yohanni; Translation of the body of Theodore and dedication of a c
+
+### ኅዳር 6 | reviewed: yes
+--- 1 | name: የሮሜ ሊቀ ጳጳሳት ፊልክስ | en: Archbishop Felix
+--- 2 | name: ጌታችን ወደ ደብረ ቍስቋም የገባበት | en: Appearance of Christ at Kueskuam
+
+### ኅዳር 7 | reviewed: yes
+--- 1 | name: የእስክንድርያው ቅዱስ ጊዮርጊስ | en: George the Alexandrian
+--- 2 | name: አባ ናህርው | en: On this day also the holy man Abba Nahrew became a martyr.
+--- 3 | name: የተመይ ኤጲስ ቆጶስ አባ ሚናስ | en: Nahrew, Minas of Tamai
+--- 4 | name: የልዳ የቅዱስ ጊዮርጊስ ቤተ ክርስቲያን የከበረችበት | en: Consecration of the Church of St George at Lydda
+--- 5 | name: ዘኖቢስና እናቱ ዘኖብያ | en: Zenobius and Zenobia
+--- 6 | name: ሐዲስ መርቆሬዎስና ወንድሙ ዮሐንስ | en: Mercurius and John
+
+### ኅዳር 8 | reviewed: yes
+--- 1 | name: የአርባዕቱ እንስሳ በዓል | en: Festival of the Four Beasts
+--- 2 | name: የመላእክት አለቃ አፍኒን | en: Festival of the Archangel Afnin
+--- 3 | name: ሊቀ ጳጳሳት ዮሐንስ | en: John the priest; Appearance of the Cross to Constantine
+--- 4 | name: አባ ቅፍሮንያ | en: Copronius and 484 martyrs
+--- 5 | name: የሰማዕቱ ኤስድሮስ ማኅበር | en: And on this day also four hundred and eighty-four souls who belonged to the comp
+
+### ኅዳር 9 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ይስሐቅ | en: Archbishop Isaac
+--- 2 | name: የኒቅያ ጉባኤ (ሦስት መቶ ዐሥራ ስምንቱ ኤጲስ ቆጶሳት) | en: Council of Nicea
+
+### ኅዳር 10 | reviewed: yes
+--- 1 | name: መነኮሳይያት ደናግልና እናታቸው ሶፍያ | en: Sofia and fifty nuns
+--- 2 | name: ስለ ጾም ሥርዓት የተደረገ ስብሰባ | en: Council of Rome
+--- 3 | name: ጳውሎስና ሦስት ሰማዕታት | en: Paul and his three fellow martyrs
+
+### ኅዳር 11 | reviewed: yes
+--- 1 | name: የእመቤታችን እናት ቅድስት ሐና | en: Hannah, mother of the Virgin Mary
+
+### ኅዳር 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: Festival of St Michael
+
+### ኅዳር 13 | reviewed: yes
+--- 1 | name: የአእላፍ መላእክት በዓል | en: Festival of thousands of thousands of spirits
+--- 2 | name: ባለጸጋው አስከናፍርና ዐሥራ ሦስቱ | en: ‘Askanafer and his 13 disciples
+--- 3 | name: የእንጽና ኤጲስ ቆጶስ ጢሞቴዎስ | en: Timothy, Bishop of Esneh
+--- 4 | name: የእስክንድርያ ሊቀ ጳጳሳት ዘካርያስ | en: Archbishop Zacharias
+
+### ኅዳር 14 | reviewed: yes
+--- 1 | name: የጠራክያ ኤጲስ ቆጶስ አባ መርትያኖስ | en: Canitus of Thrace
+--- 2 | name: አባ ዳንኤል | en: Daniel, the miracle worker
+--- 3 | name: የደብረ ቢዘን አባ ዮሐንስ | en: And on this day also died Abba John of the monastery of Bizan.
+--- 4 | name: ጋርሴስና በጥላን | en: John of Bizan, Garses, Balaten, John the priest
+--- 5 | name: ሱራስጦስ እንድራዎስ መብሪኖስ ራጢናና ይስጢና | en: Laurestus, Andreas, Mabranus, Tratina, Justina; Consecration of the Church of Ka
+
+### ኅዳር 15 | reviewed: yes
+--- 1 | name: ቅዱስ ሚናስ | en: Minas; Abba Minas the Archbishop
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት ሁለተኛው ሚናስ | en: And on this day also died the holy father Abba Minas the Second, the sixty-first
+--- 3 | name: የስብከተ ገና ጾም መጀመሪያ | en: And on this day beginneth the preaching of the fasting service of Soma Gena, for
+
+### ኅዳር 16 | reviewed: yes
+--- 1 | name: የገዳማዊ አበ ኖፍር ቤተ ክርስቲያን የከበረችበት | en: Consecration of the Church of ‘Abunafer
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ዮሐንስ | en: Archbishop John, Xystus the bishop
+--- 3 | name: ቅዱስ ኪስጦስ | en: And on this day also Saint Xystus the bishop became a martyr by the hand of Maxi
+--- 4 | name: ቅድስት ጣጡስ | en: Tatus (Tatia), Daniel the monk
+--- 5 | name: መነኩሴው አባ ዳንኤልና ንጉሥ አኖሬዎስ | en: And on this day also are commemorated Daniel the monk, and the Emperor Honorius.
+--- new | name: ፊቅጦር | en: only in the Amharic book
+
+### ኅዳር 17 | reviewed: yes
+--- 1 | name: የዮሐንስ አፈ ወርቅ ሥጋ ፍልሰት | en: Translation of the body of St John Chrysostom
+--- 2 | name: ቡሩክ አብርሃምና ሚስቱ ሐሪክ | en: Abraham, Harik, Shenuti, Kedus ‘Amlak, Walatta Petros
+--- new | name: አበ ምኔቱ አባ ሲኖዳ | en: only in the Amharic book
+
+### ኅዳር 18 | reviewed: yes
+--- 1 | name: ቅዱሳት ደናግል አጥራስስና ዮና | en: Atrasis and Yona, Philip the Apostle
+
+### ኅዳር 19 | reviewed: yes
+--- 1 | name: የቅዱስ ሰርጊስ ቤተ ክርስቲያን የከበረችበት | en: Consecration of the Church of Sergius and Bacchus
+--- 3 | name: ሐዋርያው በርተሎሜዎስ | en: And on this day also is commemorated Saint Bartholomew the apostle, one of the T
+--- 4 | name: ቅዱስ ቴዎፍሎስና ሚስቱ | en: Bartholomew, Theophilus and Patricia and Damalis
+
+### ኅዳር 20 | reviewed: yes
+--- 1 | name: ቅዱስ አባት አንያኖስ | en: Archbishop Anianus
+--- 2 | name: የሰማዕቱ ቴዎድሮስ ቤተ ክርስቲያን የከበረችበት | en: Consecration of the Church of Theodore
+
+### ኅዳር 21 | reviewed: yes
+--- 1 | name: የእመቤታችን የቅድስት ድንግል ማርያም በዓል | en: Festival of the Virgin Mary
+--- 3 | name: የእስክንድርያ ሊቀ ጳጳሳት ቆዝሞስ | en: Archbishop Cosmas
+--- 4 | name: የእስሙናይን ሰማዕታት እልፍዮስ ዘኬዎስ ሮማኖስና ዮሐንስ | en: Alphaeus, Zacchaeus, Romanus, John, Thomas, Victor, Isaac of Eshmunen
+--- 5 | name: የአስዩጥ አባ ዮሐንስ | en: John of Asyut
+
+### ኅዳር 22 | reviewed: yes
+--- 1 | name: ቅዱሳን ቆዝሞስና ድምያኖስ | en: On this day became martyrs Cosmas, and Damianus, and the brethren ‘Antimos (Arit
+--- 2 | name: የቅዱስ ቆዝሞስ ማኅበር ሰማዕታትና ቀሌምንጦስ | en: Cosmas and Damianus, and 292 men and 49 women
+
+### ኅዳር 23 | reviewed: yes
+--- 1 | name: የመቶ አለቃው ጻድቁ ቆርኔሌዎስ | en: Cornelius
+--- 2 | name: ነቢዩ አብድዩ | en: Obadiah the Prophet
+
+### ኅዳር 24 | reviewed: yes
+--- 1 | name: የሃያ አራቱ ካህናተ ሰማይ በዓል | en: Festival of the Twenty-four Priests
+--- 2 | name: የናግራን ቄስ አዝቂር | en: ‘Azkir and 38 other martyrs
+--- 3 | name: ቀላትው ጋይዮስ ቃርዮስና ዲዮስቆሮስ | en: Kaltew, Gayyos, ‘Artyo, Dioscurus
+--- 4 | name: የፃን አባ ዮሴፍ | en: Joseph of Sana
+
+### ኅዳር 25 | reviewed: yes
+--- 1 | name: ፒሉፓዴር መርቆሬዎስ | en: Philopator Mercurius, Acarius, Romanus
+--- 2 | name: አቃርዮስና ሮማኖስ | en: And on this day also are commemorated Acarius and Romanus.
+
+### ኅዳር 26 | reviewed: yes
+--- 1 | name: ቅዱስ ቢላርያኖስ ሚስቱ ኪልቅያና እኅቱ ታቱስብያ | en: Pelarianus and Tatbusya
+--- new | name: ኢትዮጵያዊው አባታችን ሀብተ ማርያም | en: only in the Amharic book
+--- 4 | name: ጌልዮስ ምክዋስና ማልየስ | en: Iyasus Mo’A, Gelyos, Mayen, Mekwas, Maryales
+
+### ኅዳር 27 | reviewed: yes
+--- 1 | name: ሕዋሳቱን የተቆራረጠ ቅዱስ ያዕቆብ | en: James the “chopped.”
+--- 3 | name: ከሰባ ሁለቱ አርድእት ፊልሞና | en: And on this day also is commemorated Saint Philemon the apostle, who was one of 
+--- 4 | name: የደብረ ኮጎይ ሰማዕቱ ቀሌምንጦስ | en: ‘Al’Are, Takla Hawaryat, Clement
+
+### ኅዳር 28 | reviewed: yes
+--- 1 | name: የኒቅዮስ ኤጲስ ቆጶስ ቅዱስ ሰረባሞን | en: Sarapamon
+
+### ኅዳር 29 | reviewed: yes
+--- 2 | name: የጌታችን የመድኃኒታችን ልደት | en: The Birth of Christ
+--- 3 | name: አርባ ሰባት አእላፋት ሰማዕታት | en: The 47,000 martyrs in the reign of Diocletian
+--- 4 | name: የሮሜ ሊቀ ጳጳሳት ቀሌምንጦስ | en: Clement, Archbishop of Rome
+
+### ኅዳር 30 | reviewed: yes
+--- 1 | name: የቍስጥንጥንያ ሊቀ ጳጳሳት አካክዮስ | en: Acacius, Archbishop of Constantinople
+--- 2 | name: ሰማዕቱ አባ መርቆሬዎስ | en: Mercurius; Consecration of the Church of Cosmas and Damianus; Gabra Maskal, King
+--- 3 | name: አናንዮስ ዘዓምድ | en: And on this day also Anianus of Amid [the Stylite], and Peter became [martyrs].

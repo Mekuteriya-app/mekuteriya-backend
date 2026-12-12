@@ -1,0 +1,153 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ሚያዝያ 1 | reviewed: yes
+--- 1 | name: አባ ስልዋኖስ | en: Sylvanus, a disciple of Macarius of Scete
+--- 2 | name: ዐረቦች የአስቄጥስን አድባራትና ገዳማት የማረኩበት | en: The plundering of the monasteries by the Arabs
+--- 3 | name: የሙሴ ወንድም የካህኑ አሮን ዕረፍት | en: Death of Aaron the priest
+--- 4 | name: ቅድስት መጥሮንያ ቅዱስ ዮስጦስና ሚስቱ | en: Matrona, Justus and his wife
+
+### ሚያዝያ 2 | reviewed: yes
+--- new | name: የሐሊባ ሀገር ሰው አባ ስምዖን | en: only in the Amharic book
+--- 1 | name: ፊቱ እንደ ውሻ የሆነ ቅዱስ ክርስቶፎሮስ | en: Christopher of the dog-face
+--- 2 | name: የቃይናን ልጅ መላልኤል | en: Mahalaleel, son of Cainan
+
+### ሚያዝያ 3 | reviewed: yes
+--- 1 | name: የኢየሩሳሌም ኤጲስ ቆጶስ አባ ዮሐንስ | en: John, Bishop of Jerusalem
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሚካኤል | en: Michael, Archbishop of Alexandria
+--- 3 | name: ክርስቲያናዊ ነጋዴ መርቄ | en: Marke of Antioch
+
+### ሚያዝያ 4 | reviewed: yes
+--- 1 | name: ፊቅጦር ዳኬዎስ ኤርሞና ሌሎችም ብዙዎች | en: Victor, Decius and Irene and their fellow martyrs
+
+### ሚያዝያ 5 | reviewed: yes
+--- 1 | name: የቡዝ ልጅ ነቢዩ ሕዝቅኤል | en: Ezekiel the prophet
+--- 2 | name: አፍላሚ ታዖድራ መነኩሱ አርሳኒና ዋስለዲስ | en: ‘Aflamis, Theodora, ‘Arsani and Wasildes
+
+### ሚያዝያ 6 | reviewed: yes
+--- 1 | name: ግብጻዊት ማርያም | en: Mary of Alexandria, the harlot (i.e. St Mary of Egypt)
+--- 2 | name: ጌታችን ለቶማስ የተገለጠበት | en: The appearance of our Lord to Thomas
+--- new | name: የአባታችን አዳምና የእናታችን ሔዋን መታሰቢያ | en: only in the Amharic book
+--- 3 | name: ኖኅና ንጉሥ ዳዊት የተወለዱበት | en: Births of Noah and David, King of Israel
+
+### ሚያዝያ 7 | reviewed: yes
+--- 1 | name: የእመቤታችን አባት ጻድቁ ኢያቄም | en: Joachim, father of the Virgin Mary
+--- 2 | name: ሰማዕታት አጋቦስና ቴዎድራ የአባ ሙሴ ልጅ አባ መትሩፋ | en: ‘Agabos and Theodora; Metruf, son of Abba Muse
+
+### ሚያዝያ 8 | reviewed: yes
+--- 1 | name: ሦስቱ ሴቶች አጋሊስ ኤራኒና ሱስንያ | en: ‘Agali, ‘Erani and Susnonya
+--- 2 | name: በፋርስ ንጉሥ እጅ የሞቱ መቶ ሃምሳ ሰዎች | en: One hundred and fifty martyrs in Persia
+--- 3 | name: ሊቀ ጳጳሳት ጢሞቴዎስ | en: Timothy the archbishop
+
+### ሚያዝያ 9 | reviewed: yes
+--- 1 | name: ቀሲስ ዞሲማስ | en: Zozimas
+--- 2 | name: የዐሥር ወር ሕፃን የሆነ ኤስድሮስና ማኅበሩ | en: Isidore and his fellow martyrs
+--- 3 | name: በሊቀ ጳጳሳት አባ ሰንትዩ እጅ የታየ ታላቅ ምልክት | en: Shenuti, Archbishop of Alexandria
+
+### ሚያዝያ 10 | reviewed: yes
+--- 1 | name: የአባ ዕብሎ ረድእ ቅዱስ ይስሐቅ | en: Isaac, disciple of Apollo
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ገብርኤል | en: Gabriel, Archbishop of Alexandria
+
+### ሚያዝያ 11 | reviewed: yes
+--- 1 | name: እመምኔት ታዖድራ | en: The Abbess Theodora
+--- 2 | name: የጋዛ ኤጲስ ቆጶስ ዮሐንስ | en: John, Bishop of Gaza
+--- 3 | name: የእስክንድርያው አባ በኪሞስ ስምዖን ዘለምጽና መኰንኑ ታዖድራ | en: Bakimos of Alexandria and Simon of Lans
+
+### ሚያዝያ 12 | reviewed: yes
+--- 1 | name: የኢየሩሳሌም ኤጲስ ቆጶስ አባ እለእስክንድሮስ | en: Alexander, Bishop of Jerusalem
+--- 2 | name: ቅዱስ ሚካኤል ወደ ነቢዩ ኤርምያስ የተላከበት | en: St Michael the Archangel
+--- 3 | name: የጠመው ኤጲስ ቆጶስ እንጦንስና አውሳንዮስ | en: Anthony, Bishop of Tamaw, and Eusanius
+--- 4 | name: መጥምቁ ዮሐንስ የተገለጠላቸው ጋይዮስና ኤስድሮስ | en: Gaius and Esdras
+
+### ሚያዝያ 13 | reviewed: yes
+--- 1 | name: የአባ ሚልዮስ አርድእት አባ ኢያሱና አባ ዮሴፍ | en: Joshua and Joseph, disciples of Melius
+--- 2 | name: ዲያቆናዊት ሰማዕት ዲዮኒስ | en: Dionysias the deaconess
+--- 3 | name: ሰማዕቱ ቅዱስ መናድሌዎስ | en: Banadleus
+--- 4 | name: አባ አክሊሳቴሞስና አራቱ መነኩሳት | en: ‘Aklesotemos and four monks
+
+### ሚያዝያ 14 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ መክሲሞስ | en: Maximus, Archbishop of Alexandria
+
+### ሚያዝያ 15 | reviewed: yes
+--- 1 | name: በሜራ ኤጲስ ቆጶስ በኒቆላዎስ ስም ያለች ቤተ ክርስቲያን የከበረችበት | en: Consecration of the Jacobite church of St Nicolas of Mira
+--- 2 | name: ሐዋርያው ቅዱስ አጋቦስ | en: ‘Agabos
+--- 3 | name: የመጥምቁ ዮሐንስ ነፍስ ተለይታ የወጣችበት | en: The departure of the soul of John the Baptist
+--- 4 | name: የዱድያኖስ ሚስት ቅድስት እለእስክንድርያ | en: Queen Alexandra
+
+### ሚያዝያ 16 | reviewed: yes
+--- 1 | name: የበአርማ አገር ኤጲስ ቆጶስ ቅዱስ አንቲጳስ | en: Antipas, Bishop of Pergamus
+--- 2 | name: ሰማዕት ሳባ | en: Saba
+
+### ሚያዝያ 17 | reviewed: yes
+--- 1 | name: የወንጌላዊው ዮሐንስ ወንድም ሐዋርያው ያዕቆብ | en: James the apostle
+
+### ሚያዝያ 18 | reviewed: yes
+--- 1 | name: የቅዱስ ሱስንዮስ አገልጋይ ቅዱስ አውሳብዮስ | en: Eusebius, a slave
+--- 2 | name: የአባ ብሶይ ወንድም አባ ጴጥሮስ | en: Peter, brother of ‘Ebsoy
+
+### ሚያዝያ 19 | reviewed: yes
+--- 1 | name: የፋርስ ኤጲስ ቆጶስ ስምዖንና መቶ ሃምሳ ሰማዕታት | en: Simon an Armenian
+
+### ሚያዝያ 20 | reviewed: yes
+--- 1 | name: የደንደራ አገር ቅዱስ በብኑዳ | en: Babnuda of Denderah in Upper Egypt
+
+### ሚያዝያ 21 | reviewed: yes
+--- 1 | name: እመቤታችን ቅድስት ድንግል ማርያም | en: The Virgin Mary
+--- 2 | name: የአቴና አገር አባ ብሩታዎስ | en: Berutawos (Protheus ?) of Athens
+--- 3 | name: አካርክስ ቅሪይስና ዮወራስ | en: ‘Akresokos, Yak’A Sos and Yoras
+--- 4 | name: የሐዋርያት አምሳል አባ ዕንባቆም | en: Habakkuk an Abyssinian
+
+### ሚያዝያ 22 | reviewed: yes
+--- 1 | name: የሆሪን ከተማ አባ ይስሐቅ | en: Isaac of Harin
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት እለእስክንድሮስ | en: Alexander, Archbishop of Alexandria
+--- 3 | name: ሊቀ ጳጳሳት ሐዲስ ማርቆስ | en: Mark, Archbishop of Alexandria
+--- 4 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሚካኤል | en: Michael, Archbishop of Alexandria
+--- new | name: አባታችን ተክለ ሃይማኖት ወደ ኢየሩሳሌም የወረደበት | en: only in the Amharic book
+
+### ሚያዝያ 23 | reviewed: yes
+--- 1 | name: ሰማዕቱ ቅዱስ ጊዮርጊስ | en: George the martyr
+--- 2 | name: ቅዱስ ሮቆ | en: Roko
+
+### ሚያዝያ 24 | reviewed: yes
+--- 1 | name: የቅዱስ ኤስድሮስ ባልንጀራ ቅዱስ ሦና | en: Sana, the friend of Isidore
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ሰንትዩ | en: Sanutya, Archbishop of Alexandria
+--- 3 | name: ደብረ ሲና የከበረችበትና አባ ይድራ | en: The consecration of Dabra Sina; Abba Yasdera of Sina
+
+### ሚያዝያ 25 | reviewed: yes
+--- 1 | name: ቅድስት ሣራና ሁለቱ ልጆቿ | en: Sara of Antioch and her two sons
+--- 3 | name: ባሕታዊ አባ በብኑዳ ቅዱስ ቴዎድሮስና በፋርስ መከራ የተቀበሉ መቶ ሰማዕታት | en: Babnuda, Theodore, and 104 martyrs in Persia
+--- 2 | name: ሊቀ ጳጳሳት አባ ዮሐንስና ዶራ | en: Dara and John the archbishop
+
+### ሚያዝያ 26 | reviewed: yes
+--- 1 | name: የሱሲ ልጅ ሱስንዮስ | en: Susenyos, the son of Sosipater (?)
+--- 2 | name: የጠራቢ ልጅ ቅዱስ ዮሐንስ | en: John, son of a Ninevite carpenter
+--- 3 | name: ቅዱሳን ስብብጥራስ አባ ሠርጋና ድራይስ | en: And on this day also were martyred the saints Sebbidoras, and Abba Serga, and De
+
+### ሚያዝያ 27 | reviewed: yes
+--- 1 | name: ቅዱስ ፊቅጦር | en: Victor, son of Romanus
+
+### ሚያዝያ 28 | reviewed: yes
+--- 1 | name: የኮራሳት ተራራው ቅዱስ ሚልዮስ | en: Melius
+--- 2 | name: የመቅሱር አገሩ ቅዱስ ብስጣውሮስ | en: Bistoweros (Christopher ?) of Maksur
+--- 4 | name: ዋሲሊኮስና ብዙ ሰማዕታት | en: Waslikos and other martyrs
+
+### ሚያዝያ 29 | reviewed: yes
+--- 1 | name: የጌታችን የኢየሱስ ክርስቶስ የልደቱ መታሰቢያ | en: The Nativity of Christ
+--- 2 | name: ሐዋርያው አርስጦስ | en: ‘Arsatos the apostle
+--- 3 | name: የኢየሩሳሌም ኤጲስ ቆጶስ አባ አካክዮስ | en: Acaciusm Bishop of Jerusalem
+--- 4 | name: አባ ገምሶና ብዙ ሰማዕታት | en: Abba Gamos (i.e. the Buffalo) and many fellow martyrs
+
+### ሚያዝያ 30 | reviewed: yes
+--- 1 | name: ወንጌልን የጻፈ ሐዋርያው ቅዱስ ማርቆስ | en: Mark the Evangelist

@@ -1,0 +1,167 @@
+# ስንክሳር: the Amharic names of each day's commemorations, from the scanned book
+# (ethiopianorthodox.org). The suggested names were read by OCR and may have mistakes.
+# HOW TO CORRECT:
+#   - "--- 2 | name: ... | en: ...": 2 = the English entry this matches (shown after "en:").
+#     Change the number if it matches another one; write "new" if it matches none.
+#   - name: the short name shown in the day's list, as the book writes it
+#     (e.g. ቅዱስ እስጢፋኖስ). Words are separated by spaces, not "፡".
+#   - Keep every line that starts with ### or ---. Delete a --- line that is not a real entry.
+#   - When a whole day is correct, change "reviewed: no" to "reviewed: yes".
+#     Only reviewed days go into the app.
+#   - "check the day number": the OCR could not read it; fix the number if it is wrong.
+#   - "a day may be missing here": the OCR did not find where the next day starts, so
+#     some of these entries may belong to it. Add its own line where it starts,
+#     e.g.  ### መስከረም 13 | reviewed: no
+
+### ሰኔ 1 | reviewed: yes
+--- 1 | name: የሶርያ ሰው ቅዱስ ለውንትዮስ ቤተ ክርስቲያን ቅዳሴ | en: Consecration of the church of Laventius in Syria; Bifamon and the consecration o
+--- 2 | name: የያዕቆብ ልጅ ጻድቁ ዮሴፍና ሚስቱ አሰኔት | en: Joseph and Asenath
+--- 4 | name: የጣሀ አውራጃ ሰማዕታትና ሰማዕቱ ቆዝሞስ | en: Cosmas of Taha
+--- 5 | name: ሰማዕቱ ቢፋሞንና የመጀመሪያይቱ ቤተ ክርስቲያኑ ቅዳሴ | en: And on this day also was consecrated the first church which was built in the nam
+--- 3 | name: የእስክንድርያ ሰማዕታትና ሊቀ ጳጳሳት ቶማስ | en: And on this day also is commemorated Thomas, the martyr, Archbishop of the city 
+
+### ሰኔ 2 | reviewed: yes
+--- 1 | name: የመጥምቁ ዮሐንስ ሥጋ ከነቢዩ ኤልሳዕ ሥጋ ጋር የተገኘበት | en: John the Baptist
+--- 2 | name: ቄርሎስ አክሌጥስና የኢትዮጵያ መነኰስ ቀውስጦስ | en: Kerlos, ‘Akeltus and Questus
+
+### ሰኔ 3 | reviewed: yes
+--- 1 | name: በትኅርምትና በተጋድሎ የጸናች ቅድስት ማርታ | en: Martha of Cairo
+--- 2 | name: ሰማዕቱ ኮርዮንና ኤጲስ ቆጶስ ሰማዕት ኤላርዮስ | en: Gorion and Hilarion
+
+### ሰኔ 4 | reviewed: yes
+--- 1 | name: የበልኪም ሰው ሳኑሲ | en: Sanusi of Balkim, and Maria and the sorcerer
+--- 2 | name: የሐራቅሊ ሰው ቅዱስ አባት ዮሐንስ | en: John of Herakleia
+--- 3 | name: አርቃድዮስ እኅቱ ዲሙናስያ ግብጻውያኑ አሞኒና ሚናስ | en: ‘Akronius and Dimunasia; ‘Amoni and Mina
+--- 4 | name: ተጋዳይ ቅድስት ሶፍያ አባ አሞንና ሚናስ | en: Sophia and Ammonius
+
+### ሰኔ 5 | reviewed: yes
+--- 1 | name: ምሥራቃዊው አባት ያዕቆብ | en: Jacob from the East
+--- 2 | name: ኃያል ተጋዳይ አባ ብሶይ | en: ‘Ebsoy of Boha; Mark the martyr, who was drowned
+--- 3 | name: ቀሲስ ቢፋሞን | en: And on this day also Saint Bifamon became a martyr.
+--- 4 | name: መርቆሬዎስ መቃርስ ይስሐቅ ዕብሎንና አብላርዮስ | en: Bifamon, Mercurius, Feg, Eblag, Isaac and Ablarius
+--- 5 | name: በባሕር ውስጥ በመስጠም ያረፈ ቅዱስ መቃርስ | en: And on this day also Saint Mark became a martyr for Christ’s Name, by drowning.
+--- new | name: መነኩሳዪት ቅድስት ማርታ | en: only in the Amharic book
+
+### ሰኔ 6 | reviewed: yes
+--- 1 | name: የእስክንድርያ መነኩስ አባ ቴዎድሮስ | en: Theodore, an Alexandrian monk
+--- 2 | name: የመርዩጥ አርባ ሰማዕታት ሌሎች አርባ ሰማዕታትና መነኩስ ገብረ ክርስቶስ | en: Two companies of forty martyrs and Gabra Krestos, a monk
+--- 3 | name: የእስና መኳንንት አውሳብዮስ ታማን ሐርዋግና ባኮስ | en: Eusaphius, Taman, Harwag and Bacchus, officers of Esna
+
+### ሰኔ 7 | reviewed: yes
+--- 1 | name: የቀሊን ሰው አባ አበስኪሮን | en: ‘Abaskiron of Kalen; The 1600 men who were martyred by Herminius
+--- 2 | name: መኰንን አርማንዮስ ያሠቃያቸው ዐሥራ ስድስት ሺህ ሰማዕታት | en: And on this day one thousand six hundred men suffered martyrdom under Herminius 
+--- 3 | name: የእመቤታችን የድንግል ማርያም ቤተ ክርስቲያን የተከፈተችበት | en: The re-opening of the church of Mary the Virgin in Cairo A.D. 1304
+
+### ሰኔ 8 | reviewed: yes
+--- 1 | name: በውኃ ምንጭ ዘንድ ያለች የእመቤታችን ቤተ ክርስቲያን ቅዳሴ | en: The consecration of the church of the Bath at Heliopolis
+--- 2 | name: አንድ ሺህ ሁለት ሰማዕታት | en: And on this day also ten hundred and two people were martyred.
+--- 3 | name: አትካሮንና አውሉጊስ | en: Abba ‘Atkaron and Eulogius
+--- 4 | name: የርማኖስ እናት ትምዳ | en: Tamada and her sons; Herminius and his mother
+
+### ሰኔ 9 | reviewed: yes
+--- 1 | name: ታላቁ ነቢይ ሳሙኤል | en: Samuel the peophet
+--- 2 | name: ቅዱስ ሉክያኖስና አራቱ ሰማዕታት | en: Lucianus and four other martyrs
+--- 3 | name: ዮሐንስና ጳጳስ አርልክሳ | en: John the bishop, and ‘Arkola the bishop
+
+### ሰኔ 10 | reviewed: yes
+--- 1 | name: ቅዱሳት ደናግል ደባሞንና ብስጣሞን እናታቸውም ሶፍያ | en: Sophia and her daughters Dabamon and Bastamon
+--- 2 | name: ሰማዕቱ አቅሊሞስ አባ ነአንና ይስካ | en: ‘Aklemos, Na’on and Yawsek
+--- 3 | name: የጣዖት ቤቶች እንዲዘጉ አብያተ ክርስቲያናትም እንዲከፈቱ ትእዛዝ የወጣበት | en: The Edict of Constantine ordering the churches to be reopened
+
+### ሰኔ 11 | reviewed: yes
+--- 1 | name: ከቤተ መንግሥት ወገን የሆነ ሰማዕቱ ገላውዴዎስ | en: Claudius, nephew of Numerianus
+--- 2 | name: የአርባው ሰማዕታት ቤተ ክርስቲያን ቅዳሴና ሊቀ ጳጳሳት ቅዱስ ክርዶን | en: The consecration of the church of the Forty soldier martyrs
+
+### ሰኔ 12 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ቅዱስ ሚካኤል | en: St Michael the Archangel
+--- new | name: እግዚአብሔር ቅዱስ ሚካኤልን በመላእክት ሁሉ ላይ የሾመበት | en: only in the Amharic book
+--- 2 | name: የአስተራኒቆስ ሚስት ቅድስት አፎምያ | en: Euphemia, who conquered Mastema (the Devil)
+--- 3 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ዮስጦስ | en: Justus, Archbishop of Alexandria
+--- 4 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ቄርሎስ | en: Cyril, Archbishop of Alexandria
+--- 5 | name: የኢትዮጵያ ንጉሥ ላሊበላ | en: Lalibala, King of Ethiopia
+
+### ሰኔ 13 | reviewed: yes
+--- 1 | name: የኢየሩሳሌም ኤጲስ ቆጶስ ዮሐንስ | en: John, Bishop of Jerusalem
+--- 2 | name: የመላእክት አለቃ ገብርኤል | en: Gabriel the Archangel
+--- 3 | name: የሄኖስ ልጅ ቃይናን | en: Cainan
+--- 4 | name: ሰማዕቱ አቡላግ ሁለት መቶ ሰማዕታትና አባ ማትያን | en: ‘Abulag and 200 martyrs; Matyan
+
+### ሰኔ 14 | reviewed: yes
+--- 1 | name: አባ አክራ ዮሐንስ አብጥልማና ፊልጶስ | en: ‘Akra, John, Ptolemy and Philip of Damanhur
+
+### ሰኔ 15 | reviewed: yes
+--- 1 | name: የቅዱስ ሚናስ ቤተ ክርስቲያን በመርዩጥ የከበረችበት | en: Consecration of the church of St Minas in Mareotis
+
+### ሰኔ 16 | reviewed: yes
+--- 1 | name: የላይኛው ግብጽ ሰው አባ አቡናፍር | en: ‘Abunafer (or, Abba Nafer), the first ascetic in Upper Egypt; The vision of Jose
+--- 2 | name: የእግዚአብሔር መልአክ ለዮሴፍ በሕልም የተገለጠለት | en: And on this day the angel of God appeared to Joseph in a dream, and told him to 
+
+### ሰኔ 17 | reviewed: yes
+--- 1 | name: የብህንሳ ሰው አባ ለትጹን | en: Latsun of Behnesa
+--- 2 | name: ባሕታዊው ጳላሞን | en: Palamon the anchorite
+--- 3 | name: የመደራው አባ ገሪማ | en: Garima
+--- 4 | name: አኮራን በርተሎሜዎስ እለእስክንድርያ እለእስክንድሮስ ዮሴፍና ጻድቂቱ አርሴማ | en: ‘Akuoren, Palamon, Bartholomew, Alexandra and Alexander, the martyrs; Joseph and
+
+### ሰኔ 18 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ድምያኖስ | en: Damianus, Archbishop of Alexandria
+--- 2 | name: ሰማዕቱ ኤስድሮስ | en: Isidore the martyr
+
+### ሰኔ 19 | reviewed: yes
+--- 1 | name: ሐዲስ ጊዮርጊስ | en: George, son of Balaw
+--- 2 | name: ሰማዕቱ አባ ብሶይ አኖብ | en: Besoy-Nob of Banos
+--- 3 | name: አርሶፎኒስ ጴጥሮስ አስኪርዮን አርጌንዮስና ቢልፍዮስ | en: ‘Arsonophis, Peter, ‘Ascarion, ‘Arengis and Belfeyos
+--- 4 | name: የደብረ ቋዓት ቅዱሳን አባቶች | en: The fathers of Dabra Kua’at
+
+### ሰኔ 20 | reviewed: yes
+--- new | name: በቂሣርያ የእመቤታችን ቤተ ክርስቲያን በልጅዋ እጅ የታነፀችበት | en: only in the Amharic book
+--- 1 | name: የሳፋጥ ልጅ ታላቁ ነቢይ ኤልሳዕ | en: Elisha the prophet
+--- 2 | name: ሰማዕቱ አርጣልስና ሚናስ ዘቡፍር | en: ‘Arsastal and Minas of Busar
+
+### ሰኔ 21 | reviewed: yes
+--- 1 | name: የእመቤታችን ታላቁ በዓልና በዓለም ሁሉ የቤተ ክርስቲያን መታነፅ | en: The Virgin Mary
+--- 2 | name: የምስር ሰው ቅዱስ ጢሞቴዎስ | en: Timothy of Cairo
+--- 4 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ክላድያኖስ | en: Kerdyanos, Archbishop of Alexandria
+--- 3 | name: ሐዋርያው ቶማስ በመሸታ ቤት ለታረደች ሴት ያደረገው ተአምር | en: Thomas, the worker of miracles
+--- 5 | name: ሜሮን የተገኘበት | en: The boiling of Meron
+--- 6 | name: የእስታፋን ዐፅም የተገኘበት | en: The finding of the bones of Stephen
+
+### ሰኔ 22 | reviewed: yes
+--- 1 | name: ቅዱሳን ቆዝሞስና ድምያኖስ እናታቸውና ወንድሞቻቸው | en: Cosmas and Damianus
+--- 2 | name: የእንጦንስ ረድእ የዋህ ጳውሎስ | en: Paul the simple
+
+### ሰኔ 23 | reviewed: yes
+--- 1 | name: የዳዊት ልጅ ሰሎሞን | en: Solomon, son of David of Israel
+--- 2 | name: አባ ኖብ | en: Nob the confessor
+--- 3 | name: ሰማዕታት መርቆሬዎስ ቶማስና ፊልጶስ | en: Markora, Thomas and Philip
+
+### ሰኔ 24 | reviewed: yes
+--- 1 | name: አባ ሙሴ ጸሊም | en: Moses the Black
+
+### ሰኔ 25 | reviewed: yes
+--- 1 | name: የጸራቢው ዮሴፍ ልጅ ሐዋርያው ይሁዳ | en: Jude the apostle
+--- 2 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ጴጥሮስ | en: Peter, Archbishop of Alexandria
+
+### ሰኔ 26 | reviewed: yes
+--- 1 | name: የመላእክት አለቃ ገብርኤል በዓሉና ቤተ ክርስቲያኑ የከበረችበት | en: Gabriel the Archangel
+--- 2 | name: የነዌ ልጅ ኢያሱ | en: Joshua, the son of Nun
+
+### ሰኔ 27 | reviewed: yes
+--- 1 | name: ሐዋርያው ሐናንያ | en: Ananias the apostle
+--- 2 | name: የሰንደላት ሰው ቅዱስ ቶማስ | en: Thomas of Sandalat, and his fellow martyrs
+--- 3 | name: ሃያ አራት ሰማዕታት ማማስ ሲላስና አልዓዛር | en: A company of four and twenty martyrs; Mamas, Silas and Lazarus the beggar
+
+### ሰኔ 28 | reviewed: yes
+--- 1 | name: የእስክንድርያ ሊቀ ጳጳሳት አባ ቴዎዶስዮስ | en: Theodosius, Archbishop of Alexandria
+--- 2 | name: ባስልዮስ ቢፋሞን ባሊዲስ ኮቶሎስና አርዳሚስ | en: Basil and Bifantius
+
+### ሰኔ 29 | reviewed: yes
+--- 1 | name: የጌታችን ልደትና የቆና ገዳም ሰባቱ ሰማዕታት | en: The Nativity of Christ; The Nine monks of Dabra Tona: Basadi, Cotolus, ‘Ardama, 
+--- 2 | name: አባ ሖር አባ ብሶይና እናታቸው ይድራ | en: Hor and Besoi, and their mother Daydara
+--- 4 | name: የንጉሥ ዳዊት ልጅ የኢትዮጵያ ንጉሥ ቴዎድሮስ | en: Theodore, son of the Lion
+--- 3 | name: የሮሜ ንጉሥ ማርቆስ | en: Mark the emperor
+--- new | name: የከበረ ዐምደ ሚካኤል የሥጋው ፍልሰት | en: only in the Amharic book
+
+### ሰኔ 30 | reviewed: yes
+--- 1 | name: የመጥምቁ ዮሐንስ ልደት | en: The Birth of John the Baptist
+--- 2 | name: ማርያና ማርታ መነኰስ ገብረ ክርስቶስ | en: Martha, Mary and Gabra Krestos
+--- 3 | name: በሕንድ ደሴት የሚኖር አባ ጌራን | en: Geran the Indian
