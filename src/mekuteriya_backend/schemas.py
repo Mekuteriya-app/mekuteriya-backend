@@ -1,4 +1,5 @@
 import uuid
+from datetime import date
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
@@ -76,12 +77,17 @@ class Localized(BaseModel):
     en: str | None
 
 
+class LanguageFlags(BaseModel):
+    am: bool
+    en: bool
+
+
 class SaintOut(BaseModel):
     id: str
     monthly_day: int | None
     name: Localized
     title: Localized
-    about: Localized
+    about: Localized  # who the saint is (general: true on every month's day)
     image_url: str | None
     major: bool
 
@@ -91,20 +97,74 @@ class CommemorationSummary(BaseModel):
     position: int
     name: Localized
     major: bool
-    saint_id: str | None
+    saint_id: str | None  # set when this entry is the yearly feast of one of the 30 saints
+    annual: bool  # that saint's yearly feast (ዓመታዊ ክብረ በዓል): bold, with a candle
 
 
 class CommemorationOut(CommemorationSummary):
     month: int
     day: int
     text: Localized
+    story: Localized | None  # for a yearly feast: the checked part of the text (also Amharic)
+
+
+class DateOut(BaseModel):
+    """An Ethiopian date and the same day in the Gregorian calendar."""
+
+    year: int
+    month: int
+    day: int
+    gregorian: date
+
+
+class FeastOut(BaseModel):
+    id: str
+    name: Localized
+    month: int
+    day: int
+    annual: bool  # a saint's yearly feast (ዓመታዊ ክብረ በዓል): the calendar's star
+    major: bool  # shown on the calendar (the others: on the saint's page and in lists)
+    saint_id: str | None
+
+
+class YearFeastOut(FeastOut):
+    date: DateOut  # this year's date (ገና and the feasts counted from ፋሲካ move)
+    movable: bool  # counted from ፋሲካ
+
+
+class FastOut(BaseModel):
+    id: str
+    name: Localized
+    start: DateOut
+    end: DateOut  # the last day of fasting
+    days: int
+    about: Localized  # from the Synaxarium, where the book explains the fast
+
+
+class ObservancesOut(BaseModel):
+    """Everything that depends on the year (ባሕረ ሐሳብ)."""
+
+    year: int
+    evangelist: str  # ዘመነ ዮሐንስ / ማቴዎስ / ማርቆስ / ሉቃስ
+    fasika: DateOut
+    feasts: list[YearFeastOut]
+    fasts: list[FastOut]  # the Wednesday and Friday fast is marked on each calendar day
 
 
 class CalendarDayOut(BaseModel):
     month: int
     day: int
+    date: DateOut
     saint: SaintOut | None  # the monthly saint shown in the calendar
+    # What to show about that saint on this day, per language: the book's story of this
+    # day (the saint's yearly feast; saint_story_today is true in that language),
+    # otherwise the saint's general text.
+    saint_about: Localized | None
+    saint_story_today: LanguageFlags
     summary: Localized
+    feasts: list[YearFeastOut]  # this day's feasts in this year
+    fast: FastOut | None  # the fasting season this day is in
+    wednesday_friday_fast: bool  # ጾመ ድኅነት (not in the 50 days after ፋሲካ, nor on ገና and ጥምቀት)
 
 
 class SynaxariumDayOut(CalendarDayOut):

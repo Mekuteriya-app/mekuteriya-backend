@@ -106,6 +106,33 @@ class Saint(Base):
     major: Mapped[bool] = mapped_column(default=False)
 
 
+class Feast(Base):
+    """A feast on a fixed day of the year, e.g. Meskel on Meskerem 17.
+
+    annual=True: the yearly feast (ዓመታዊ ክብረ በዓል) of a saint, e.g. ኅዳር ሚካኤል;
+    the calendar marks it with a star. Feasts that move with Fasika (Hosanna,
+    Siklet, Fasika ...) are not here: the app counts them from Fasika."""
+
+    __tablename__ = "feasts"
+    __table_args__ = (
+        CheckConstraint("month BETWEEN 1 AND 13", name="feasts_month_range"),
+        CheckConstraint("day BETWEEN 1 AND 30", name="feasts_day_range"),
+        CheckConstraint("month < 13 OR day <= 6", name="feasts_pagume_day"),  # ጳጉሜን has 5 or 6 days
+    )
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)  # e.g. "hidar-mikael"
+    name_am: Mapped[str | None] = mapped_column(String(200))
+    name_en: Mapped[str | None] = mapped_column(String(200))
+    month: Mapped[int] = mapped_column(index=True)
+    day: Mapped[int]
+    annual: Mapped[bool] = mapped_column(default=False)
+    # major=True: shown on the calendar; the others are on the saint's page and lists
+    major: Mapped[bool] = mapped_column(default=False)
+    saint_id: Mapped[str | None] = mapped_column(
+        ForeignKey("saints.id", ondelete="SET NULL")
+    )
+
+
 class SynaxariumDay(Base):
     """One day of the Ethiopian year (Meskerem 1 ... Pagume 6)."""
 
@@ -150,3 +177,31 @@ class Commemoration(Base):
     name_en: Mapped[str | None] = mapped_column(Text)
     text_am: Mapped[str | None] = mapped_column(Text)
     text_en: Mapped[str | None] = mapped_column(Text)
+
+
+class SaintStory(Base):
+    """What the Synaxarium tells about one of the 30 monthly saints on one day of the year:
+    the saint's yearly feast (ዓመታዊ ክብረ በዓል), e.g. St. Michael on ኅዳር 12.
+
+    On the saint's monthly day the app shows this story instead of the saint's general
+    text (Saint.about); in the day's list the entry gets a candle. A row with no text
+    only marks the entry (the book names the feast but tells nothing more)."""
+
+    __tablename__ = "saint_stories"
+    __table_args__ = (
+        CheckConstraint(
+            "month BETWEEN 1 AND 13 AND day BETWEEN 1 AND 30 AND (month < 13 OR day <= 6)",
+            name="saint_stories_valid_date",
+        ),
+    )
+
+    saint_id: Mapped[str] = mapped_column(
+        ForeignKey("saints.id", ondelete="CASCADE"), primary_key=True
+    )
+    month: Mapped[int] = mapped_column(primary_key=True)
+    day: Mapped[int] = mapped_column(primary_key=True)
+    # the entry in the day's list (Commemoration.position); None: only in the Amharic book
+    position: Mapped[int | None]
+    source: Mapped[str | None] = mapped_column(String(300))  # where in the book
+    about_am: Mapped[str | None] = mapped_column(Text)
+    about_en: Mapped[str | None] = mapped_column(Text)

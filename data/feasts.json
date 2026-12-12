@@ -1,0 +1,372 @@
+[
+  {
+    "id": "enkutatash",
+    "name_am": "እንቁጣጣሽ",
+    "name_en": "Enkutatash (New Year)",
+    "month": 1,
+    "day": 1,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "meskel",
+    "name_am": "መስቀል",
+    "name_en": "Meskel (Finding of the True Cross)",
+    "month": 1,
+    "day": 17,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "meskerem-ewostatewos",
+    "name_am": "መስከረም አቡነ ኤዎስጣቴዎስ",
+    "name_en": "Meskerem Abune Ewostatewos",
+    "month": 1,
+    "day": 18,
+    "annual": true,
+    "saint_id": "ewostatewos",
+    "major": true
+  },
+  {
+    "id": "tikimt-aregawi",
+    "name_am": "ጥቅምት አቡነ አረጋዊ",
+    "name_en": "Tikimt Abune Aregawi",
+    "month": 2,
+    "day": 14,
+    "annual": true,
+    "saint_id": "aregawi",
+    "major": true
+  },
+  {
+    "id": "tikimt-estifanos",
+    "name_am": "ጥቅምት ቅዱስ እስጢፋኖስ",
+    "name_en": "Tikimt St. Stephen",
+    "month": 2,
+    "day": 17,
+    "annual": true,
+    "saint_id": "estifanos",
+    "major": true
+  },
+  {
+    "id": "hidar-hanna",
+    "name_am": "ኅዳር ሐና",
+    "name_en": "Hidar St. Hanna",
+    "month": 3,
+    "day": 11,
+    "annual": true,
+    "saint_id": "hanna-iyakem",
+    "major": true
+  },
+  {
+    "id": "hidar-mikael",
+    "name_am": "ኅዳር ሚካኤል",
+    "name_en": "Hidar St. Michael",
+    "month": 3,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": true
+  },
+  {
+    "id": "hidar-tsion",
+    "name_am": "ኅዳር ጽዮን",
+    "name_en": "Hidar Tsion (St. Mary of Zion)",
+    "month": 3,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": true
+  },
+  {
+    "id": "hidar-merkorios",
+    "name_am": "ኅዳር መርቆሬዎስ",
+    "name_en": "Hidar St. Mercurius",
+    "month": 3,
+    "day": 25,
+    "annual": true,
+    "saint_id": "merkorios",
+    "major": true
+  },
+  {
+    "id": "hidar-habte-mariam",
+    "name_am": "ኅዳር አቡነ ሀብተ ማርያም",
+    "name_en": "Hidar Abune Habte Mariam",
+    "month": 3,
+    "day": 26,
+    "annual": true,
+    "saint_id": "habte-mariam",
+    "major": true
+  },
+  {
+    "id": "baata-mariam",
+    "name_am": "በዓታ ለማርያም",
+    "name_en": "Ba'ata Mariam (Entry of St. Mary into the Temple)",
+    "month": 4,
+    "day": 3,
+    "annual": true,
+    "saint_id": "baata",
+    "major": true
+  },
+  {
+    "id": "tahsas-gabriel",
+    "name_am": "ታኅሣሥ ገብርኤል",
+    "name_en": "Tahsas St. Gabriel",
+    "month": 4,
+    "day": 19,
+    "annual": true,
+    "saint_id": "st-gabriel",
+    "major": true
+  },
+  {
+    "id": "genna",
+    "name_am": "ገና (ልደት)",
+    "name_en": "Genna (Nativity)",
+    "month": 4,
+    "day": 29,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "tir-yohannes",
+    "name_am": "ጥር ቅዱስ ዮሐንስ",
+    "name_en": "Tir St. John the Evangelist",
+    "month": 5,
+    "day": 4,
+    "annual": true,
+    "saint_id": "yohannes",
+    "major": true
+  },
+  {
+    "id": "gizret",
+    "name_am": "ግዝረት",
+    "name_en": "Gizret (Circumcision of Christ)",
+    "month": 5,
+    "day": 6,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "timket",
+    "name_am": "ጥምቀት",
+    "name_en": "Timket (Epiphany)",
+    "month": 5,
+    "day": 11,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "kana",
+    "name_am": "ቃና ዘገሊላ",
+    "name_en": "Kana of Galilee",
+    "month": 5,
+    "day": 12,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "tir-kirkos",
+    "name_am": "ጥር ቅዱስ ቂርቆስ",
+    "name_en": "Tir St. Kirkos",
+    "month": 5,
+    "day": 15,
+    "annual": true,
+    "saint_id": "kirkos",
+    "major": true
+  },
+  {
+    "id": "asterio-mariam",
+    "name_am": "አስተርእዮ ማርያም",
+    "name_en": "Asterio Mariam",
+    "month": 5,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": true
+  },
+  {
+    "id": "lidete-simeon",
+    "name_am": "ልደተ ስምዖን (ሥርዓተ ቤተ መቅደስ)",
+    "name_en": "Presentation of Christ in the Temple",
+    "month": 6,
+    "day": 8,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "yekatit-kidane-mihret",
+    "name_am": "የካቲት ኪዳነ ምሕረት",
+    "name_en": "Yekatit Kidane Mihret",
+    "month": 6,
+    "day": 16,
+    "annual": true,
+    "saint_id": "kidane-mihret",
+    "major": true
+  },
+  {
+    "id": "megabit-gebre-menfes-kidus",
+    "name_am": "መጋቢት አቡነ ገብረ መንፈስ ቅዱስ",
+    "name_en": "Megabit Abune Gebre Menfes Kidus",
+    "month": 7,
+    "day": 5,
+    "annual": true,
+    "saint_id": "gebre-menfes-kidus",
+    "major": true
+  },
+  {
+    "id": "megabit-meskel",
+    "name_am": "መጋቢት መስቀል",
+    "name_en": "Megabit Meskel (Appearance of the Cross)",
+    "month": 7,
+    "day": 10,
+    "annual": false,
+    "saint_id": "meskel",
+    "major": true
+  },
+  {
+    "id": "megabit-medhane-alem",
+    "name_am": "መጋቢት መድኃኔ ዓለም",
+    "name_en": "Megabit Medhane Alem",
+    "month": 7,
+    "day": 27,
+    "annual": true,
+    "saint_id": "medhane-alem",
+    "major": true
+  },
+  {
+    "id": "tsinset",
+    "name_am": "በዓለ ትስብእት (ብሥራት)",
+    "name_en": "Annunciation",
+    "month": 7,
+    "day": 29,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "miyazia-giorgis",
+    "name_am": "ሚያዝያ ጊዮርጊስ",
+    "name_en": "Miyazia St. George",
+    "month": 8,
+    "day": 23,
+    "annual": true,
+    "saint_id": "st-george",
+    "major": true
+  },
+  {
+    "id": "miyazia-markos",
+    "name_am": "ሚያዝያ ቅዱስ ማርቆስ",
+    "name_en": "Miyazia St. Mark",
+    "month": 8,
+    "day": 30,
+    "annual": true,
+    "saint_id": "markos",
+    "major": true
+  },
+  {
+    "id": "lideta",
+    "name_am": "ልደታ ለማርያም",
+    "name_en": "Lideta (Nativity of St. Mary)",
+    "month": 9,
+    "day": 1,
+    "annual": true,
+    "saint_id": "lideta",
+    "major": true
+  },
+  {
+    "id": "ginbot-thomas",
+    "name_am": "ግንቦት ቅዱስ ቶማስ",
+    "name_en": "Ginbot St. Thomas",
+    "month": 9,
+    "day": 26,
+    "annual": true,
+    "saint_id": "thomas",
+    "major": true
+  },
+  {
+    "id": "sene-mikael",
+    "name_am": "ሰኔ ሚካኤል",
+    "name_en": "Sene St. Michael",
+    "month": 10,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": true
+  },
+  {
+    "id": "hamle-thaddeus",
+    "name_am": "ሐምሌ ቅዱስ ታዴዎስ",
+    "name_en": "Hamle St. Thaddeus",
+    "month": 11,
+    "day": 2,
+    "annual": true,
+    "saint_id": "thaddeus",
+    "major": true
+  },
+  {
+    "id": "hamle-selassie",
+    "name_am": "ሐምሌ ሥላሴ",
+    "name_en": "Hamle Holy Trinity",
+    "month": 11,
+    "day": 7,
+    "annual": true,
+    "saint_id": "selassie",
+    "major": true
+  },
+  {
+    "id": "hamle-kiros",
+    "name_am": "ሐምሌ አባ ኪሮስ",
+    "name_en": "Hamle Abba Kiros",
+    "month": 11,
+    "day": 8,
+    "annual": true,
+    "saint_id": "kiros",
+    "major": true
+  },
+  {
+    "id": "hamle-gabriel",
+    "name_am": "ሐምሌ ገብርኤል",
+    "name_en": "Hamle St. Gabriel",
+    "month": 11,
+    "day": 19,
+    "annual": true,
+    "saint_id": "st-gabriel",
+    "major": true
+  },
+  {
+    "id": "debre-tabor",
+    "name_am": "ደብረ ታቦር (ቡሄ)",
+    "name_en": "Debre Tabor (Transfiguration)",
+    "month": 12,
+    "day": 13,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "filseta",
+    "name_am": "ፍልሰታ ለማርያም",
+    "name_en": "Filseta (Assumption of St. Mary)",
+    "month": 12,
+    "day": 16,
+    "annual": false,
+    "saint_id": null,
+    "major": true
+  },
+  {
+    "id": "nehase-tekle-haymanot",
+    "name_am": "ነሐሴ ተክለ ሃይማኖት",
+    "name_en": "Nehase Abune Tekle Haymanot",
+    "month": 12,
+    "day": 24,
+    "annual": true,
+    "saint_id": "tekle-haymanot",
+    "major": true
+  }
+]

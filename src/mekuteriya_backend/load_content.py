@@ -1,10 +1,15 @@
 """Loads saints and the Synaxarium into the database.
 
     uv run python -m mekuteriya_backend.load_content saints data/monthly_saints.json
+    uv run python -m mekuteriya_backend.load_content feasts data/feasts.json
+    uv run python -m mekuteriya_backend.load_content stories data/saint_stories.json
     uv run python -m mekuteriya_backend.load_content synaxarium-en /path/to/synaxarium.pdf
+    uv run python -m mekuteriya_backend.load_content review-am /path/to/ocr-amharic data/synaxarium_am
+    uv run python -m mekuteriya_backend.load_content synaxarium-am data/synaxarium_am
 
-Every command is an "upsert" (update or insert): running it again updates the
-rows instead of making copies. Loading English never touches the Amharic columns.
+Every load is an "upsert" (update or insert): running it again updates the rows
+instead of making copies. English and Amharic never overwrite each other.
+Load the stories after the Synaxarium: they mark entries of the day's list.
 """
 
 import argparse
@@ -12,16 +17,30 @@ import json
 import re
 from pathlib import Path
 
-from sqlalchemy import delete
+from sqlalchemy import and_, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.database import SessionLocal
-from mekuteriya_backend.models import Commemoration, Saint, SynaxariumDay
-from mekuteriya_backend.synaxarium_en import Day, parse_synaxarium, pdf_to_text
+from mekuteriya_backend.models import Commemoration, Feast, Saint, SaintStory, SynaxariumDay
+from mekuteriya_backend.synaxarium_am import (
+    AmDay,
+    checked_days,
+    month_text,
+    read_review_file,
+    reviewed_blocks,
+    review_file_name,
+    review_text,
+    split_days,
+)
+from mekuteriya_backend.synaxarium_en import Day, parse_synaxarium, pdf_to_text, unused_short_names
 
-SAINT_FIELDS = ("monthly_day", "name_am", "name_en", "title_am", "title_en", "major")
-_FESTIVAL = re.compile(r"\bfestival\b", re.IGNORECASE)
+SAINT_FIELDS = (
+    "monthly_day", "name_am", "name_en", "title_am", "title_en", "about_am", "about_en", "major",
+)
+# "the festival of Raguel", "is celebrated a festival in honor of Mary"; not
+# "a festival is held in Rome in honor of Stephen" (a feast elsewhere, mentioned in passing)
+_FESTIVAL = re.compile(r"\b(?:the festival|festival of|celebrat\w* a festival)\b", re.IGNORECASE)
 
 
 def load_saints(db: Session, saints: list[dict]) -> int:
@@ -38,6 +57,50 @@ def load_saints(db: Session, saints: list[dict]) -> int:
     return len(saints)
 
 
+FEAST_FIELDS = ("name_am", "name_en", "month", "day", "annual", "major", "saint_id")
+
+
+def load_feasts(db: Session, feasts: list[dict]) -> int:
+    """The file is the whole list: a feast removed from the file is removed here too."""
+    for feast in feasts:
+        values = {"id": feast["id"], **{f: feast.get(f) for f in FEAST_FIELDS}}
+        values["annual"] = bool(values["annual"])
+        values["major"] = bool(values["major"])
+        statement = insert(Feast).values(**values)
+        db.execute(
+            statement.on_conflict_do_update(
+                index_elements=[Feast.id],
+                set_={f: statement.excluded[f] for f in FEAST_FIELDS},
+            )
+        )
+    db.execute(delete(Feast).where(Feast.id.not_in([f["id"] for f in feasts])))
+    db.commit()
+    return len(feasts)
+
+
+STORY_FIELDS = ("position", "source", "about_am", "about_en")
+
+
+def load_stories(db: Session, stories: list[dict]) -> int:
+    """The saints' day stories (data/saint_stories.json). The file is the whole list.
+    Each story's entry in the day's list gets the saint's id: that entry gets the candle."""
+    db.execute(delete(SaintStory))
+    for story in stories:
+        db.add(SaintStory(saint_id=story["saint_id"], month=story["month"], day=story["day"],
+                          **{f: story.get(f) for f in STORY_FIELDS}))
+    db.execute(update(Commemoration).values(saint_id=None))
+    for story in stories:
+        if story.get("position") is not None:
+            db.execute(
+                update(Commemoration)
+                .where(Commemoration.month == story["month"], Commemoration.day == story["day"],
+                       Commemoration.position == story["position"])
+                .values(saint_id=story["saint_id"])
+            )
+    db.commit()
+    return len(stories)
+
+
 def load_english_synaxarium(db: Session, days: list[Day]) -> int:
     count = 0
     for day in days:
@@ -52,7 +115,7 @@ def load_english_synaxarium(db: Session, days: list[Day]) -> int:
                 day=day.day,
                 position=entry.position,
                 name_en=entry.name,
-                text_en=entry.text,
+                text_en=entry.text or None,  # None: the index names it, the book has no text
                 major=bool(_FESTIVAL.search(entry.name) or _FESTIVAL.search(entry.headline)),
             )
             db.execute(
@@ -66,12 +129,14 @@ def load_english_synaxarium(db: Session, days: list[Day]) -> int:
                 )
             )
             count += 1
-        # entries a newer reading of the book no longer has (and with no Amharic yet)
+        # entries a newer reading of the book no longer has. Rows with any Amharic
+        # (a name or a text) belong to the Amharic loader too, so they always stay.
         db.execute(
             delete(Commemoration).where(
                 Commemoration.month == day.month,
                 Commemoration.day == day.day,
                 Commemoration.position > len(day.entries),
+                Commemoration.name_am.is_(None),
                 Commemoration.text_am.is_(None),
             )
         )
@@ -79,22 +144,147 @@ def load_english_synaxarium(db: Session, days: list[Day]) -> int:
     return count
 
 
+def load_amharic_synaxarium(db: Session, days: list[AmDay]) -> int:
+    """Loads the reviewed days. A day's Amharic is replaced as a whole, so moving
+    an entry to another position (another English match) leaves nothing behind."""
+    count = 0
+    for day in days:
+        if not day.reviewed:
+            continue
+        this_day = and_(Commemoration.month == day.month, Commemoration.day == day.day)
+        db.execute(update(Commemoration).where(this_day).values(name_am=None, text_am=None))
+        db.execute(
+            insert(SynaxariumDay)
+            .values(month=day.month, day=day.day)
+            .on_conflict_do_nothing()
+        )
+        for entry in day.entries:
+            statement = insert(Commemoration).values(
+                month=day.month,
+                day=day.day,
+                position=entry.position,
+                name_am=entry.name,
+                text_am=entry.text or None,  # most entries have only a name for now
+            )
+            db.execute(
+                statement.on_conflict_do_update(
+                    constraint="commemorations_month_day_position_key",
+                    set_={
+                        "name_am": statement.excluded.name_am,
+                        "text_am": statement.excluded.text_am,
+                    },
+                )
+            )
+            count += 1
+        # rows left with nothing in them (an entry that was moved to another position)
+        db.execute(
+            delete(Commemoration).where(
+                this_day,
+                Commemoration.name_am.is_(None),
+                Commemoration.text_am.is_(None),
+                Commemoration.name_en.is_(None),
+                Commemoration.text_en.is_(None),
+            )
+        )
+        # a story can point at an Amharic-only entry (position 1000 and up), which exists
+        # only now: give it its candle here too
+        for story in db.scalars(
+            select(SaintStory).where(SaintStory.month == day.month, SaintStory.day == day.day,
+                                     SaintStory.position.is_not(None))
+        ):
+            db.execute(
+                update(Commemoration)
+                .where(this_day, Commemoration.position == story.position)
+                .values(saint_id=story.saint_id)
+            )
+    db.commit()
+    return count
+
+
+def english_names(db: Session) -> dict[tuple[int, int], list[str]]:
+    """{(month, day): [English names in book order]}: hints for the reviewers."""
+    names: dict[tuple[int, int], list[str]] = {}
+    rows = db.execute(
+        select(Commemoration.month, Commemoration.day, Commemoration.name_en)
+        .where(Commemoration.name_en.is_not(None))
+        .order_by(Commemoration.month, Commemoration.day, Commemoration.position)
+    )
+    for month, day, name in rows:
+        names.setdefault((month, day), []).append(name or "?")
+    return names
+
+
+def load_names(path: Path) -> dict[tuple[int, int], list[str]]:
+    """Short names chosen for some days: {"1-1": ["...", ...]} -> {(1, 1): [...]}."""
+    if not path.exists():
+        return {}
+    names = {}
+    for key, value in json.loads(path.read_text(encoding="utf-8")).items():
+        month, day = key.split("-")
+        names[(int(month), int(day))] = value
+    return names
+
+
+def make_review_files(db: Session, ocr_root: Path, out_dir: Path) -> list[Path]:
+    """One review file per month from the OCR output ("ocr_root/01", "ocr_root/02" ...).
+    Rebuilding keeps every day already marked "reviewed: yes" exactly as it is, and
+    saves the old file as .bak first."""
+    out_dir.mkdir(parents=True, exist_ok=True)
+    english = english_names(db)
+    names = load_names(out_dir / "names.json")
+    written = []
+    for month in range(1, 14):
+        folder = ocr_root / f"{month:02d}"
+        target = out_dir / review_file_name(month)
+        if not folder.is_dir():
+            continue
+        keep = {}
+        if target.exists():
+            keep = reviewed_blocks(target)
+            target.with_suffix(".txt.bak").write_text(target.read_text(encoding="utf-8"), encoding="utf-8")
+        text, raw_spans = month_text(folder)
+        days = split_days(month, text)
+        checked = checked_days(text, days, raw_spans)
+        target.write_text(review_text(month, days, english, checked, names, keep), encoding="utf-8")
+        written.append(target)
+    return written
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load saints and the Synaxarium.")
-    parser.add_argument("what", choices=["saints", "synaxarium-en"])
+    parser.add_argument("what", choices=["saints", "feasts", "stories", "synaxarium-en", "review-am", "synaxarium-am"])
     parser.add_argument("path", type=Path)
+    parser.add_argument("out", type=Path, nargs="?", help="review-am: where to write the files")
     args = parser.parse_args()
 
     with SessionLocal() as db:
         if args.what == "saints":
             saints = json.loads(args.path.read_text(encoding="utf-8"))
             print(f"Loaded {load_saints(db, saints)} saints.")
+        elif args.what == "feasts":
+            feasts = json.loads(args.path.read_text(encoding="utf-8"))
+            print(f"Loaded {load_feasts(db, feasts)} feasts.")
+        elif args.what == "stories":
+            stories = json.loads(args.path.read_text(encoding="utf-8"))
+            print(f"Loaded {load_stories(db, stories)} saint stories.")
+        elif args.what == "review-am":
+            if args.out is None:
+                parser.error("review-am needs the folder to write the review files to")
+            for path in make_review_files(db, args.path, args.out):
+                print(f"Wrote {path}")
+        elif args.what == "synaxarium-am":
+            days = [d for f in sorted(args.path.glob("*.txt")) for d in read_review_file(f)]
+            reviewed = [d for d in days if d.reviewed]
+            count = load_amharic_synaxarium(db, days)
+            print(f"Loaded {len(reviewed)} reviewed days ({count} entries) of {len(days)} days.")
         else:
             days = parse_synaxarium(
                 pdf_to_text(args.path), pdf_to_text(args.path, layout=True)
             )
             count = load_english_synaxarium(db, days)
             print(f"Loaded {len(days)} days and {count} English entries.")
+            if unused := unused_short_names(days):
+                print(f"Warning: SHORT_NAMES entries no longer used (remove them): {unused}")
 
 
 if __name__ == "__main__":

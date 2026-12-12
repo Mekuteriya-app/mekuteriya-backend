@@ -102,3 +102,180 @@ def test_loading_again_updates_instead_of_copying(content):
     assert [r.position for r in rows] == [1]  # entry 2 is gone from the book
     assert rows[0].text_en == "Changed text."
     assert rows[0].text_am == "የአማርኛ ጽሑፍ"  # Amharic is never touched
+
+
+
+def test_reloading_english_keeps_amharic_only_entries(content):
+    """An entry only the Amharic book has (position 1000+) has a name_am but no
+    text yet; reloading the English book must not delete it."""
+    db = content
+    db.add(Commemoration(month=3, day=12, position=1000, name_am="አዲስ ስም"))
+    db.commit()
+
+    load_english_synaxarium(db, [HIDAR_12])
+
+    positions = db.scalars(select(Commemoration.position).order_by(Commemoration.position)).all()
+    assert positions == [1, 2, 1000]
+
+
+def test_pagume_6_without_a_year_is_never_404(client, content, monkeypatch):
+    """The book always has a ጳጉሜን 6 reading. With no ?year= it is shown with
+    the next year that has a ጳጉሜን 6; with a year it follows that year."""
+    from mekuteriya_backend import saints
+
+    monkeypatch.setattr(saints, "this_year", lambda: 2016)  # a year with 5 ጳጉሜን days
+    body = client.get("/synaxarium/13/6").json()
+    assert body["date"]["year"] == 2019  # the next ዘመነ ሉቃስ year
+    assert client.get("/synaxarium/13/5").json()["date"]["year"] == 2016  # other days: this year
+    assert client.get("/synaxarium/13/6?year=2016").status_code == 404
+    assert client.get("/synaxarium/13/7").status_code == 404
+
+
+FEASTS = [
+    {"id": "hidar-mikael", "name_am": "ኅዳር ሚካኤል", "name_en": "Hidar St. Michael",
+     "month": 3, "day": 12, "annual": True, "major": True, "saint_id": "st-michael"},
+    {"id": "meskel", "name_am": "መስቀል", "name_en": "Meskel", "month": 1, "day": 17},
+    {"id": "genna", "name_am": "ገና", "name_en": "Genna", "month": 4, "day": 29, "major": True},
+]
+
+
+@pytest.fixture
+def with_feasts(content):
+    from mekuteriya_backend.load_content import load_feasts
+    from mekuteriya_backend.models import Feast
+
+    content.execute(delete(Feast))
+    content.commit()
+    load_feasts(content, FEASTS)
+    return content
+
+
+def test_feasts_list_in_calendar_order(client, with_feasts):
+    response = client.get("/feasts")
+    assert response.headers["Cache-Control"] == "public, max-age=3600"
+    meskel, michael, _ = response.json()
+    assert meskel["id"] == "meskel" and meskel["annual"] is False and meskel["saint_id"] is None
+    assert michael == {
+        "id": "hidar-mikael", "name": {"am": "ኅዳር ሚካኤል", "en": "Hidar St. Michael"},
+        "month": 3, "day": 12, "annual": True, "major": True, "saint_id": "st-michael",
+    }
+
+
+def test_calendar_and_day_show_the_yearly_feast(client, with_feasts):
+    days = client.get("/calendar/3?year=2017").json()
+    assert [f["id"] for f in days[11]["feasts"]] == ["hidar-mikael"]  # ኅዳር 12: the star
+    assert days[10]["feasts"] == []
+    assert days[11]["date"] == {"year": 2017, "month": 3, "day": 12, "gregorian": "2024-11-21"}
+    assert client.get("/synaxarium/3/12?year=2017").json()["feasts"][0]["annual"] is True
+
+
+def test_reloading_feasts_updates_and_removes(with_feasts):
+    from mekuteriya_backend.load_content import load_feasts
+    from mekuteriya_backend.models import Feast
+
+    load_feasts(with_feasts, [{**FEASTS[0], "name_en": "St. Michael (Hidar)"}])
+    rows = with_feasts.scalars(select(Feast)).all()
+    assert [(f.id, f.name_en) for f in rows] == [("hidar-mikael", "St. Michael (Hidar)")]
+
+
+def test_observances_of_a_year(client, with_feasts):
+    body = client.get("/observances/2016").json()
+    assert body["evangelist"] == "ዮሐንስ"
+    assert body["fasika"] == {"year": 2016, "month": 8, "day": 27, "gregorian": "2024-05-05"}
+    feasts = {f["id"]: f for f in body["feasts"]}
+    assert feasts["genna"]["date"]["day"] == 28  # ገና on ታኅሣሥ 28 in ዘመነ ዮሐንስ
+    assert feasts["siklet"]["movable"] is True and feasts["siklet"]["date"]["gregorian"] == "2024-05-03"
+    fasts = {f["id"]: f for f in body["fasts"]}
+    assert fasts["abiy-tsom"]["days"] == 55
+    assert client.get("/observances/1800").status_code == 422  # outside 1892-2091
+
+
+def test_calendar_marks_fasts_and_genna_moves(client, with_feasts):
+    tahsas = client.get("/calendar/4?year=2016").json()
+    assert [f["id"] for f in tahsas[27]["feasts"]] == ["genna"]  # ታኅሣሥ 28
+    assert tahsas[26]["fast"]["id"] == "tsome-nebiyat" and tahsas[27]["fast"] is None
+    assert tahsas[27]["wednesday_friday_fast"] is False  # no fast on ገና
+    pagume = client.get("/calendar/13?year=2015").json()
+    assert len(pagume) == 6  # ጳጉሜን 6 in ዘመነ ሉቃስ
+    assert len(client.get("/calendar/13?year=2016").json()) == 5
+    assert client.get("/synaxarium/13/6?year=2016").status_code == 404
+
+
+def test_fasts_carry_the_books_text(client, with_feasts):
+    fasts = {f["id"]: f for f in client.get("/observances/2017").json()["fasts"]}
+    assert fasts["gehad"]["start"]["day"] == 9  # ጥር 10, 2017 is a Saturday: the Friday before
+    assert fasts["gehad"]["about"]["am"].startswith("በዚች ዕለት ምንም ምን መብልን")
+    assert fasts["abiy-tsom"]["about"]["en"].startswith("And on this day also a General Council")
+    assert fasts["tsome-nenewe"]["about"]["am"].startswith("የእግዚአብሔርም ቃል ዳግመኛ ወደ ዮናስ")
+    assert fasts["tsome-filseta"]["about"]["am"].startswith("ሐዋርያትም ዓመት ሙሉ ቆዩ")
+    assert fasts["tsome-nebiyat"]["about"] == {"am": None, "en": None}  # the book has no text for it
+
+
+STORIES = [
+    {"saint_id": "st-michael", "month": 3, "day": 12, "position": 1, "source": "ኅዳር 12",
+     "about_am": "በዚች ቀን የቅዱስ ሚካኤል በዓል ነው።", "about_en": "On this day is the festival."},
+]
+
+
+@pytest.fixture
+def with_stories(content):
+    from mekuteriya_backend.load_content import load_stories
+
+    load_saints(content, [{**MICHAEL, "about_am": "ሊቀ መላእክት ነው።", "about_en": "The archangel."}])
+    load_stories(content, STORIES)
+    return content
+
+
+def test_yearly_feast_day_shows_the_days_story(client, with_stories):
+    day = client.get("/synaxarium/3/12").json()
+    assert day["saint_story_today"] == {"am": True, "en": True}
+    # a short day story is followed by the general text
+    assert day["saint_about"] == {
+        "am": "በዚች ቀን የቅዱስ ሚካኤል በዓል ነው።\n\nሊቀ መላእክት ነው።",
+        "en": "On this day is the festival.\n\nThe archangel.",
+    }
+    assert day["saint"]["about"]["en"] == "The archangel."  # the general text stays on the saint
+    assert [c["annual"] for c in day["commemorations"]] == [True, False]  # the candle
+    assert day["commemorations"][0]["saint_id"] == "st-michael"
+
+
+def test_other_months_show_the_general_text(client, with_stories):
+    day = client.get("/synaxarium/4/12").json()
+    assert day["saint_story_today"] == {"am": False, "en": False}
+    assert day["saint_about"] == {"am": "ሊቀ መላእክት ነው።", "en": "The archangel."}
+    calendar = client.get("/calendar/3").json()
+    assert calendar[11]["saint_story_today"] == {"am": True, "en": True}
+    assert calendar[0]["saint_about"] is None  # no saint on that day in this test
+
+
+def test_a_yearly_feast_entry_carries_its_checked_story(client, with_stories):
+    first, second = client.get("/synaxarium/3/12").json()["commemorations"]
+    assert client.get(f"/commemorations/{first['id']}").json()["story"]["am"].startswith("በዚች ቀን")
+    assert client.get(f"/commemorations/{second['id']}").json()["story"] is None
+
+
+def test_a_story_with_no_text_only_marks_the_entry(client, with_stories):
+    from mekuteriya_backend.load_content import load_stories
+
+    load_stories(with_stories, [{**STORIES[0], "about_am": None, "about_en": None}])
+    day = client.get("/synaxarium/3/12").json()
+    assert day["saint_story_today"] == {"am": False, "en": False}
+    assert day["saint_about"]["en"] == "The archangel."
+    assert day["commemorations"][0]["annual"] is True
+
+
+def test_a_story_in_one_book_only_keeps_the_general_text_in_the_other(client, with_stories):
+    from mekuteriya_backend.load_content import load_stories
+
+    load_stories(with_stories, [{**STORIES[0], "about_am": None}])
+    day = client.get("/synaxarium/3/12").json()
+    assert day["saint_story_today"] == {"am": False, "en": True}
+    assert day["saint_about"] == {"am": "ሊቀ መላእክት ነው።", "en": "On this day is the festival.\n\nThe archangel."}
+
+
+def test_a_long_day_story_is_shown_alone(client, with_stories):
+    from mekuteriya_backend.load_content import load_stories
+
+    long_story = "በዚች ቀን " + "ታሪክ " * 200
+    load_stories(with_stories, [{**STORIES[0], "about_am": long_story}])
+    assert client.get("/synaxarium/3/12").json()["saint_about"]["am"] == long_story
