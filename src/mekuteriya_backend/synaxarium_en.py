@@ -192,7 +192,7 @@ _COMMON_WORDS = {
     "father", "mother", "son", "sons", "wife", "king", "two", "certain",
 }
 
-0
+
 def _words(text: str) -> set[str]:
     """Important words, cut to 5 letters: old names are spelled in several ways
     (Fasiladas / Fasiledes), and the first letters usually agree."""
@@ -216,7 +216,6 @@ def attach_index_names(days: list[Day], index: dict[tuple[int, int], list[str]])
 # ---------- mistakes in this copy of the book ----------
 # Found by comparing every day's text with the book's own index (see
 # tests/test_synaxarium_en.py). We never type missing text ourselves.
-0
 # Days whose pages are a copy of another day: {copied day: the day it copies}.
 # Their real English text is missing, so they keep only the index names.
 COPIED_DAYS = {

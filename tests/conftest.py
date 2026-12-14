@@ -1,17 +1,69 @@
+"""Shared test setup.
+
+Tests never touch the development database: they use their own database, by
+default the development one's name + "_test" (e.g. mekuteriya_test), or
+TEST_DATABASE_URL if that environment variable is set. Create it once:
+
+    sudo -u postgres createdb -O mekuteriya mekuteriya_test
+
+Its tables are made (alembic upgrade head) at the start of every test run.
+"""
+
+import os
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+
+
+class _DevDatabase(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+    database_url: str
+
+
+def _test_database_url() -> str:
+    dev = make_url(_DevDatabase().database_url)
+    url = os.environ.get("TEST_DATABASE_URL") or dev.set(database=f"{dev.database}_test")
+    url = make_url(url)
+    if url.database == dev.database:
+        raise RuntimeError("The test database must not be the development database.")
+    return url.render_as_string(hide_password=False)
+
+
+# Before anything imports mekuteriya_backend.config: an environment variable
+# wins over .env, so the app's engine and SessionLocal use the test database.
+os.environ["DATABASE_URL"] = _test_database_url()
+
 from collections.abc import Generator
 from datetime import timedelta
 
 import pytest
+from alembic.config import Config
 from fastapi.testclient import TestClient
 from sqlalchemy import update
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
+from alembic import command
 from mekuteriya_backend import auth
 from mekuteriya_backend.database import engine, get_db
 from mekuteriya_backend.main import app
 from mekuteriya_backend.models import RateLimitHit
 
 PASSWORD = "correct-horse-1"
+
+
+@pytest.fixture(scope="session", autouse=True)
+def test_database() -> None:
+    """Brings the test database's tables up to date once per test run."""
+    try:
+        engine.connect().close()
+    except OperationalError:
+        pytest.exit(
+            f"No test database {engine.url.database!r}. Create it once with:\n"
+            f"    sudo -u postgres createdb -O {engine.url.username} {engine.url.database}",
+            returncode=1,
+        )
+    command.upgrade(Config("alembic.ini"), "head")
 
 
 @pytest.fixture

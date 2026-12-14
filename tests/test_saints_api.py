@@ -193,7 +193,9 @@ def test_observances_of_a_year(client, with_feasts):
 def test_calendar_marks_fasts_and_genna_moves(client, with_feasts):
     tahsas = client.get("/calendar/4?year=2016").json()
     assert [f["id"] for f in tahsas[27]["feasts"]] == ["genna"]  # ታኅሣሥ 28
-    assert tahsas[26]["fast"]["id"] == "tsome-nebiyat" and tahsas[27]["fast"] is None
+    assert tahsas[26]["fast_id"] == "tsome-nebiyat" and tahsas[27]["fast_id"] is None
+    day = client.get("/synaxarium/4/27?year=2016").json()
+    assert day["fast"]["id"] == "tsome-nebiyat" and day["fast_id"] == "tsome-nebiyat"
     assert tahsas[27]["wednesday_friday_fast"] is False  # no fast on ገና
     pagume = client.get("/calendar/13?year=2015").json()
     assert len(pagume) == 6  # ጳጉሜን 6 in ዘመነ ሉቃስ
@@ -245,7 +247,21 @@ def test_other_months_show_the_general_text(client, with_stories):
     assert day["saint_about"] == {"am": "ሊቀ መላእክት ነው።", "en": "The archangel."}
     calendar = client.get("/calendar/3").json()
     assert calendar[11]["saint_story_today"] == {"am": True, "en": True}
-    assert calendar[0]["saint_about"] is None  # no saint on that day in this test
+    assert calendar[0]["saint"] is None  # no saint on that day in this test
+
+
+def test_the_month_calendar_has_no_long_texts(client, with_stories):
+    calendar = client.get("/calendar/3?year=2017").json()
+    michael = calendar[11]["saint"]
+    assert michael["id"] == "st-michael" and michael["name"]["en"]
+    assert "about" not in michael and "title" not in michael  # those are on /saints/{id}
+    assert "saint_about" not in calendar[11] and "fast" not in calendar[11]
+    assert "summary" not in calendar[11]
+
+
+def test_big_answers_are_compressed(client, with_stories):
+    response = client.get("/calendar/3?year=2017", headers={"Accept-Encoding": "gzip"})
+    assert response.headers["content-encoding"] == "gzip"
 
 
 def test_a_yearly_feast_entry_carries_its_checked_story(client, with_stories):

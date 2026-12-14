@@ -151,21 +151,41 @@ class ObservancesOut(BaseModel):
     fasts: list[FastOut]  # the Wednesday and Friday fast is marked on each calendar day
 
 
-class CalendarDayOut(BaseModel):
+class SaintSummary(BaseModel):
+    """A saint as the month calendar shows it: no long texts (those are on /saints)."""
+
+    id: str
+    monthly_day: int | None
+    name: Localized
+    image_url: str | None
+    major: bool
+
+
+class DayBase(BaseModel):
+    """The fields every day has, in the month calendar and on the day page."""
+
     month: int
     day: int
     date: DateOut
-    saint: SaintOut | None  # the monthly saint shown in the calendar
+    saint_story_today: LanguageFlags  # the book has the saint's own story for this day
+    feasts: list[YearFeastOut]  # this day's feasts in this year
+    fast_id: str | None  # the fasting season this day is in (texts: /observances/{year})
+    wednesday_friday_fast: bool  # ጾመ ድኅነት (not in the 50 days after ፋሲካ, nor on ገና and ጥምቀት)
+
+
+class CalendarDayOut(DayBase):
+    """One day in /calendar/{month}: small, because a month has 30 of them."""
+
+    saint: SaintSummary | None  # the monthly saint shown in the calendar
+
+
+class SynaxariumDayOut(DayBase):
+    """One day in /synaxarium/{month}/{day}: everything the day page shows."""
+
+    saint: SaintOut | None
     # What to show about that saint on this day, per language: the book's story of this
     # day (the saint's yearly feast; saint_story_today is true in that language),
     # otherwise the saint's general text.
     saint_about: Localized | None
-    saint_story_today: LanguageFlags
-    summary: Localized
-    feasts: list[YearFeastOut]  # this day's feasts in this year
-    fast: FastOut | None  # the fasting season this day is in
-    wednesday_friday_fast: bool  # ጾመ ድኅነት (not in the 50 days after ፋሲካ, nor on ገና and ጥምቀት)
-
-
-class SynaxariumDayOut(CalendarDayOut):
+    fast: FastOut | None  # the fasting season this day is in, with its text
     commemorations: list[CommemorationSummary]

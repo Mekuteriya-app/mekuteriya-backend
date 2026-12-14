@@ -1,16 +1,11 @@
 from logging.config import fileConfig
 
-from sqlalchemy import engine_from_config
-from sqlalchemy import pool
+from sqlalchemy import engine_from_config, pool
 
 from alembic import context
-
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.database import Base
-from mekuteriya_backend.models import User # noqa: F401
-
-
-
+from mekuteriya_backend.models import User  # noqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

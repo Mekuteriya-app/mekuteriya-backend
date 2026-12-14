@@ -1,6 +1,6 @@
 import math
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException, Request, status
 from sqlalchemy import select
@@ -37,7 +37,7 @@ def client_ip(request: Request) -> str:
 
 
 def check(db: Session, key: str, *rules: Rule) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     for rule in rules:
         hits = db.scalars(
             select(RateLimitHit.created_at)
@@ -54,7 +54,7 @@ def check(db: Session, key: str, *rules: Rule) -> None:
 
 
 def record(db: Session, key: str) -> None:
-    db.add(RateLimitHit(key=key, created_at=datetime.now(timezone.utc)))
+    db.add(RateLimitHit(key=key, created_at=datetime.now(UTC)))
     db.commit()
 
 

@@ -1,6 +1,6 @@
 import secrets
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
 from pwdlib import PasswordHash
@@ -31,7 +31,7 @@ def generate_code() -> str:
 def _create_token(
     user_id: uuid.UUID, token_type: str, lifetime: timedelta, **extra: str
 ) -> str:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     payload = {
         "sub": str(user_id),
         "type": token_type,

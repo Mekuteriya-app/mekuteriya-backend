@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta, timezone
-
-from sqlalchemy import select, update
+from datetime import UTC, datetime, timedelta
 
 from conftest import PASSWORD, bearer, wait, wrong_code
+from sqlalchemy import select, update
+
 from mekuteriya_backend.models import PendingSignUp
 
 EMAIL = "abebe@example.com"
@@ -77,7 +77,7 @@ def test_expired_code_is_410(client, outbox, db):
     start(client)
     db.execute(
         update(PendingSignUp).values(
-            expires_at=datetime.now(timezone.utc) - timedelta(minutes=1)
+            expires_at=datetime.now(UTC) - timedelta(minutes=1)
         )
     )
     db.commit()

@@ -146,8 +146,6 @@ class SynaxariumDay(Base):
 
     month: Mapped[int] = mapped_column(primary_key=True)
     day: Mapped[int] = mapped_column(primary_key=True)
-    summary_am: Mapped[str | None] = mapped_column(Text)  # short, for the calendar
-    summary_en: Mapped[str | None] = mapped_column(Text)
 
 
 class Commemoration(Base):

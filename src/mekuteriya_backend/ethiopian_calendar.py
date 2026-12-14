@@ -29,7 +29,7 @@ class EthiopianDate:
             raise ValueError(f"no such Ethiopian date: {self}")
 
     @classmethod
-    def from_gregorian(cls, d: date) -> "EthiopianDate":
+    def from_gregorian(cls, d: date) -> EthiopianDate:
         jdn = d.toordinal() + _ORDINAL_TO_JDN
         r = (jdn - _EPOCH) % 1461
         n = r % 365 + 365 * (r // 1460)
@@ -40,7 +40,7 @@ class EthiopianDate:
         jdn = _EPOCH + 365 + 365 * (self.year - 1) + self.year // 4 + 30 * self.month + self.day - 31
         return date.fromordinal(jdn - _ORDINAL_TO_JDN)
 
-    def plus(self, days: int) -> "EthiopianDate":
+    def plus(self, days: int) -> EthiopianDate:
         return EthiopianDate.from_gregorian(self.to_gregorian() + timedelta(days=days))
 
 

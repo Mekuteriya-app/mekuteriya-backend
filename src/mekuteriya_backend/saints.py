@@ -1,7 +1,8 @@
 import json
-from datetime import date
+from datetime import datetime
 from importlib.resources import files
 from typing import Annotated
+from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
 from sqlalchemy import select
@@ -9,18 +10,20 @@ from sqlalchemy.orm import Session
 
 from mekuteriya_backend import ethiopian_calendar as ec
 from mekuteriya_backend.database import get_db
-from mekuteriya_backend.models import Commemoration, Feast, Saint, SaintStory, SynaxariumDay
+from mekuteriya_backend.models import Commemoration, Feast, Saint, SaintStory
 from mekuteriya_backend.schemas import (
     CalendarDayOut,
     CommemorationOut,
     CommemorationSummary,
     DateOut,
+    DayBase,
     FastOut,
     FeastOut,
     LanguageFlags,
     Localized,
     ObservancesOut,
     SaintOut,
+    SaintSummary,
     SynaxariumDayOut,
     YearFeastOut,
 )
@@ -47,8 +50,12 @@ def _cache(response: Response) -> None:
     response.headers["Cache-Control"] = CACHE_FOR_ONE_HOUR
 
 
+# "Today" is today in Ethiopia, whatever time zone the server runs in.
+ETHIOPIA = ZoneInfo("Africa/Addis_Ababa")
+
+
 def this_year() -> int:
-    return ec.EthiopianDate.from_gregorian(date.today()).year
+    return ec.EthiopianDate.from_gregorian(datetime.now(ETHIOPIA).date()).year
 
 
 # ---------- turning rows into API answers ----------
@@ -61,6 +68,16 @@ def saint_out(saint: Saint) -> SaintOut:
         name=Localized(am=saint.name_am, en=saint.name_en),
         title=Localized(am=saint.title_am, en=saint.title_en),
         about=Localized(am=saint.about_am, en=saint.about_en),
+        image_url=saint.image_url,
+        major=saint.major,
+    )
+
+
+def saint_summary(saint: Saint) -> SaintSummary:
+    return SaintSummary(
+        id=saint.id,
+        monthly_day=saint.monthly_day,
+        name=Localized(am=saint.name_am, en=saint.name_en),
         image_url=saint.image_url,
         major=saint.major,
     )
@@ -167,41 +184,35 @@ def _day_text(story: str | None, general: str | None) -> str | None:
     return story or general
 
 
-def _calendar_day(
+def _day_base(
     year: int,
     month: int,
     day: int,
-    saint: Saint | None,
     story: SaintStory | None,
-    summary: Localized,
     feasts: list[YearFeastOut],
-    fasts: list[FastOut],
-) -> dict:
-    """The fields every calendar day has (for CalendarDayOut and SynaxariumDayOut)."""
+    fast: FastOut | None,
+) -> DayBase:
+    """The fields every day has (shared by CalendarDayOut and SynaxariumDayOut)."""
     when = ec.EthiopianDate(year, month, day)
-    story_am = story.about_am if story else None
-    story_en = story.about_en if story else None
-    general = Localized(am=saint.about_am, en=saint.about_en) if saint else None
-    return dict(
+    return DayBase(
         month=month,
         day=day,
         date=date_out(when),
-        saint=saint_out(saint) if saint else None,
-        # each language on its own: a story may be only in one book
-        saint_about=Localized(am=_day_text(story_am, general.am), en=_day_text(story_en, general.en))
-        if general
-        else None,
-        saint_story_today=LanguageFlags(am=story_am is not None, en=story_en is not None),
-        summary=summary,
+        saint_story_today=LanguageFlags(
+            am=story is not None and story.about_am is not None,
+            en=story is not None and story.about_en is not None,
+        ),
         feasts=feasts,
-        fast=_fast_on(fasts, when),
+        fast_id=fast.id if fast else None,
         wednesday_friday_fast=ec.is_wednesday_friday_fast(when),
     )
 
 
-def _summary(day: SynaxariumDay | None) -> Localized:
+def _saint_about(saint: Saint, story: SaintStory | None) -> Localized:
+    """Each language on its own: a story may be only in one book."""
     return Localized(
-        am=day.summary_am if day else None, en=day.summary_en if day else None
+        am=_day_text(story.about_am if story else None, saint.about_am),
+        en=_day_text(story.about_en if story else None, saint.about_en),
     )
 
 
@@ -259,22 +270,18 @@ def calendar_month(
     saints = _monthly_saints(db)
     feasts_on = _feasts_by_day(year_feasts(db, year), month)
     fasts = year_fasts(year)
-    days = {
-        d.day: d
-        for d in db.scalars(select(SynaxariumDay).where(SynaxariumDay.month == month))
-    }
     stories = {
         (s.saint_id, s.day): s
         for s in db.scalars(select(SaintStory).where(SaintStory.month == month))
     }
-    return [
-        CalendarDayOut(
-            **_calendar_day(year, month, day, saints.get(day),
-                            stories.get((saints[day].id, day)) if day in saints else None,
-                            _summary(days.get(day)), feasts_on.get(day, []), fasts)
-        )
-        for day in range(1, ec.days_in_month(year, month) + 1)
-    ]
+    out = []
+    for day in range(1, ec.days_in_month(year, month) + 1):
+        saint = saints.get(day)
+        story = stories.get((saint.id, day)) if saint else None
+        when = ec.EthiopianDate(year, month, day)
+        base = _day_base(year, month, day, story, feasts_on.get(day, []), _fast_on(fasts, when))
+        out.append(CalendarDayOut(**dict(base), saint=saint_summary(saint) if saint else None))
+    return out
 
 
 @router.get("/synaxarium/{month}/{day}", dependencies=[Depends(_cache)])
@@ -298,9 +305,15 @@ def synaxarium_day(
         .where(Commemoration.month == month, Commemoration.day == day)
         .order_by(Commemoration.position)
     ).all()
+    fast = _fast_on(year_fasts(year), ec.EthiopianDate(year, month, day))
+    base = _day_base(
+        year, month, day, story, _feasts_by_day(year_feasts(db, year), month).get(day, []), fast
+    )
     return SynaxariumDayOut(
-        **_calendar_day(year, month, day, saint, story, _summary(db.get(SynaxariumDay, (month, day))),
-                        _feasts_by_day(year_feasts(db, year), month).get(day, []), year_fasts(year)),
+        **dict(base),
+        saint=saint_out(saint) if saint else None,
+        saint_about=_saint_about(saint, story) if saint else None,
+        fast=fast,
         commemorations=[commemoration_summary(r) for r in rows],
     )
 

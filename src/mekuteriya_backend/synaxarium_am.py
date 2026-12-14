@@ -292,8 +292,8 @@ def review_file_name(month: int) -> str:
     return f"{month:02d}-{FILE_NAMES[month - 1]}.txt"
 
 
-_DAY_LINE = re.compile(r"^###\s*(\S+)\s+(\d{1,2})\s*\|\s*reviewed:\s*(\w+)", re.M)
-_ENTRY_LINE = re.compile(r"^---\s*(\d+|new)\s*\|\s*name:\s*(.*?)\s*(?:\|\s*en:.*)?$", re.M)
+_DAY_LINE = re.compile(r"^###\s*(\S+)\s+(\d{1,2})\s*\|\s*reviewed:\s*(\w+)", re.MULTILINE)
+_ENTRY_LINE = re.compile(r"^---\s*(\d+|new)\s*\|\s*name:\s*(.*?)\s*(?:\|\s*en:.*)?$", re.MULTILINE)
 
 
 def reviewed_blocks(path: Path) -> dict[int, str]:

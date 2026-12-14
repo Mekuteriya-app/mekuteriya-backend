@@ -15,10 +15,8 @@ dependencies = [
     "pydantic-settings>=2.16.2",
     "pyjwt[crypto]>=2.15.1",
     "sqlalchemy>=2.1.8",
+    "tzdata>=2026.6",
 ]
-
-[project.scripts]
-mekuteriya-backend = "mekuteriya_backend:main"
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
@@ -27,7 +25,16 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+    "ruff>=0.17.7",
 ]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = ["alembic/versions"]
+
+[tool.ruff.lint]
+# B008: FastAPI's `db: Session = Depends(get_db)` is the normal pattern, not a bug.
+ignore = ["B008"]

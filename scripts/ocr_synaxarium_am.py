@@ -23,6 +23,7 @@ import subprocess
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
+from itertools import repeat
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -43,7 +44,7 @@ def tesseract(img: Image.Image, *options: str) -> str:
         img.save(f.name)
         return subprocess.run(
             ["tesseract", f.name, "-", "-l", "amh", *options],
-            capture_output=True, text=True, env=ENV,
+            check=True, capture_output=True, text=True, env=ENV,
         ).stdout
 
 
@@ -145,7 +146,7 @@ def main() -> None:
         info = subprocess.run(["pdfinfo", str(pdf)], capture_output=True, text=True, check=True)
         scans = int(next(l.split()[1] for l in info.stdout.splitlines() if l.startswith("Pages:")))
         with ThreadPoolExecutor(max_workers=os.cpu_count()) as pool:
-            list(pool.map(lambda n: do_scan(pdf, n, out), range(1, scans + 1)))
+            list(pool.map(do_scan, repeat(pdf), range(1, scans + 1), repeat(out)))
         print(f"{name}: {scans} scans done", flush=True)
 
 

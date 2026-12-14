@@ -1,5 +1,5 @@
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import delete
 from sqlalchemy.orm import Session
@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 
 def delete_expired_rows(db: Session) -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     old = now - KEEP_EXPIRED_FOR
     db.execute(delete(PendingSignUp).where(PendingSignUp.expires_at < old))
     db.execute(delete(PasswordReset).where(PasswordReset.expires_at < old))

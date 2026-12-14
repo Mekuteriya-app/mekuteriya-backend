@@ -1,8 +1,8 @@
-from datetime import datetime, timedelta, timezone
-
-from sqlalchemy import select
+from datetime import UTC, datetime, timedelta
 
 from conftest import PASSWORD
+from sqlalchemy import select
+
 from mekuteriya_backend.cleanup import delete_expired_rows
 from mekuteriya_backend.models import (
     PendingSignUp,
@@ -11,7 +11,7 @@ from mekuteriya_backend.models import (
     UserSession,
 )
 
-NOW = datetime.now(timezone.utc)
+NOW = datetime.now(UTC)
 
 
 def test_cleanup_deletes_only_old_rows(db):

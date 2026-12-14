@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import jwt
 
@@ -48,5 +48,5 @@ def verify_google_id_token(token: str) -> GoogleIdentity:
     return GoogleIdentity(
         sub=claims["sub"],
         email=claims["email"].lower(),
-        issued_at=datetime.fromtimestamp(claims["iat"], timezone.utc),
+        issued_at=datetime.fromtimestamp(claims["iat"], UTC),
     )

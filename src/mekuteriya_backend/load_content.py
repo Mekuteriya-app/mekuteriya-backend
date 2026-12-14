@@ -2,14 +2,16 @@
 
     uv run python -m mekuteriya_backend.load_content saints data/monthly_saints.json
     uv run python -m mekuteriya_backend.load_content feasts data/feasts.json
-    uv run python -m mekuteriya_backend.load_content stories data/saint_stories.json
     uv run python -m mekuteriya_backend.load_content synaxarium-en /path/to/synaxarium.pdf
+    uv run python -m mekuteriya_backend.load_content stories data/saint_stories.json
     uv run python -m mekuteriya_backend.load_content review-am /path/to/ocr-amharic data/synaxarium_am
     uv run python -m mekuteriya_backend.load_content synaxarium-am data/synaxarium_am
 
 Every load is an "upsert" (update or insert): running it again updates the rows
 instead of making copies. English and Amharic never overwrite each other.
-Load the stories after the Synaxarium: they mark entries of the day's list.
+On a new database, run them in the order above (review-am only makes the review
+files): the stories mark entries of the English day lists, and the Amharic load
+puts those marks back on the rows it changes.
 """
 
 import argparse
@@ -28,9 +30,9 @@ from mekuteriya_backend.synaxarium_am import (
     checked_days,
     month_text,
     read_review_file,
-    reviewed_blocks,
     review_file_name,
     review_text,
+    reviewed_blocks,
     split_days,
 )
 from mekuteriya_backend.synaxarium_en import Day, parse_synaxarium, pdf_to_text, unused_short_names

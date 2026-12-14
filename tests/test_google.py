@@ -1,14 +1,14 @@
 """Google sign-in, tested with a fake Google: our own RSA key signs the tokens."""
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 import jwt
-from jwt.algorithms import RSAAlgorithm
 import pytest
+from conftest import PASSWORD, bearer
 from cryptography.hazmat.primitives.asymmetric import rsa
+from jwt.algorithms import RSAAlgorithm
 from sqlalchemy import select
 
-from conftest import PASSWORD, bearer
 from mekuteriya_backend import google_auth
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.models import PendingSignUp
@@ -36,7 +36,7 @@ def google_token(
     issued=timedelta(0),
     key=GOOGLE_KEY,
 ) -> str:
-    now = datetime.now(timezone.utc) - issued
+    now = datetime.now(UTC) - issued
     claims = {
         "iss": issuer,
         "aud": audience,
@@ -44,7 +44,7 @@ def google_token(
         "email": email,
         "email_verified": email_verified,
         "iat": now,
-        "exp": datetime.now(timezone.utc) + timedelta(hours=1),
+        "exp": datetime.now(UTC) + timedelta(hours=1),
     }
     return jwt.encode(claims, key, algorithm="RS256")
 
@@ -109,7 +109,7 @@ def test_bad_google_tokens_are_401(client, bad_token):
 
 def test_expired_google_token_is_401(client):
     claims = jwt.decode(google_token(), options={"verify_signature": False})
-    claims["exp"] = datetime.now(timezone.utc) - timedelta(minutes=1)
+    claims["exp"] = datetime.now(UTC) - timedelta(minutes=1)
     expired = jwt.encode(claims, GOOGLE_KEY, algorithm="RS256")
     assert google_sign_in(client, expired).status_code == 401
 

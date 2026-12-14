@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
 from sqlalchemy import delete, select
@@ -65,7 +65,7 @@ GOOGLE_CONFIRM_MAX_AGE = timedelta(minutes=10)
 def _start_session(user: User, db: Session) -> AuthResponse:
     session = UserSession(
         user_id=user.id,
-        expires_at=datetime.now(timezone.utc)
+        expires_at=datetime.now(UTC)
         + timedelta(days=settings.access_token_lifetime_days),
     )
     db.add(session)
@@ -91,7 +91,7 @@ def _new_code() -> tuple[str, str]:
 
 def _set_code(row: PendingSignUp | PasswordReset, code_hash: str) -> None:
     row.code_hash = code_hash
-    row.expires_at = datetime.now(timezone.utc) + CODE_LIFETIME
+    row.expires_at = datetime.now(UTC) + CODE_LIFETIME
     row.attempts = 0
 
 
@@ -102,7 +102,7 @@ def _check_code_limits(db: Session, request: Request, email: str) -> None:
 
 def _code_matches(row: PendingSignUp | PasswordReset, code: str, db: Session) -> bool:
     if (
-        row.expires_at < datetime.now(timezone.utc)
+        row.expires_at < datetime.now(UTC)
         or row.attempts >= MAX_CODE_ATTEMPTS
     ):
         raise HTTPException(status.HTTP_410_GONE, CODE_EXPIRED)
@@ -137,7 +137,7 @@ def _confirm_with_google(user: User, id_token: str) -> None:
         google = verify_google_id_token(id_token)
     except GoogleTokenError:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, GOOGLE_FAILED) from None
-    too_old = google.issued_at < datetime.now(timezone.utc) - GOOGLE_CONFIRM_MAX_AGE
+    too_old = google.issued_at < datetime.now(UTC) - GOOGLE_CONFIRM_MAX_AGE
     if google.sub != user.google_sub or too_old:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, CONFIRM_WITH_GOOGLE_AGAIN)
 
@@ -325,7 +325,7 @@ def verify_reset_code(
     if reset is None or not _code_matches(reset, body.code, db):
         raise _wrong_code(db, request, email)
 
-    reset.verified_at = datetime.now(timezone.utc)
+    reset.verified_at = datetime.now(UTC)
     db.commit()
     return ResetTokenResponse(reset_token=create_reset_token(reset.user_id))
 
