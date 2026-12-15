@@ -295,3 +295,33 @@ def test_a_long_day_story_is_shown_alone(client, with_stories):
     long_story = "በዚች ቀን " + "ታሪክ " * 200
     load_stories(with_stories, [{**STORIES[0], "about_am": long_story}])
     assert client.get("/synaxarium/3/12").json()["saint_about"]["am"] == long_story
+
+
+def test_daily_gives_each_days_saint_and_everyone_remembered(client, with_feasts):
+    # 20 November 2026 = ኅዳር 11, 2019
+    response = client.get("/daily", params={"start": "2026-11-20", "days": 3})
+    assert response.headers["Cache-Control"] == "public, max-age=3600"
+    days = response.json()
+    assert [(d["date"]["month"], d["date"]["day"]) for d in days] == [(3, 11), (3, 12), (3, 13)]
+    assert days[0]["saint"] is None and days[0]["remembered"] == []
+    michael = days[1]
+    assert michael["saint"]["name"]["en"] == "St. Michael"
+    assert [r["position"] for r in michael["remembered"]] == [1, 2]
+    assert [f["id"] for f in michael["feasts"]] == ["hidar-mikael"]
+    assert michael["fast"] is None
+    assert days[2]["wednesday_friday_fast"] is False  # a Sunday
+
+
+def test_daily_crosses_pagume_into_the_new_year_and_knows_the_fasts(client, content):
+    # ጳጉሜን 5, 2018 (it has 5 days that year), then መስከረም 1, 2019
+    days = client.get("/daily", params={"start": "2026-09-10", "days": 2}).json()
+    assert [d["date"]["year"] for d in days] == [2018, 2019]
+    assert (days[1]["date"]["month"], days[1]["date"]["day"]) == (1, 1)
+    # 15 December 2026 is in ጾመ ነቢያት
+    fast = client.get("/daily", params={"start": "2026-12-15", "days": 1}).json()[0]["fast"]
+    assert fast == {"am": "ጾመ ነቢያት", "en": "Fast of the Prophets"}
+
+
+def test_daily_needs_a_start_and_at_most_31_days(client, content):
+    assert client.get("/daily").status_code == 422
+    assert client.get("/daily", params={"start": "2026-12-15", "days": 32}).status_code == 422

@@ -7,8 +7,9 @@ from mekuteriya_backend import reminders
 from mekuteriya_backend.load_content import load_feasts, load_saints
 from mekuteriya_backend.models import Reminder
 
-# Every 12th of the month, at 7:00 on the day
-MICHAEL_MONTHLY = {"day": 12}
+MONTHLY = {"repeat": "monthly"}
+# 15 December 2026 = ታኅሣሥ 6, 2019
+TODAY = {"today": "2026-12-15"}
 
 
 @pytest.fixture
@@ -18,63 +19,133 @@ def token(db, sign_up):
     return bearer(sign_up())
 
 
+def put(client, token, path, body):
+    return client.put(f"/reminders/{path}", json=body, params=TODAY, headers=token)
+
+
+def gregorian(reminder):
+    return [d["gregorian"] for d in reminder["next_dates"]]
+
+
 def test_a_new_account_has_no_reminders(client, token):
     assert client.get("/reminders", headers=token).json() == []
 
 
 def test_reminders_need_an_account(client):
     assert client.get("/reminders").status_code == 401
-    assert client.put("/reminders/saint/st-michael", json=MICHAEL_MONTHLY).status_code == 401
+    assert client.put("/reminders/saint/st-michael", json=MONTHLY).status_code == 401
 
 
-def test_add_a_saint_reminder_and_get_it_back(client, token):
-    response = client.put("/reminders/saint/st-michael", json=MICHAEL_MONTHLY, headers=token)
+def test_a_monthly_saint_reminder_and_its_next_days(client, token):
+    response = put(client, token, "saint/st-michael", MONTHLY)
     assert response.status_code == 200
     body = response.json()
     assert body["name"] == {"am": "ቅዱስ ሚካኤል", "en": "St. Michael"}
-    assert (body["month"], body["year"], body["day"]) == (None, None, 12)  # every month
     assert (body["lead_days"], body["hour"], body["minute"], body["enabled"]) == (0, 7, 0, True)
-    assert client.get("/reminders", headers=token).json() == [body]
+    # the 12th of ታኅሣሥ, ጥር and የካቲት
+    assert [(d["month"], d["day"]) for d in body["next_dates"]] == [(4, 12), (5, 12), (6, 12)]
+    assert gregorian(body)[0] == "2026-12-21"
+    assert client.get("/reminders", params=TODAY, headers=token).json() == [body]
 
 
 def test_saving_again_changes_it_instead_of_adding_a_second(client, token):
-    client.put("/reminders/saint/st-michael", json=MICHAEL_MONTHLY, headers=token)
-    changed = {"day": 12, "month": 3, "lead_days": 1, "hour": 18, "minute": 30, "enabled": False}
-    body = client.put("/reminders/saint/st-michael", json=changed, headers=token).json()
-    assert (body["month"], body["lead_days"], body["hour"], body["enabled"]) == (3, 1, 18, False)
+    put(client, token, "saint/st-michael", MONTHLY)
+    changed = {"repeat": "yearly", "month": 3, "lead_days": 1, "hour": 18, "enabled": False}
+    body = put(client, token, "saint/st-michael", changed).json()
+    assert (body["repeat"], body["month"], body["lead_days"], body["hour"]) == ("yearly", 3, 1, 18)
+    assert body["enabled"] is False
+    assert [d["year"] for d in body["next_dates"]] == [2020, 2021, 2022]  # ኅዳር 12 has passed
     assert len(client.get("/reminders", headers=token).json()) == 1
 
 
-def test_feast_fast_and_custom_reminders(client, token):
-    once = {"title": "  ቅዳሴ  ", "year": 2019, "month": 5, "day": 3, "hour": 6}
-    custom = client.put("/reminders/custom/a1b2c3", json=once, headers=token)
-    assert custom.json()["name"] == {"am": "ቅዳሴ", "en": "ቅዳሴ"}  # spaces trimmed
-    fast = client.put("/reminders/fast/tsome-filseta", json={"month": 12, "day": 1}, headers=token)
-    assert fast.json()["name"] == {"am": "ጾመ ፍልሰታ", "en": "Fast of the Assumption"}
-    feast = client.put("/reminders/feast/meskel", json={"month": 1, "day": 17}, headers=token)
-    assert feast.json()["name"]["en"] == "Meskel"
+def test_fasts_that_move_get_their_date_of_each_year(client, token):
+    lent = put(client, token, "fast/abiy-tsom", {"repeat": "yearly"}).json()
+    assert lent["name"]["am"] == "ዐቢይ ጾም"
+    # the Monday 55 days before ፋሲካ (2 May 2027, 16 April 2028, 8 April 2029)
+    assert gregorian(lent) == ["2027-03-08", "2028-02-21", "2029-02-12"]
+    nineveh = put(client, token, "fast/tsome-nenewe", {"repeat": "yearly", "lead_days": 1})
+    assert gregorian(nineveh.json())[0] == "2027-02-22"
+    gehad = put(client, token, "fast/gehad", {"repeat": "yearly"}).json()
+    assert gregorian(gehad)[0] == "2027-01-18"
+
+
+def test_the_fast_we_are_in_is_reminded_of_next_year(client, token):
+    # ጾመ ነቢያት started on ኅዳር 15; the next start is a year later
+    body = put(client, token, "fast/tsome-nebiyat", {"repeat": "yearly"}).json()
+    assert body["next_dates"][0] == {"year": 2020, "month": 3, "day": 15, "gregorian": "2027-11-25"}
+
+
+def test_feasts_that_move_and_genna(client, token):
+    fasika = put(client, token, "feast/fasika", {"repeat": "yearly"}).json()
+    assert fasika["name"]["en"] == "Fasika (Easter)"
+    assert gregorian(fasika) == ["2027-05-02", "2028-04-16", "2029-04-08"]
+    # ገና is always on 7 January: ታኅሣሥ 29, or 28 after a year with ጳጉሜን 6
+    genna = put(client, token, "feast/genna", {"repeat": "yearly"}).json()
+    assert gregorian(genna) == ["2027-01-07", "2028-01-07", "2029-01-07"]
+    assert [d["day"] for d in genna["next_dates"]] == [29, 28, 29]
+
+
+def test_one_time_reminders(client, token):
+    meskel = put(client, token, "feast/meskel", {"repeat": "once", "year": 2020}).json()
+    assert gregorian(meskel) == ["2027-09-28"]
+    past = put(client, token, "feast/meskel", {"repeat": "once", "year": 2019}).json()
+    assert past["next_dates"] == []  # kept (the phone may sync it late), but no more dates
+
+
+def test_custom_daily_weekly_and_once(client, token):
+    prayer = {"repeat": "daily", "title": "  ጸሎተ ነግህ  ", "hour": 6}
+    daily = put(client, token, "custom/morning-prayer", prayer).json()
+    assert daily["name"] == {"am": "ጸሎተ ነግህ", "en": "ጸሎተ ነግህ"}  # spaces trimmed
+    assert gregorian(daily) == ["2026-12-15", "2026-12-16", "2026-12-17"]
+    sunday = {"repeat": "weekly", "weekday": 7, "title": "ቅዳሴ"}
+    weekly = put(client, token, "custom/kidase", sunday).json()
+    assert gregorian(weekly) == ["2026-12-20", "2026-12-27", "2027-01-03"]
+    once = {"repeat": "once", "title": "ክርስትና", "year": 2019, "month": 5, "day": 3}
+    assert gregorian(put(client, token, "custom/baptism", once).json()) == ["2027-01-11"]
     # newest first, like the app's list
     listed = client.get("/reminders", headers=token).json()
-    assert [r["subject_id"] for r in listed] == ["meskel", "tsome-filseta", "a1b2c3"]
+    assert [r["subject_id"] for r in listed] == ["baptism", "kidase", "morning-prayer"]
+
+
+def test_a_reminder_the_day_before_counts_from_tomorrow(client, token):
+    # ታኅሣሥ 7 is tomorrow: its "day before" notification is today, so it is still next
+    body = {"repeat": "monthly", "title": "x", "day": 7, "lead_days": 1}
+    assert gregorian(put(client, token, "custom/x", body).json())[0] == "2026-12-16"
+    # ታኅሣሥ 6 is today: the day before has passed, so next month's comes first
+    body = {"repeat": "monthly", "title": "x", "day": 6, "lead_days": 1}
+    assert gregorian(put(client, token, "custom/x", body).json())[0] == "2027-01-14"
+
+
+def test_pagume_6_comes_once_in_four_years(client, token):
+    body = {"repeat": "yearly", "title": "x", "month": 13, "day": 6}
+    assert [d["year"] for d in put(client, token, "custom/x", body).json()["next_dates"]] == [
+        2019, 2023, 2027
+    ]
 
 
 @pytest.mark.parametrize(
     ("path", "body", "why"),
     [
-        ("saint/st-michael", {"day": 13}, "remembered on day 12"),
-        ("saint/nobody", {"day": 12}, "No monthly saint"),
-        ("feast/meskel", {"month": 1, "day": 18}, "is on 1/17"),
-        ("feast/meskel", {"day": 17}, "give their month"),  # feasts are yearly
-        ("feast/fasika", {"month": 8, "day": 27}, "No feast"),  # moves with ፋሲካ
-        ("fast/abiy-tsom", {"month": 6, "day": 30}, "same day every year"),  # moves too
-        ("fast/tsome-nebiyat", {"month": 3, "day": 16}, "starts on 3/15"),
-        ("custom/abc", {"day": 1}, "needs one"),  # no title
-        ("saint/st-michael", {"day": 12, "title": "Mine"}, "Only a custom"),
-        ("custom/abc", {"title": "x", "year": 2017, "month": 13, "day": 6}, "only 5 days in 2017"),
+        ("saint/st-michael", {"repeat": "daily"}, "repeats: monthly, yearly, once"),
+        ("feast/meskel", {"repeat": "monthly"}, "repeats: yearly, once"),
+        ("saint/st-michael", {"repeat": "monthly", "day": 13}, "needs: no date"),
+        ("saint/st-michael", {"repeat": "yearly"}, "needs: month"),
+        ("fast/abiy-tsom", {"repeat": "once"}, "needs: year"),
+        ("custom/abc", {"repeat": "weekly", "title": "x"}, "needs: weekday"),
+        ("saint/nobody", MONTHLY, "No saint 'nobody'"),
+        ("feast/nothing", {"repeat": "yearly"}, "No feast"),
+        ("fast/nothing", {"repeat": "yearly"}, "No fast"),
+        ("custom/abc", {"repeat": "daily"}, "needs one"),  # no title
+        ("saint/st-michael", MONTHLY | {"title": "Mine"}, "Only a custom"),
+        ("custom/abc", {"repeat": "daily", "title": "x", "lead_days": 1}, "come on the day"),
+        # ጳጉሜን 6 is not in 2017; ጳጉሜን 12 never; St Michael (12th) never in ጳጉሜን
+        ("custom/abc", {"repeat": "once", "title": "x", "year": 2017, "month": 13, "day": 6}, "not exist"),
+        ("custom/abc", {"repeat": "yearly", "title": "x", "month": 13, "day": 12}, "not exist"),
+        ("saint/st-michael", {"repeat": "yearly", "month": 13}, "not exist"),
     ],
 )
-def test_reminders_on_a_wrong_day_are_refused(client, token, path, body, why):
-    response = client.put(f"/reminders/{path}", json=body, headers=token)
+def test_reminders_that_cannot_be_right_are_refused(client, token, path, body, why):
+    response = put(client, token, path, body)
     assert response.status_code == 422
     assert why in response.json()["detail"]
 
@@ -82,21 +153,21 @@ def test_reminders_on_a_wrong_day_are_refused(client, token, path, body, why):
 @pytest.mark.parametrize(
     ("path", "body"),
     [
-        ("party/st-michael", MICHAEL_MONTHLY),  # unknown kind
-        ("custom/Not Valid!", {"title": "x", "day": 1}),  # bad id
-        ("saint/st-michael", {"day": 12, "lead_days": 2}),  # the app offers 0, 1, 3, 7
-        ("saint/st-michael", {"day": 12, "hour": 24}),
-        ("custom/abc", {"title": "x", "year": 2018, "day": 1}),  # once, but no month
-        ("custom/abc", {"title": "x", "month": 13, "day": 7}),  # ጳጉሜን has 6 days at most
-        ("custom/abc", {"title": "", "day": 1}),
+        ("party/st-michael", MONTHLY),  # unknown kind
+        ("custom/Not Valid!", {"repeat": "daily", "title": "x"}),  # bad id
+        ("saint/st-michael", {"repeat": "every-hour"}),
+        ("saint/st-michael", MONTHLY | {"lead_days": 2}),  # the app offers 0, 1, 3, 7
+        ("saint/st-michael", MONTHLY | {"hour": 24}),
+        ("custom/abc", {"repeat": "weekly", "title": "x", "weekday": 8}),
+        ("custom/abc", {"repeat": "daily", "title": ""}),
     ],
 )
 def test_bad_values_are_refused(client, token, path, body):
-    assert client.put(f"/reminders/{path}", json=body, headers=token).status_code == 422
+    assert put(client, token, path, body).status_code == 422
 
 
 def test_delete_and_delete_again(client, token):
-    client.put("/reminders/saint/st-michael", json=MICHAEL_MONTHLY, headers=token)
+    put(client, token, "saint/st-michael", MONTHLY)
     assert client.delete("/reminders/saint/st-michael", headers=token).status_code == 204
     assert client.get("/reminders", headers=token).json() == []
     # sent twice after a lost connection: still fine
@@ -104,7 +175,7 @@ def test_delete_and_delete_again(client, token):
 
 
 def test_users_only_see_and_change_their_own(client, token, sign_up):
-    client.put("/reminders/saint/st-michael", json=MICHAEL_MONTHLY, headers=token)
+    put(client, token, "saint/st-michael", MONTHLY)
     other = bearer(sign_up("almaz@example.com"))
     assert client.get("/reminders", headers=other).json() == []
     client.delete("/reminders/saint/st-michael", headers=other)  # removes nothing of Abebe's
@@ -112,7 +183,7 @@ def test_users_only_see_and_change_their_own(client, token, sign_up):
 
 
 def test_reminders_go_with_the_account(client, token, db):
-    client.put("/reminders/saint/st-michael", json=MICHAEL_MONTHLY, headers=token)
+    put(client, token, "saint/st-michael", MONTHLY)
     response = client.post(
         "/auth/delete-account", json={"password": "correct-horse-1"}, headers=token
     )
@@ -122,10 +193,9 @@ def test_reminders_go_with_the_account(client, token, db):
 
 def test_there_is_a_limit(client, token, monkeypatch):
     monkeypatch.setattr(reminders, "MAX_REMINDERS", 2)
+    daily = {"repeat": "daily", "title": "x"}
     for subject in ("one", "two"):
-        client.put(f"/reminders/custom/{subject}", json={"title": "x", "day": 1}, headers=token)
-    response = client.put("/reminders/custom/three", json={"title": "x", "day": 1}, headers=token)
-    assert response.status_code == 409
+        put(client, token, f"custom/{subject}", daily)
+    assert put(client, token, "custom/three", daily).status_code == 409
     # changing one you have is still allowed
-    response = client.put("/reminders/custom/one", json={"title": "y", "day": 2}, headers=token)
-    assert response.status_code == 200
+    assert put(client, token, "custom/one", daily | {"hour": 9}).status_code == 200
