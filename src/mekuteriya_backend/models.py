@@ -129,6 +129,8 @@ class Feast(Base):
     annual: Mapped[bool] = mapped_column(default=False)
     # major=True: shown on the calendar; the others are on the saint's page and lists
     major: Mapped[bool] = mapped_column(default=False)
+    # annual: whose yearly feast it is. Otherwise (Meskel, Genna ...): the entry
+    # whose Synaxarium story on this day tells about the feast, or None.
     saint_id: Mapped[str | None] = mapped_column(
         ForeignKey("saints.id", ondelete="SET NULL")
     )

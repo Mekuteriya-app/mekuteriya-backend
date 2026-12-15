@@ -125,6 +125,7 @@ class FeastOut(BaseModel):
     day: int
     annual: bool  # a saint's yearly feast (ዓመታዊ ክብረ በዓል): the calendar's star
     major: bool  # shown on the calendar (the others: on the saint's page and in lists)
+    # annual: whose feast it is; otherwise the entry whose story that day tells about it
     saint_id: str | None
 
 
