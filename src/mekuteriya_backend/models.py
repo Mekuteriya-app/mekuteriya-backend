@@ -272,23 +272,41 @@ class ChurchSuggestion(Base):
 class Reminder(Base):
     """A signed-in user's reminder, kept with the account so it survives a new phone.
 
-    The phone itself shows the notification (it works offline); the server only
-    keeps the list. One reminder per (user, kind, subject): the app's id is
-    "{kind}:{subject_id}", e.g. "saint:st-michael".
+    The phone itself shows the notifications (they work offline and with the app
+    closed); the server keeps the list and works out the dates. One reminder per
+    (user, kind, subject), e.g. ("saint", "st-michael").
 
-    Like the app, it repeats on an Ethiopian day: every month on `day`
-    (month and year empty), every year on month/day (year empty), or once on
-    year/month/day.
+    The user only chooses what the dates cannot tell. The rest comes from the
+    calendar, every year anew (ፋሲካ, ዐቢይ ጾም, ገና ... move):
+
+        kind    repeat   the user gives
+        saint   monthly  -                (the saint's day of every month)
+        saint   yearly   month
+        saint   once     year, month
+        feast   yearly   -                (its date in each year)
+        feast   once     year
+        fast    yearly   -                (the first day of the fast, each year)
+        fast    once     year
+        custom  daily    -                (e.g. a prayer hour)
+        custom  weekly   weekday
+        custom  monthly  day
+        custom  yearly   month, day
+        custom  once     year, month, day
     """
 
     __tablename__ = "reminders"
     __table_args__ = (
         CheckConstraint("kind IN ('saint', 'feast', 'fast', 'custom')", name="reminders_kind"),
+        CheckConstraint(
+            "repeat IN ('daily', 'weekly', 'monthly', 'yearly', 'once')", name="reminders_repeat"
+        ),
         # only a reminder the user writes has its own title
         CheckConstraint("(kind = 'custom') = (title IS NOT NULL)", name="reminders_custom_title"),
+        CheckConstraint("(repeat = 'weekly') = (weekday IS NOT NULL)", name="reminders_weekday"),
+        CheckConstraint("(repeat = 'once') = (year IS NOT NULL)", name="reminders_once_year"),
+        CheckConstraint("weekday BETWEEN 1 AND 7", name="reminders_weekday_range"),
         CheckConstraint("month BETWEEN 1 AND 13", name="reminders_month"),
         CheckConstraint("day BETWEEN 1 AND 30", name="reminders_day"),
-        CheckConstraint("year IS NULL OR month IS NOT NULL", name="reminders_year_needs_month"),
         CheckConstraint("lead_days IN (0, 1, 3, 7)", name="reminders_lead_days"),
         CheckConstraint("hour BETWEEN 0 AND 23", name="reminders_hour"),
         CheckConstraint("minute BETWEEN 0 AND 59", name="reminders_minute"),
@@ -301,11 +319,13 @@ class Reminder(Base):
     # a saint, feast or fast id, or (custom) an id the phone makes up
     subject_id: Mapped[str] = mapped_column(String(80), primary_key=True)
     title: Mapped[str | None] = mapped_column(String(100))  # custom reminders only
-    month: Mapped[int | None]
-    year: Mapped[int | None]
-    day: Mapped[int]
+    repeat: Mapped[str] = mapped_column(String(10))
+    weekday: Mapped[int | None]  # 1 = Monday ... 7 = Sunday (as in Dart)
+    year: Mapped[int | None]  # Ethiopian
+    month: Mapped[int | None]  # Ethiopian, 13 = ጳጉሜን
+    day: Mapped[int | None]
     lead_days: Mapped[int] = mapped_column(default=0)  # 0 = on the day, 1 = the day before ...
-    hour: Mapped[int] = mapped_column(default=7)
+    hour: Mapped[int] = mapped_column(default=7)  # in the phone's own time zone
     minute: Mapped[int] = mapped_column(default=0)
     enabled: Mapped[bool] = mapped_column(default=True)  # off: kept, but no notification
     # clock_timestamp(), not now(): the real time of each save, so "newest first"
