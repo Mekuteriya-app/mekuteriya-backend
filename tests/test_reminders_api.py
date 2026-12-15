@@ -1,6 +1,6 @@
 import pytest
 from conftest import bearer
-from sqlalchemy import select
+from sqlalchemy import event, select
 from test_saints_api import FEASTS, MICHAEL
 
 from mekuteriya_backend import reminders
@@ -220,3 +220,57 @@ def test_the_first_and_last_phone_dates_work_for_every_kind(client, token, today
     # Near the end of the calendar (2091) a yearly one may have fewer than 3 left.
     assert all(1 <= len(r["next_dates"]) <= 3 for r in response.json())
     assert client.get("/daily", params={"start": today, "days": 31}).status_code == 200
+
+
+def test_reminders_are_never_cached(client, token):
+    assert client.get("/reminders", headers=token).headers["Cache-Control"] == "private, no-store"
+
+
+def test_the_same_new_reminder_sent_twice_is_saved_once(client, token):
+    first = put(client, token, "saint/st-michael", MONTHLY)
+    again = put(client, token, "saint/st-michael", {**MONTHLY, "hour": 6})
+    assert (first.status_code, again.status_code) == (200, 200)
+    assert again.json()["hour"] == 6
+    assert again.json()["updated_at"] > first.json()["updated_at"]
+    assert len(client.get("/reminders", headers=token).json()) == 1
+
+
+def test_listing_asks_the_database_the_same_number_of_times_for_more_reminders(
+    client, token, db
+):
+    def queries() -> int:
+        statements = []
+
+        def count(*_args):
+            statements.append(1)
+
+        db.expunge_all()  # forget what earlier requests loaded, as a new request would
+        connection = db.connection()
+        event.listen(connection, "before_cursor_execute", count)
+        try:
+            assert client.get("/reminders", params=TODAY, headers=token).status_code == 200
+        finally:
+            event.remove(connection, "before_cursor_execute", count)
+        return len(statements)
+
+    put(client, token, "feast/meskel", {"repeat": "yearly"})
+    one = queries()
+    put(client, token, "feast/hidar-mikael", {"repeat": "yearly"})
+    put(client, token, "saint/st-michael", MONTHLY)
+    assert queries() == one + 1  # + 1: the saints, now that there is one
+
+
+def test_a_reminder_whose_subject_was_removed_keeps_no_name_and_no_dates(client, token, db):
+    user_id = client.get("/auth/me", headers=token).json()["id"]
+    db.add(Reminder(user_id=user_id, kind="feast", subject_id="gone", repeat="yearly"))
+    db.flush()
+    [gone] = client.get("/reminders", params=TODAY, headers=token).json()
+    assert gone["name"] == {"am": None, "en": None}
+    assert gone["next_dates"] == []
+
+
+def test_a_one_time_reminder_for_a_movable_feast(client, token):
+    body = put(client, token, "feast/fasika", {"repeat": "once", "year": 2020}).json()
+    assert gregorian(body) == ["2028-04-16"]
+    past = put(client, token, "feast/fasika", {"repeat": "once", "year": 2018}).json()
+    assert past["next_dates"] == []  # ፋሲካ 2018 (April 2026) has passed

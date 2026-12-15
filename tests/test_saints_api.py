@@ -325,3 +325,21 @@ def test_daily_crosses_pagume_into_the_new_year_and_knows_the_fasts(client, cont
 def test_daily_needs_a_start_and_at_most_31_days(client, content):
     assert client.get("/daily").status_code == 422
     assert client.get("/daily", params={"start": "2026-12-15", "days": 32}).status_code == 422
+
+
+def test_daily_marks_wednesday_and_friday_fasts(client, content):
+    # Wednesday 16 and Friday 18 December 2026; not Thursday 17
+    days = client.get("/daily", params={"start": "2026-12-16", "days": 3}).json()
+    assert [d["wednesday_friday_fast"] for d in days] == [True, False, True]
+
+
+def test_daily_shows_movable_feasts(client, with_feasts):
+    # ፋሲካ 2019 is Sunday 2 May 2027
+    [day] = client.get("/daily", params={"start": "2027-05-02", "days": 1}).json()
+    assert "fasika" in [f["id"] for f in day["feasts"]]
+
+
+def test_daily_has_pagume_6_in_a_leap_year(client, content):
+    # ጳጉሜን 6, 2019 is 11 September 2027; then መስከረም 1, 2020
+    days = client.get("/daily", params={"start": "2027-09-11", "days": 2}).json()
+    assert [(d["date"]["month"], d["date"]["day"]) for d in days] == [(13, 6), (1, 1)]

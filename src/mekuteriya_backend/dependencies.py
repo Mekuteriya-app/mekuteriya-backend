@@ -49,3 +49,9 @@ def cache_privately_for_one_hour(response: Response) -> None:
     """Like cache_for_one_hour, but only on the phone: the URL holds the user's
     position, which shared caches (proxies, CDNs) must not keep or log."""
     response.headers["Cache-Control"] = "private, max-age=3600"
+
+
+def never_cache(response: Response) -> None:
+    """One user's own data (e.g. their reminders): never kept by any cache, so
+    an old copy is never shown after a change."""
+    response.headers["Cache-Control"] = "private, no-store"

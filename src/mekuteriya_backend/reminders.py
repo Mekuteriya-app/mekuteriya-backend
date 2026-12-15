@@ -19,16 +19,17 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import ethiopian_calendar as ec
 from mekuteriya_backend.database import get_db
-from mekuteriya_backend.dependencies import get_current_user
+from mekuteriya_backend.dependencies import get_current_user, never_cache
 from mekuteriya_backend.models import Feast, Reminder, Saint, User
 from mekuteriya_backend.saints import ETHIOPIA, GENNA, PHONE_DATES, YEARS, date_out
 from mekuteriya_backend.schemas import Localized, ReminderIn, ReminderKind, ReminderOut
 
-router = APIRouter(prefix="/reminders", tags=["reminders"])
+router = APIRouter(prefix="/reminders", tags=["reminders"], dependencies=[Depends(never_cache)])
 
 # Enough for every monthly saint, feast and fast, plus the user's own.
 MAX_REMINDERS = 200
@@ -256,7 +257,15 @@ def list_reminders(
         select(Reminder)
         .where(Reminder.user_id == user.id)
         .order_by(Reminder.created_at.desc(), Reminder.kind, Reminder.subject_id)
-    )
+    ).all()
+    # Load their saints and feasts in 2 queries, not 1 per reminder: _subject's
+    # db.get then finds them in the session without asking the database again.
+    # (The session only remembers rows something still holds: hence [loaded].)
+    loaded: list[Saint | Feast] = []
+    for model, kind in ((Saint, "saint"), (Feast, "feast")):
+        ids = [r.subject_id for r in rows if r.kind == kind]
+        if ids:
+            loaded += db.scalars(select(model).where(model.id.in_(ids))).all()
     return [_out(db, r, _today(today)) for r in rows]
 
 
@@ -271,19 +280,27 @@ def save_reminder(
 ) -> ReminderOut:
     """Adds the reminder, or changes it when the user already has one for it."""
     _check(db, kind, subject_id, body)
-    reminder = db.get(Reminder, (user.id, kind, subject_id))
-    if reminder is None:
+    key = (user.id, kind, subject_id)
+    if db.get(Reminder, key) is None:
         count = db.scalar(select(func.count()).where(Reminder.user_id == user.id))
         if count >= MAX_REMINDERS:
             raise HTTPException(
                 status.HTTP_409_CONFLICT, f"At most {MAX_REMINDERS} reminders. Remove one first."
             )
-        reminder = Reminder(user_id=user.id, kind=kind, subject_id=subject_id)
-        db.add(reminder)
-    for field, value in body.model_dump().items():
-        setattr(reminder, field, value)
+    # One statement that adds or changes ("upsert"): when the app sends the same
+    # new reminder twice at once (a retry), the second changes the first instead
+    # of failing on the duplicate key.
+    values = body.model_dump()
+    db.execute(
+        insert(Reminder)
+        .values(user_id=user.id, kind=kind, subject_id=subject_id, **values)
+        .on_conflict_do_update(
+            index_elements=["user_id", "kind", "subject_id"],
+            set_={**values, "updated_at": func.clock_timestamp()},
+        )
+    )
     db.commit()
-    db.refresh(reminder)  # updated_at comes from the database
+    reminder = db.get_one(Reminder, key, populate_existing=True)  # as saved, with updated_at
     return _out(db, reminder, _today(today))
 
 
