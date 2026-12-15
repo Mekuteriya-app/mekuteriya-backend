@@ -1,11 +1,11 @@
 import json
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from importlib.resources import files
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
-from sqlalchemy import select
+from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import ethiopian_calendar as ec
@@ -16,6 +16,7 @@ from mekuteriya_backend.schemas import (
     CalendarDayOut,
     CommemorationOut,
     CommemorationSummary,
+    DailyOut,
     DateOut,
     DayBase,
     FastOut,
@@ -311,6 +312,45 @@ def synaxarium_day(
         fast=fast,
         commemorations=[commemoration_summary(r) for r in rows],
     )
+
+
+@router.get("/daily", dependencies=[Depends(cache_for_one_hour)])
+def daily(
+    start: Annotated[date, Query(description="The first day, the phone's date (YYYY-MM-DD)")],
+    days: Annotated[int, Query(ge=1, le=31)] = 14,
+    db: Session = Depends(get_db),
+) -> list[DailyOut]:
+    """The next [days] days from [start] (Gregorian), for the morning "today's
+    saint" notifications the phone schedules ahead: each day's saint, everyone
+    remembered on it, its feasts and fasts. Crosses months and years."""
+    when = [ec.EthiopianDate.from_gregorian(start + timedelta(days=i)) for i in range(days)]
+    if not all(YEARS["ge"] <= d.year <= YEARS["le"] for d in when):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, "That date is out of range.")
+    saints = _monthly_saints(db)
+    feasts = {year: year_feasts(db, year) for year in {d.year for d in when}}
+    fasts = {year: ec.fasts(year) for year in feasts}
+    rows = db.scalars(
+        select(Commemoration)
+        .where(tuple_(Commemoration.month, Commemoration.day).in_([(d.month, d.day) for d in when]))
+        .order_by(Commemoration.position)
+    ).all()
+    out = []
+    for d in when:
+        saint = saints.get(d.day)
+        fast = next((f for f in fasts[d.year] if f.contains(d)), None)
+        out.append(
+            DailyOut(
+                date=date_out(d),
+                saint=saint_summary(saint) if saint else None,
+                remembered=[
+                    commemoration_summary(r) for r in rows if (r.month, r.day) == (d.month, d.day)
+                ],
+                feasts=[f for f in feasts[d.year] if (f.date.month, f.date.day) == (d.month, d.day)],
+                fast=Localized(am=fast.name_am, en=fast.name_en) if fast else None,
+                wednesday_friday_fast=ec.is_wednesday_friday_fast(d),
+            )
+        )
+    return out
 
 
 @router.get("/commemorations/{commemoration_id}", dependencies=[Depends(cache_for_one_hour)])

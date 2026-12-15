@@ -180,6 +180,18 @@ class CalendarDayOut(DayBase):
     saint: SaintSummary | None  # the monthly saint shown in the calendar
 
 
+class DailyOut(BaseModel):
+    """One day for the phone's morning "today's saint" notification."""
+
+    date: DateOut
+    saint: SaintSummary | None  # the monthly saint of this day
+    # Everyone the Synaxarium remembers on this day, in the book's order (names only)
+    remembered: list[CommemorationSummary]
+    feasts: list[YearFeastOut]  # this day's feasts in this year
+    fast: Localized | None  # the name of the fasting season this day is in
+    wednesday_friday_fast: bool
+
+
 class SynaxariumDayOut(DayBase):
     """One day in /synaxarium/{month}/{day}: everything the day page shows."""
 
@@ -242,34 +254,27 @@ class ChurchSuggestionOut(BaseModel):
 # ---------- reminders ----------
 
 ReminderKind = Literal["saint", "feast", "fast", "custom"]
+ReminderRepeat = Literal["daily", "weekly", "monthly", "yearly", "once"]
 
 
 class ReminderIn(BaseModel):
-    """A reminder as the phone sends it. Which saint, feast or fast it is for
-    comes from the URL: PUT /reminders/{kind}/{subject_id}.
-
-    Repeats: every month on `day` (month and year null; saints and custom only),
-    every year on month/day (year null), or once on year/month/day.
-    """
+    """A reminder as the phone sends it. What it is for comes from the URL:
+    PUT /reminders/{kind}/{subject_id}. Which of weekday/year/month/day to give
+    depends on kind and repeat (see models.Reminder); the server works out the
+    rest from the calendar."""
 
     model_config = ConfigDict(str_strip_whitespace=True)
 
+    repeat: ReminderRepeat
     title: str | None = Field(None, min_length=1, max_length=100)  # custom only, e.g. "ቅዳሴ"
+    weekday: int | None = Field(None, ge=1, le=7)  # 1 = Monday ... 7 = Sunday
+    year: int | None = Field(None, ge=1892, le=2091)  # Ethiopian
     month: int | None = Field(None, ge=1, le=13)
-    year: int | None = Field(None, ge=1892, le=2091)
-    day: int = Field(ge=1, le=30)
+    day: int | None = Field(None, ge=1, le=30)
     lead_days: Literal[0, 1, 3, 7] = 0  # on the day, the day before, 3 days or a week before
     hour: int = Field(7, ge=0, le=23)  # the phone's own time
     minute: int = Field(0, ge=0, le=59)
     enabled: bool = True
-
-    @model_validator(mode="after")
-    def a_real_day(self) -> Self:
-        if self.year is not None and self.month is None:
-            raise ValueError("A one-time reminder needs its month too.")
-        if self.month == 13 and self.day > 6:
-            raise ValueError("ጳጉሜን has at most 6 days.")
-        return self
 
 
 class ReminderOut(BaseModel):
@@ -277,11 +282,17 @@ class ReminderOut(BaseModel):
     subject_id: str
     # the saint's, feast's or fast's name; for a custom reminder, its title in both
     name: Localized
-    month: int | None
+    repeat: ReminderRepeat
+    weekday: int | None
     year: int | None
-    day: int
+    month: int | None
+    day: int | None
     lead_days: int
     hour: int
     minute: int
     enabled: bool
     updated_at: datetime
+    # The next days this reminder is FOR (the notification comes lead_days before,
+    # at hour:minute), from the calendar of each year. Empty once a one-time
+    # reminder is past. The phone schedules its notifications from these.
+    next_dates: list[DateOut]
