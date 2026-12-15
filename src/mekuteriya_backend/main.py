@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 
-from mekuteriya_backend import auth, saints
+from mekuteriya_backend import auth, churches, saints
 from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 
 logging.basicConfig(
@@ -30,6 +30,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
 app = FastAPI(title="Mekuteriya API", lifespan=lifespan)
 # Compress answers over 1 KB when the phone accepts it (a month: ~5x smaller).
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+app.include_router(churches.router)
 app.include_router(auth.router)
 app.include_router(saints.router)
 

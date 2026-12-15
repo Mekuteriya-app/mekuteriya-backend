@@ -31,6 +31,9 @@ SIGN_IN_FAILS = Rule(10, timedelta(minutes=15))  # per email
 SIGN_IN_FAILS_PER_IP = Rule(30, timedelta(minutes=15))
 PASSWORD_FAILS = Rule(5, timedelta(minutes=15))  # per signed-in user
 
+# Suggesting missing churches (each one is checked by hand)
+CHURCH_SUGGESTIONS = Rule(10, timedelta(days=1))  # per signed-in user
+
 
 def client_ip(request: Request) -> str:
     return request.client.host if request.client else "unknown"

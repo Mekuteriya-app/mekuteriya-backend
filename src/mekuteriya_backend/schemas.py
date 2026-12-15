@@ -1,7 +1,8 @@
 import uuid
 from datetime import date
+from typing import Self
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
 
 class SignUpRequest(BaseModel):
@@ -189,3 +190,50 @@ class SynaxariumDayOut(DayBase):
     saint_about: Localized | None
     fast: FastOut | None  # the fasting season this day is in, with its text
     commemorations: list[CommemorationSummary]
+
+
+# ---------- churches ----------
+
+
+class GeoPointOut(BaseModel):
+    latitude: float
+    longitude: float
+
+
+class ChurchOut(BaseModel):
+    id: str
+    name: Localized  # both None: the map has no name yet (the app shows a general one)
+    location: GeoPointOut
+    area: Localized | None  # neighbourhood, e.g. ቦሌ / Bole
+    city: str | None
+    country: str  # ISO code, e.g. ET
+    dedicated_to: str | None  # the saint's id (tabot), e.g. st-michael
+    distance_km: float | None  # from the given position; None when none was given
+    image_url: str | None
+    phone: str | None
+    website: str | None
+    # where the data comes from; "osm": show "© OpenStreetMap contributors"
+    source: str
+
+
+class ChurchSuggestionIn(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)  # "  " is not a name
+
+    name: str = Field(min_length=2, max_length=200)
+    area: str = Field(min_length=1, max_length=200)  # neighbourhood or kebele
+    city: str = Field(min_length=1, max_length=100)
+    dedicated_to: str | None = Field(None, max_length=100)  # the saint, in the user's words
+    latitude: float | None = Field(None, ge=-90, le=90)
+    longitude: float | None = Field(None, ge=-180, le=180)
+    note: str | None = Field(None, max_length=1000)  # e.g. "behind the post office"
+
+    @model_validator(mode="after")
+    def both_or_neither(self) -> Self:
+        if (self.latitude is None) != (self.longitude is None):
+            raise ValueError("Give both latitude and longitude, or neither.")
+        return self
+
+
+class ChurchSuggestionOut(BaseModel):
+    id: uuid.UUID
+    status: str  # "pending" until an admin checks it
