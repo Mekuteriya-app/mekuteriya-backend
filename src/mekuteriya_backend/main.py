@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.gzip import GZipMiddleware
 
-from mekuteriya_backend import auth, churches, saints
+from mekuteriya_backend import auth, churches, reminders, saints
 from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 
 logging.basicConfig(
@@ -33,6 +33,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.include_router(churches.router)
 app.include_router(auth.router)
 app.include_router(saints.router)
+app.include_router(reminders.router)
 
 
 @app.get("/health")

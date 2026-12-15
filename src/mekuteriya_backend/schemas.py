@@ -1,6 +1,6 @@
 import uuid
-from datetime import date
-from typing import Self
+from datetime import date, datetime
+from typing import Literal, Self
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
 
@@ -237,3 +237,51 @@ class ChurchSuggestionIn(BaseModel):
 class ChurchSuggestionOut(BaseModel):
     id: uuid.UUID
     status: str  # "pending" until an admin checks it
+
+
+# ---------- reminders ----------
+
+ReminderKind = Literal["saint", "feast", "fast", "custom"]
+
+
+class ReminderIn(BaseModel):
+    """A reminder as the phone sends it. Which saint, feast or fast it is for
+    comes from the URL: PUT /reminders/{kind}/{subject_id}.
+
+    Repeats: every month on `day` (month and year null; saints and custom only),
+    every year on month/day (year null), or once on year/month/day.
+    """
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    title: str | None = Field(None, min_length=1, max_length=100)  # custom only, e.g. "ቅዳሴ"
+    month: int | None = Field(None, ge=1, le=13)
+    year: int | None = Field(None, ge=1892, le=2091)
+    day: int = Field(ge=1, le=30)
+    lead_days: Literal[0, 1, 3, 7] = 0  # on the day, the day before, 3 days or a week before
+    hour: int = Field(7, ge=0, le=23)  # the phone's own time
+    minute: int = Field(0, ge=0, le=59)
+    enabled: bool = True
+
+    @model_validator(mode="after")
+    def a_real_day(self) -> Self:
+        if self.year is not None and self.month is None:
+            raise ValueError("A one-time reminder needs its month too.")
+        if self.month == 13 and self.day > 6:
+            raise ValueError("ጳጉሜን has at most 6 days.")
+        return self
+
+
+class ReminderOut(BaseModel):
+    kind: ReminderKind
+    subject_id: str
+    # the saint's, feast's or fast's name; for a custom reminder, its title in both
+    name: Localized
+    month: int | None
+    year: int | None
+    day: int
+    lead_days: int
+    hour: int
+    minute: int
+    enabled: bool
+    updated_at: datetime
