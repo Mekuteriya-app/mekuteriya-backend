@@ -267,3 +267,54 @@ class ChurchSuggestion(Base):
     note: Mapped[str | None] = mapped_column(String(1000))
     status: Mapped[str] = mapped_column(String(10), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class Reminder(Base):
+    """A signed-in user's reminder, kept with the account so it survives a new phone.
+
+    The phone itself shows the notification (it works offline); the server only
+    keeps the list. One reminder per (user, kind, subject): the app's id is
+    "{kind}:{subject_id}", e.g. "saint:st-michael".
+
+    Like the app, it repeats on an Ethiopian day: every month on `day`
+    (month and year empty), every year on month/day (year empty), or once on
+    year/month/day.
+    """
+
+    __tablename__ = "reminders"
+    __table_args__ = (
+        CheckConstraint("kind IN ('saint', 'feast', 'fast', 'custom')", name="reminders_kind"),
+        # only a reminder the user writes has its own title
+        CheckConstraint("(kind = 'custom') = (title IS NOT NULL)", name="reminders_custom_title"),
+        CheckConstraint("month BETWEEN 1 AND 13", name="reminders_month"),
+        CheckConstraint("day BETWEEN 1 AND 30", name="reminders_day"),
+        CheckConstraint("year IS NULL OR month IS NOT NULL", name="reminders_year_needs_month"),
+        CheckConstraint("lead_days IN (0, 1, 3, 7)", name="reminders_lead_days"),
+        CheckConstraint("hour BETWEEN 0 AND 23", name="reminders_hour"),
+        CheckConstraint("minute BETWEEN 0 AND 59", name="reminders_minute"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
+    kind: Mapped[str] = mapped_column(String(10), primary_key=True)
+    # a saint, feast or fast id, or (custom) an id the phone makes up
+    subject_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    title: Mapped[str | None] = mapped_column(String(100))  # custom reminders only
+    month: Mapped[int | None]
+    year: Mapped[int | None]
+    day: Mapped[int]
+    lead_days: Mapped[int] = mapped_column(default=0)  # 0 = on the day, 1 = the day before ...
+    hour: Mapped[int] = mapped_column(default=7)
+    minute: Mapped[int] = mapped_column(default=0)
+    enabled: Mapped[bool] = mapped_column(default=True)  # off: kept, but no notification
+    # clock_timestamp(), not now(): the real time of each save, so "newest first"
+    # also holds for saves in one transaction
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.clock_timestamp()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.clock_timestamp(),
+        onupdate=func.clock_timestamp(),
+    )
