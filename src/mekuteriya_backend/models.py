@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import (
     CheckConstraint,
     DateTime,
+    Float,
     ForeignKey,
     ForeignKeyConstraint,
     String,
@@ -203,3 +204,66 @@ class SaintStory(Base):
     source: Mapped[str | None] = mapped_column(String(300))  # where in the book
     about_am: Mapped[str | None] = mapped_column(Text)
     about_en: Mapped[str | None] = mapped_column(Text)
+
+
+class Church(Base):
+    """An Ethiopian Orthodox Tewahedo church on the map.
+
+    Loaded from data/churches.json (made from OpenStreetMap by
+    scripts/fetch_osm_churches.py), with hand fixes from data/church_overrides.json."""
+
+    __tablename__ = "churches"
+    __table_args__ = (
+        CheckConstraint(
+            "latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180",
+            name="churches_valid_position",
+        ),
+    )
+
+    id: Mapped[str] = mapped_column(String(40), primary_key=True)  # e.g. osm-w123
+    source: Mapped[str] = mapped_column(String(20))  # "osm"
+    source_ref: Mapped[str | None] = mapped_column(String(40))  # e.g. way/123 in OSM
+    # Many churches on the map have no name yet: the app shows a general one.
+    name_am: Mapped[str | None] = mapped_column(Text)
+    name_en: Mapped[str | None] = mapped_column(Text)
+    area_am: Mapped[str | None] = mapped_column(Text)  # neighbourhood, e.g. ቦሌ
+    area_en: Mapped[str | None] = mapped_column(Text)
+    city: Mapped[str | None] = mapped_column(Text)
+    country: Mapped[str] = mapped_column(String(2))  # ISO code, e.g. ET
+    latitude: Mapped[float] = mapped_column(Float)
+    longitude: Mapped[float] = mapped_column(Float)
+    # the saint (tabot) it is dedicated to
+    dedicated_to: Mapped[str | None] = mapped_column(
+        ForeignKey("saints.id", ondelete="SET NULL"), index=True
+    )
+    image_url: Mapped[str | None] = mapped_column(Text)
+    phone: Mapped[str | None] = mapped_column(String(50))
+    website: Mapped[str | None] = mapped_column(Text)
+
+
+class ChurchSuggestion(Base):
+    """A church a signed-in user says is missing. An admin checks it before it is shown."""
+
+    __tablename__ = "church_suggestions"
+    __table_args__ = (
+        CheckConstraint(
+            "status IN ('pending', 'approved', 'rejected')", name="church_suggestions_status"
+        ),
+        CheckConstraint(
+            "(latitude IS NULL) = (longitude IS NULL)", name="church_suggestions_both_or_none"
+        ),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(200))
+    area: Mapped[str] = mapped_column(String(200))
+    city: Mapped[str] = mapped_column(String(100))
+    dedicated_to: Mapped[str | None] = mapped_column(String(100))  # in the user's words
+    latitude: Mapped[float | None] = mapped_column(Float)
+    longitude: Mapped[float | None] = mapped_column(Float)
+    note: Mapped[str | None] = mapped_column(String(1000))
+    status: Mapped[str] = mapped_column(String(10), default="pending")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
