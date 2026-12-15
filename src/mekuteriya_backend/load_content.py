@@ -1,4 +1,4 @@
-"""Loads saints and the Synaxarium into the database.
+"""Loads saints, the Synaxarium and churches into the database.
 
     uv run python -m mekuteriya_backend.load_content saints data/monthly_saints.json
     uv run python -m mekuteriya_backend.load_content feasts data/feasts.json
@@ -6,6 +6,7 @@
     uv run python -m mekuteriya_backend.load_content stories data/saint_stories.json
     uv run python -m mekuteriya_backend.load_content review-am /path/to/ocr-amharic data/synaxarium_am
     uv run python -m mekuteriya_backend.load_content synaxarium-am data/synaxarium_am
+    uv run python -m mekuteriya_backend.load_content churches data/churches.json data/church_overrides.json
 
 Every load is an "upsert" (update or insert): running it again updates the rows
 instead of making copies. English and Amharic never overwrite each other.
@@ -24,7 +25,14 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.database import SessionLocal
-from mekuteriya_backend.models import Commemoration, Feast, Saint, SaintStory, SynaxariumDay
+from mekuteriya_backend.models import (
+    Church,
+    Commemoration,
+    Feast,
+    Saint,
+    SaintStory,
+    SynaxariumDay,
+)
 from mekuteriya_backend.synaxarium_am import (
     AmDay,
     checked_days,
@@ -78,6 +86,52 @@ def load_feasts(db: Session, feasts: list[dict]) -> int:
     db.execute(delete(Feast).where(Feast.id.not_in([f["id"] for f in feasts])))
     db.commit()
     return len(feasts)
+
+
+CHURCH_FIELDS = (
+    "source_ref",
+    "name_am",
+    "name_en",
+    "area_am",
+    "area_en",
+    "city",
+    "country",
+    "latitude",
+    "longitude",
+    "dedicated_to",
+    "image_url",
+    "phone",
+    "website",
+)
+
+
+def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict]) -> list[str]:
+    """The OpenStreetMap churches (data/churches.json "churches"), with the hand fixes
+    in data/church_overrides.json on top: {"osm-w123": {"dedicated_to": "st-michael"}},
+    or {"hidden": true} to leave a church out. The file is the whole OSM list: a church
+    no longer in it is removed. Returns the override ids that match no church."""
+    saint_ids = set(db.scalars(select(Saint.id)))
+    for church_id, fix in overrides.items():
+        if unknown := set(fix) - set(CHURCH_FIELDS) - {"hidden"}:
+            raise ValueError(f"{church_id}: unknown fields {sorted(unknown)}")
+        if fix.get("dedicated_to") not in saint_ids | {None}:
+            raise ValueError(f"{church_id}: no saint {fix['dedicated_to']!r}")
+    kept = []
+    for church in churches:
+        values = {f: church.get(f) for f in CHURCH_FIELDS} | overrides.get(church["id"], {})
+        if values.pop("hidden", False):
+            continue
+        statement = insert(Church).values(id=church["id"], source="osm", **values)
+        db.execute(
+            statement.on_conflict_do_update(
+                index_elements=[Church.id],
+                set_={f: statement.excluded[f] for f in CHURCH_FIELDS},
+            )
+        )
+        kept.append(church["id"])
+    db.execute(delete(Church).where(Church.source == "osm", Church.id.not_in(kept)))
+    db.commit()
+    return sorted(set(overrides) - {c["id"] for c in churches})
 
 
 STORY_FIELDS = ("position", "source", "about_am", "about_en")
@@ -254,9 +308,25 @@ def make_review_files(db: Session, ocr_root: Path, out_dir: Path) -> list[Path]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Load saints and the Synaxarium.")
-    parser.add_argument("what", choices=["saints", "feasts", "stories", "synaxarium-en", "review-am", "synaxarium-am"])
+    parser.add_argument(
+        "what",
+        choices=[
+            "saints",
+            "feasts",
+            "stories",
+            "synaxarium-en",
+            "review-am",
+            "synaxarium-am",
+            "churches",
+        ],
+    )
     parser.add_argument("path", type=Path)
-    parser.add_argument("out", type=Path, nargs="?", help="review-am: where to write the files")
+    parser.add_argument(
+        "out",
+        type=Path,
+        nargs="?",
+        help="review-am: where to write the files; churches: the overrides file",
+    )
     args = parser.parse_args()
 
     with SessionLocal() as db:
@@ -269,6 +339,13 @@ def main() -> None:
         elif args.what == "stories":
             stories = json.loads(args.path.read_text(encoding="utf-8"))
             print(f"Loaded {load_stories(db, stories)} saint stories.")
+        elif args.what == "churches":
+            churches = json.loads(args.path.read_text(encoding="utf-8"))["churches"]
+            overrides = json.loads(args.out.read_text(encoding="utf-8")) if args.out else {}
+            unused = load_churches(db, churches, overrides)
+            print(f"Loaded {len(churches)} churches ({len(overrides)} hand fixes).")
+            if unused:
+                print(f"Warning: overrides for churches not in the file (remove them): {unused}")
         elif args.what == "review-am":
             if args.out is None:
                 parser.error("review-am needs the folder to write the review files to")
