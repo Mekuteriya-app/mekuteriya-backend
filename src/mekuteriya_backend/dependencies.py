@@ -1,4 +1,4 @@
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
@@ -37,3 +37,9 @@ def get_current_user(
     db: Session = Depends(get_db),
 ) -> User:
     return db.get_one(User, session.user_id)
+
+
+def cache_for_one_hour(response: Response) -> None:
+    """Content that rarely changes (saints, Synaxarium, churches): phones may reuse
+    an answer for 1 hour."""
+    response.headers["Cache-Control"] = "public, max-age=3600"

@@ -4,12 +4,13 @@ from importlib.resources import files
 from typing import Annotated
 from zoneinfo import ZoneInfo
 
-from fastapi import APIRouter, Depends, HTTPException, Path, Query, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import ethiopian_calendar as ec
 from mekuteriya_backend.database import get_db
+from mekuteriya_backend.dependencies import cache_for_one_hour
 from mekuteriya_backend.models import Commemoration, Feast, Saint, SaintStory
 from mekuteriya_backend.schemas import (
     CalendarDayOut,
@@ -33,8 +34,6 @@ router = APIRouter(tags=["saints"])
 PAGUME = 13
 # The one fixed feast whose day moves: ታኅሣሥ 28 in ዘመነ ዮሐንስ, else ታኅሣሥ 29
 GENNA = "genna"
-# Saints and the Synaxarium rarely change: phones may reuse an answer for 1 hour.
-CACHE_FOR_ONE_HOUR = "public, max-age=3600"
 
 Month = Annotated[int, Path(ge=1, le=13, description="1 = Meskerem ... 13 = Pagume")]
 Day = Annotated[int, Path(ge=1, le=30)]
@@ -44,10 +43,6 @@ Year = Annotated[int, Path(**YEARS, description="Ethiopian year, e.g. 2017")]
 OptionalYear = Annotated[
     int | None, Query(**YEARS, description="Ethiopian year; default: this year")
 ]
-
-
-def _cache(response: Response) -> None:
-    response.headers["Cache-Control"] = CACHE_FOR_ONE_HOUR
 
 
 # "Today" is today in Ethiopia, whatever time zone the server runs in.
@@ -224,7 +219,7 @@ def _monthly_saints(db: Session) -> dict[int, Saint]:
 # ---------- endpoints ----------
 
 
-@router.get("/saints", dependencies=[Depends(_cache)])
+@router.get("/saints", dependencies=[Depends(cache_for_one_hour)])
 def monthly_saints(db: Session = Depends(get_db)) -> list[SaintOut]:
     """The 30 monthly commemorations, day 1 to 30."""
     saints = db.scalars(
@@ -233,7 +228,7 @@ def monthly_saints(db: Session = Depends(get_db)) -> list[SaintOut]:
     return [saint_out(s) for s in saints]
 
 
-@router.get("/saints/{saint_id}", dependencies=[Depends(_cache)])
+@router.get("/saints/{saint_id}", dependencies=[Depends(cache_for_one_hour)])
 def get_saint(saint_id: str, db: Session = Depends(get_db)) -> SaintOut:
     saint = db.get(Saint, saint_id)
     if saint is None:
@@ -241,7 +236,7 @@ def get_saint(saint_id: str, db: Session = Depends(get_db)) -> SaintOut:
     return saint_out(saint)
 
 
-@router.get("/feasts", dependencies=[Depends(_cache)])
+@router.get("/feasts", dependencies=[Depends(cache_for_one_hour)])
 def feasts(db: Session = Depends(get_db)) -> list[FeastOut]:
     """Every fixed feast, in calendar order (the list in data/feasts.json).
     For the dates in a given year, use /observances/{year}."""
@@ -249,7 +244,7 @@ def feasts(db: Session = Depends(get_db)) -> list[FeastOut]:
     return [feast_out(f) for f in rows]
 
 
-@router.get("/observances/{year}", dependencies=[Depends(_cache)])
+@router.get("/observances/{year}", dependencies=[Depends(cache_for_one_hour)])
 def observances(year: Year, db: Session = Depends(get_db)) -> ObservancesOut:
     """One year's ፋሲካ, every feast on its date, and the fasting seasons (ባሕረ ሐሳብ)."""
     return ObservancesOut(
@@ -261,7 +256,7 @@ def observances(year: Year, db: Session = Depends(get_db)) -> ObservancesOut:
     )
 
 
-@router.get("/calendar/{month}", dependencies=[Depends(_cache)])
+@router.get("/calendar/{month}", dependencies=[Depends(cache_for_one_hour)])
 def calendar_month(
     month: Month, year: OptionalYear = None, db: Session = Depends(get_db)
 ) -> list[CalendarDayOut]:
@@ -284,7 +279,7 @@ def calendar_month(
     return out
 
 
-@router.get("/synaxarium/{month}/{day}", dependencies=[Depends(_cache)])
+@router.get("/synaxarium/{month}/{day}", dependencies=[Depends(cache_for_one_hour)])
 def synaxarium_day(
     month: Month, day: Day, year: OptionalYear = None, db: Session = Depends(get_db)
 ) -> SynaxariumDayOut:
@@ -318,10 +313,8 @@ def synaxarium_day(
     )
 
 
-@router.get("/commemorations/{commemoration_id}", dependencies=[Depends(_cache)])
-def get_commemoration(
-    commemoration_id: int, db: Session = Depends(get_db)
-) -> CommemorationOut:
+@router.get("/commemorations/{commemoration_id}", dependencies=[Depends(cache_for_one_hour)])
+def get_commemoration(commemoration_id: int, db: Session = Depends(get_db)) -> CommemorationOut:
     """The full text from the book, for the detail page."""
     row = db.get(Commemoration, commemoration_id)
     if row is None:
