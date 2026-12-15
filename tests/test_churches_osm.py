@@ -21,7 +21,13 @@ CHURCH = {"amenity": "place_of_worship", "religion": "christian"}
 @pytest.mark.parametrize(
     ("tags", "country", "ours"),
     [
-        ({"denomination": "ethiopian_orthodox"}, "US", True),
+        ({"denomination": "ethiopian_orthodox"}, "US", False),  # abroad, no name: unchecked
+        ({"denomination": "ethiopian_orthodox"}, "ET", True),  # at home the tag is enough
+        # another Orthodox church's name wins over the tag, in Ethiopia too
+        ({"denomination": "orthodox", "name": "Greek Orthodox Church of St Frumentius"}, "ET", False),
+        ({"denomination": "oriental_orthodox", "name": "Coptic St Mark"}, "ET", False),
+        ({"denomination": "orthodox_coptic"}, "ET", False),
+        ({"denomination": "orthodox", "name": "Bulgaria Mikael"}, "ET", True),  # Addis area
         ({"denomination": "eritrean_orthodox"}, "ER", True),
         ({"denomination": "orthodox", "name": "saint jhon the baptist church"}, "ET", True),
         ({"denomination": "orthodox"}, "GR", False),  # Greek Orthodox abroad

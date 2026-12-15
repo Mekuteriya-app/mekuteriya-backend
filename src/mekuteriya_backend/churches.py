@@ -6,7 +6,11 @@ from sqlalchemy.orm import Session
 
 from mekuteriya_backend import rate_limit
 from mekuteriya_backend.database import get_db
-from mekuteriya_backend.dependencies import cache_for_one_hour, get_current_user
+from mekuteriya_backend.dependencies import (
+    cache_for_one_hour,
+    cache_privately_for_one_hour,
+    get_current_user,
+)
 from mekuteriya_backend.models import Church, ChurchSuggestion, User
 from mekuteriya_backend.schemas import (
     ChurchOut,
@@ -57,7 +61,7 @@ def church_out(church: Church, km: float | None) -> ChurchOut:
     )
 
 
-@router.get("/nearby", dependencies=[Depends(cache_for_one_hour)])
+@router.get("/nearby", dependencies=[Depends(cache_privately_for_one_hour)])
 def nearby(
     lat: Annotated[float | None, Query(ge=-90, le=90, description="the phone's position")] = None,
     lng: Annotated[float | None, Query(ge=-180, le=180)] = None,

@@ -81,8 +81,8 @@ ORTHODOX_SIGNS_EN = re.compile(
 # named after its town is not shown to be ours by that, so they are taken out first.
 PLACE_NAMES = re.compile(
     r"debre\W*(?:berh?an|birh?an|markos|tabor|zeit|sina|work|elias)|bishoftu"
-    r"|\b(?:kirkos|lideta|ledeta|arada|yeka|bole|gulele|kolfe|akaki|nifas silk)\b"
-    r"|ደብረ ?(?:ብርሃን|ብርሀን|ማርቆስ|ታቦር|ዘይት|ሲና|ወርቅ|ኤልያስ)|ቂርቆስ ክፍለ ከተማ|ልደታ ክፍለ ከተማ",
+    r"|\b(?:kirkos|lideta|ledeta|arada|yeka|bole|gulele|kolfe|akaki|nifas silk|bulgaria)\b"
+    r"|ደብረ ?(?:ብርሃን|ብርሀን|ማርቆስ|ታቦር|ዘይት|ሲና|ወርቅ|ኤልያስ)|ቂርቆስ ክፍለ ከተማ|ልደታ ክፍለ ከተማ|ቡልጋሪያ",
     re.IGNORECASE,
 )
 # Protestant churches are named Amanuel too: that name alone is not enough.
@@ -157,16 +157,20 @@ def is_our_church(tags: dict[str, str], country: str) -> bool:
     denomination = tags.get("denomination", "").lower()
     names = _names(tags)
     home = country in HOME_COUNTRIES
-    if not home and OTHER_ORTHODOX_NAMES.search(names) and not ABROAD_TEWAHEDO.search(names):
-        return False  # "Koptyjski Kościół" even when tagged ours
+    # Another Orthodox church's name wins over the tag, everywhere ("Koptyjski Kościół"
+    # tagged ours, the Greek church in Addis tagged "orthodox"), unless the name says
+    # Tewahedo. Place names go first: "Bulgaria" is a neighbourhood in Addis.
+    without_places = PLACE_NAMES.sub(" ", names)
+    if OTHER_ORTHODOX_NAMES.search(without_places) and not ABROAD_TEWAHEDO.search(names):
+        return False
     if denomination in OUR_DENOMINATIONS or re.search(r"orthodox|tewah", religion):
         # trust the tag ("St John the Baptist" is ours). Abroad a church building of
         # another church may be tagged ours ("Kuratie Heilig Geist"): there the name
-        # must show something Ethiopian too.
-        return home or not names or _shows_ethiopian(tags)
+        # must show something Ethiopian too (a building with no name shows nothing).
+        return home or (bool(names) and _shows_ethiopian(tags))
     in_ethiopia = country == ETHIOPIA
     if in_ethiopia and (denomination == "eotc" or "orthodox" in denomination):
-        return not denomination.startswith(OTHER_ORTHODOX)
+        return not any(other in denomination for other in OTHER_ORTHODOX)  # "orthodox_coptic"
     # A plain "orthodox" tag abroad may be Greek or Russian: the name decides (below).
     if (denomination and denomination != "orthodox") or OTHER_CHURCH_WORDS.search(names):
         return False

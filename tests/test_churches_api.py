@@ -60,6 +60,13 @@ def test_churches_farther_than_100_km_are_not_nearby(client, churches):
     assert len(client.get("/churches/nearby", params=adama).json()) == 4
 
 
+def test_nearby_is_cached_only_on_the_phone(client, churches):
+    # the URL holds the user's position: shared caches must not keep it
+    response = client.get("/churches/nearby", params=CENTRE)
+    assert response.headers["cache-control"] == "private, max-age=3600"
+    assert client.get("/churches/osm-n1").headers["cache-control"] == "public, max-age=3600"
+
+
 def test_bad_positions_are_refused(client, churches):
     assert client.get("/churches/nearby", params={"lat": 9.0}).status_code == 422  # no lng
     assert client.get("/churches/nearby", params={"lat": 91, "lng": 0}).status_code == 422
@@ -103,6 +110,9 @@ def test_a_hand_fix_with_a_typo_is_refused(churches):
         load_churches(churches, CHURCHES, {"osm-n1": {"dedicated_to": "st-micheal"}})
     with pytest.raises(ValueError, match="unknown fields"):
         load_churches(churches, CHURCHES, {"osm-n1": {"nmae_en": "x"}})
+    # a saint missing from the database, in the data file itself: a clear message too
+    with pytest.raises(ValueError, match="osm-x: no saint 'arsema'"):
+        load_churches(churches, [_church("osm-x", 9.0, 38.7, "arsema")], {})
 
 
 # ---------- suggestions ----------

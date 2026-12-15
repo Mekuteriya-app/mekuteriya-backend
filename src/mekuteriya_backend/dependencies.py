@@ -43,3 +43,9 @@ def cache_for_one_hour(response: Response) -> None:
     """Content that rarely changes (saints, Synaxarium, churches): phones may reuse
     an answer for 1 hour."""
     response.headers["Cache-Control"] = "public, max-age=3600"
+
+
+def cache_privately_for_one_hour(response: Response) -> None:
+    """Like cache_for_one_hour, but only on the phone: the URL holds the user's
+    position, which shared caches (proxies, CDNs) must not keep or log."""
+    response.headers["Cache-Control"] = "private, max-age=3600"

@@ -121,6 +121,8 @@ def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict])
         values = {f: church.get(f) for f in CHURCH_FIELDS} | overrides.get(church["id"], {})
         if values.pop("hidden", False):
             continue
+        if values["dedicated_to"] not in saint_ids | {None}:
+            raise ValueError(f"{church['id']}: no saint {values['dedicated_to']!r} (load saints first)")
         statement = insert(Church).values(id=church["id"], source="osm", **values)
         db.execute(
             statement.on_conflict_do_update(
@@ -343,7 +345,8 @@ def main() -> None:
             churches = json.loads(args.path.read_text(encoding="utf-8"))["churches"]
             overrides = json.loads(args.out.read_text(encoding="utf-8")) if args.out else {}
             unused = load_churches(db, churches, overrides)
-            print(f"Loaded {len(churches)} churches ({len(overrides)} hand fixes).")
+            hidden = sum(1 for c in churches if overrides.get(c["id"], {}).get("hidden"))
+            print(f"Loaded {len(churches) - hidden} churches ({len(overrides)} hand fixes).")
             if unused:
                 print(f"Warning: overrides for churches not in the file (remove them): {unused}")
         elif args.what == "review-am":
