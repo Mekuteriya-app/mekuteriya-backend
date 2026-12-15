@@ -10,6 +10,16 @@
     "major": true
   },
   {
+    "id": "meskerem-raguel",
+    "name_am": "መስከረም ራጉኤል",
+    "name_en": "Meskerem Raguel",
+    "month": 1,
+    "day": 1,
+    "annual": true,
+    "saint_id": "st-raguel",
+    "major": true
+  },
+  {
     "id": "meskel",
     "name_am": "መስቀል",
     "name_en": "Meskel (Finding of the True Cross)",
@@ -27,6 +37,16 @@
     "day": 18,
     "annual": true,
     "saint_id": "ewostatewos",
+    "major": true
+  },
+  {
+    "id": "meskerem-arsema",
+    "name_am": "መስከረም ቅድስት አርሴማ",
+    "name_en": "Meskerem St. Arsema",
+    "month": 1,
+    "day": 29,
+    "annual": true,
+    "saint_id": "arsema",
     "major": true
   },
   {
@@ -107,6 +127,16 @@
     "day": 3,
     "annual": true,
     "saint_id": "baata",
+    "major": true
+  },
+  {
+    "id": "tahsas-arsema",
+    "name_am": "ታኅሣሥ ቅድስት አርሴማ",
+    "name_en": "Tahsas St. Arsema",
+    "month": 4,
+    "day": 6,
+    "annual": true,
+    "saint_id": "arsema",
     "major": true
   },
   {
@@ -310,6 +340,16 @@
     "major": true
   },
   {
+    "id": "hamle-petros-paulos",
+    "name_am": "ሐምሌ ጴጥሮስ ወጳውሎስ",
+    "name_en": "Hamle Peter and Paul",
+    "month": 11,
+    "day": 5,
+    "annual": true,
+    "saint_id": "petros-paulos",
+    "major": true
+  },
+  {
     "id": "hamle-selassie",
     "name_am": "ሐምሌ ሥላሴ",
     "name_en": "Hamle Holy Trinity",
@@ -367,6 +407,16 @@
     "day": 24,
     "annual": true,
     "saint_id": "tekle-haymanot",
+    "major": true
+  },
+  {
+    "id": "pagume-rufael",
+    "name_am": "ጳጉሜን ሩፋኤል",
+    "name_en": "Pagume Raphael",
+    "month": 13,
+    "day": 3,
+    "annual": true,
+    "saint_id": "st-rufael",
     "major": true
   }
 ]

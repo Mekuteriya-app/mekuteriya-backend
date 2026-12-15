@@ -358,5 +358,53 @@
     "source": "general text: sentences of ሚያዝያ 30 (8/30 #1) that are not about that day only",
     "about_am": "የዚህም ቅዱስ የአባቱ ስም አርስጦቡሎስ ነው እርሱም ከአምስቱ አገሮች የሆነ የእናቱም ስም ማርያም ነው እርሷም በሐዋርያት ሥራ መጽሐፍ ተጽፋለች እርሱም አስቀድሞ ስሙ ዮሐንስ ነው። በግብረ ሐዋርያት ማርቆስ በተባለ በዮሐንስ እናት ቤት ሐዋርያት ይጸልዩ ነበር ተብሎ እንደ ተጻፈ። እርሷም ባለጸጋ ነበረችና የዮናናውያንን የሮማይስጥን የዕብራይስጥን ትምህርት ለልጅዋ ለማርቆስ አስተማረችው።",
     "about_en": "The name of the father of this holy man was “Aristopolus,” and he was born in Cyrene (One of the Five Western Cities Pentapolis - in North Africa), and his mother’s name was Mary, and she is mentioned in the Book of the Acts of the Apostles. Now the name of this apostle formerly was “John,” even as saith the Book of the Acts of the Apostles, for [it saith], “The Apostles were praying in the house of Mary, the mother of John, who is called ‘Mark the Apostle’” (Acts xii, 12). And this woman was rich, and she taught her son the Greek, and Hebrew languages."
+  },
+  {
+    "id": "arsema",
+    "monthly_day": null,
+    "name_am": "ቅድስት አርሴማ",
+    "name_en": "St. Arsema",
+    "title_am": "ድንግል ሰማዕት",
+    "title_en": "Virgin Martyr",
+    "major": false,
+    "source": "names from መስከረም 29 (1/29 #3) and ታኅሣሥ 6 (4/6 #2); no monthly day",
+    "about_am": null,
+    "about_en": null
+  },
+  {
+    "id": "st-raguel",
+    "monthly_day": null,
+    "name_am": "ቅዱስ ራጉኤል",
+    "name_en": "St. Raguel",
+    "title_am": "ሊቀ መላእክት",
+    "title_en": "The Archangel",
+    "major": false,
+    "source": "name from መስከረም 1 (1/1 #6, መልአኩ ራጉኤል); no monthly day",
+    "about_am": null,
+    "about_en": null
+  },
+  {
+    "id": "st-rufael",
+    "monthly_day": null,
+    "name_am": "ቅዱስ ሩፋኤል",
+    "name_en": "St. Raphael",
+    "title_am": "ሊቀ መላእክት",
+    "title_en": "The Archangel",
+    "major": false,
+    "source": "name from ጳጉሜን 3 (13/3 #1, የመላእክት አለቃ ቅዱስ ሩፋኤል); no monthly day",
+    "about_am": null,
+    "about_en": null
+  },
+  {
+    "id": "petros-paulos",
+    "monthly_day": null,
+    "name_am": "ቅዱስ ጴጥሮስና ቅዱስ ጳውሎስ",
+    "name_en": "Sts. Peter and Paul",
+    "title_am": "ሐዋርያት",
+    "title_en": "The Apostles",
+    "major": false,
+    "source": "name from ሐምሌ 5 (11/5 #1, ሐዋርያት ቅዱስ ጴጥሮስና ቅዱስ ጳውሎስ); no monthly day",
+    "about_am": null,
+    "about_en": null
   }
 ]
