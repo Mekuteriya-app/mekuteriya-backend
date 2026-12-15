@@ -199,3 +199,24 @@ def test_there_is_a_limit(client, token, monkeypatch):
     assert put(client, token, "custom/three", daily).status_code == 409
     # changing one you have is still allowed
     assert put(client, token, "custom/one", daily | {"hour": 9}).status_code == 200
+
+
+@pytest.mark.parametrize("today", ["0001-01-01", "1899-12-31", "2099-01-01", "9999-12-31"])
+def test_a_phone_date_out_of_range_is_refused_not_a_crash(client, token, today):
+    put(client, token, "custom/prayer", {"repeat": "daily", "title": "Prayer"})
+    response = client.get("/reminders", params={"today": today}, headers=token)
+    assert response.status_code == 422
+    assert client.get("/daily", params={"start": today}).status_code == 422
+
+
+@pytest.mark.parametrize("today", ["1900-01-01", "2098-12-31"])
+def test_the_first_and_last_phone_dates_work_for_every_kind(client, token, today):
+    put(client, token, "custom/prayer", {"repeat": "daily", "title": "Prayer"})
+    put(client, token, "saint/st-michael", {**MONTHLY, "lead_days": 7})
+    put(client, token, "fast/abiy-tsom", {"repeat": "yearly", "lead_days": 7})
+    put(client, token, "feast/fasika", {"repeat": "yearly", "lead_days": 7})
+    response = client.get("/reminders", params={"today": today}, headers=token)
+    assert response.status_code == 200
+    # Near the end of the calendar (2091) a yearly one may have fewer than 3 left.
+    assert all(1 <= len(r["next_dates"]) <= 3 for r in response.json())
+    assert client.get("/daily", params={"start": today, "days": 31}).status_code == 200

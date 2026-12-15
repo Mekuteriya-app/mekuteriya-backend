@@ -25,7 +25,7 @@ from mekuteriya_backend import ethiopian_calendar as ec
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import get_current_user
 from mekuteriya_backend.models import Feast, Reminder, Saint, User
-from mekuteriya_backend.saints import ETHIOPIA, GENNA, YEARS, date_out
+from mekuteriya_backend.saints import ETHIOPIA, GENNA, PHONE_DATES, YEARS, date_out
 from mekuteriya_backend.schemas import Localized, ReminderIn, ReminderKind, ReminderOut
 
 router = APIRouter(prefix="/reminders", tags=["reminders"])
@@ -41,7 +41,10 @@ NEXT_DATES = 3
 SubjectId = Annotated[str, Path(pattern=r"^[a-z0-9][a-z0-9-]{0,79}$")]
 
 # "Today" on the phone, which may be abroad; default: today in Ethiopia.
-Today = Annotated[date | None, Query(description="The phone's date (default: today in Ethiopia)")]
+Today = Annotated[
+    date | None,
+    Query(description="The phone's date (default: today in Ethiopia)", **PHONE_DATES),
+]
 
 # What the user gives, for each kind and repeat (the rest comes from the calendar).
 FIELDS: dict[tuple[str, str], set[str]] = {

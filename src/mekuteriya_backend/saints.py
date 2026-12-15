@@ -40,6 +40,10 @@ Month = Annotated[int, Path(ge=1, le=13, description="1 = Meskerem ... 13 = Pagu
 Day = Annotated[int, Path(ge=1, le=30)]
 # 1900-2099 in the Gregorian calendar, where the ፋሲካ calculation is exact
 YEARS = {"ge": 1892, "le": 2091}
+
+# The phone's date (Gregorian), kept well inside YEARS: a date far outside
+# (e.g. 9999-12-31) would crash the date math instead of getting a 422.
+PHONE_DATES = {"ge": date(1900, 1, 1), "le": date(2098, 12, 31)}
 Year = Annotated[int, Path(**YEARS, description="Ethiopian year, e.g. 2017")]
 OptionalYear = Annotated[
     int | None, Query(**YEARS, description="Ethiopian year; default: this year")
@@ -316,7 +320,9 @@ def synaxarium_day(
 
 @router.get("/daily", dependencies=[Depends(cache_for_one_hour)])
 def daily(
-    start: Annotated[date, Query(description="The first day, the phone's date (YYYY-MM-DD)")],
+    start: Annotated[
+        date, Query(description="The first day, the phone's date (YYYY-MM-DD)", **PHONE_DATES)
+    ],
     days: Annotated[int, Query(ge=1, le=31)] = 14,
     db: Session = Depends(get_db),
 ) -> list[DailyOut]:
