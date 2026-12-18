@@ -1,3 +1,4 @@
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -9,11 +10,19 @@ class Settings(BaseSettings):
     smtp_port: int = 465
     smtp_username: str
     smtp_password: str
-    jwt_secret: str
+    # Signs every session token: a short one could be guessed, so the server
+    # refuses to start with less than 32 characters.
+    jwt_secret: str = Field(min_length=32)
     # Like other modern apps, a phone stays signed in while it is used: each
     # use moves the end forward. Only a session unused this long ends.
     session_idle_days: int = 180
     google_client_ids: list[str] = []
+    # The interactive API pages (/docs): handy while building, but in
+    # production they show strangers every endpoint, so off unless set.
+    api_docs: bool = False
+    # Shown on the public account-deletion page for people who can't open
+    # the app. Empty: the page explains only the in-app way.
+    support_email: str | None = None
 
 
 settings = Settings()

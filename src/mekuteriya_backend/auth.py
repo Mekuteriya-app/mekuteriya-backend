@@ -7,7 +7,11 @@ from sqlalchemy.orm import Session
 from mekuteriya_backend import rate_limit
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.database import get_db
-from mekuteriya_backend.dependencies import get_current_session, get_current_user
+from mekuteriya_backend.dependencies import (
+    get_current_session,
+    get_current_user,
+    never_cache,
+)
 from mekuteriya_backend.google_auth import GoogleTokenError, verify_google_id_token
 from mekuteriya_backend.mailer import (
     CODE_MINUTES,
@@ -42,7 +46,8 @@ from mekuteriya_backend.security import (
     verify_password,
 )
 
-router = APIRouter(prefix="/auth", tags=["auth"])
+# Account answers hold tokens and the user's email: never kept by any cache.
+router = APIRouter(prefix="/auth", tags=["auth"], dependencies=[Depends(never_cache)])
 
 MAX_CODE_ATTEMPTS = 5
 CODE_LIFETIME = timedelta(minutes=CODE_MINUTES)  # the emails say the same
