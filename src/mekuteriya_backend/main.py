@@ -14,6 +14,22 @@ logging.basicConfig(
 )
 
 
+class _HideQueryStrings(logging.Filter):
+    """Request logs keep the path but not what follows "?": /churches/nearby
+    gets the phone's position there, and the privacy policy promises it is
+    not stored."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        # uvicorn logs (client, method, path, http_version, status).
+        if isinstance(record.args, tuple) and len(record.args) == 5:
+            client, method, path, version, status = record.args
+            record.args = (client, method, str(path).split("?", 1)[0], version, status)
+        return True
+
+
+logging.getLogger("uvicorn.access").addFilter(_HideQueryStrings())
+
+
 async def _cleanup_forever() -> None:
     while True:
         await asyncio.to_thread(run_cleanup)
