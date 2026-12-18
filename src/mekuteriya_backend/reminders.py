@@ -99,9 +99,10 @@ def _subject(db: Session, kind: str, subject_id: str, title: str | None) -> Subj
         return Subject(Localized(am=title, en=title))
     if kind == "saint":
         saint = db.get(Saint, subject_id)
-        if saint is None or saint.monthly_day is None:
+        day = saint and (saint.monthly_day or saint.also_monthly_day)
+        if saint is None or day is None:
             return None  # saints without a monthly day: remind of their yearly feast
-        return Subject(Localized(am=saint.name_am, en=saint.name_en), monthly_day=saint.monthly_day)
+        return Subject(Localized(am=saint.name_am, en=saint.name_en), monthly_day=day)
     if kind == "feast":
         for movable in ec.MOVABLE_FEASTS:  # counted from ፋሲካ
             if movable.id == subject_id:

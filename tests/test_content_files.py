@@ -1,6 +1,7 @@
 """Checks on the content files in data/ that the app depends on."""
 
 import json
+import re
 from pathlib import Path
 
 DATA = Path(__file__).parent.parent / "data"
@@ -21,3 +22,38 @@ def test_every_linked_holiday_has_its_book_story():
         story = stories.get((feast["saint_id"], feast["month"], feast["day"]))
         assert story, feast["id"]
         assert story["about_am"] and story["about_en"], feast["id"]
+
+
+# "About" is short: the whole story is shown on the saint's own day.
+SHORT_ABOUT = {"am": 1000, "en": 1600}
+
+
+def _sentences(text: str, lang: str) -> list[str]:
+    pattern = r"(?<=።)\s*" if lang == "am" else r"(?<=[.!?”])\s+(?=[A-Z“‘(\[])"
+    return [part for paragraph in text.split("\n\n") for part in re.split(pattern, paragraph) if part]
+
+
+def test_each_saints_about_is_short_and_copied_from_its_book_stories():
+    """Every sentence of a saint's About is in one of its stories in that
+    language's book (data/saint_stories.json): chosen, never written by us or
+    translated. A long book sentence may end early (its last mark is ours). A saint with no story text there in that language (its About
+    comes from a feast entry in the database) is checked by the API tests."""
+    texts: dict[tuple[str, str], list[str]] = {}
+    for story in _load("saint_stories.json"):
+        for lang in ("am", "en"):
+            if story[f"about_{lang}"]:
+                texts.setdefault((story["saint_id"], lang), []).append(story[f"about_{lang}"])
+    monthly = [s for s in _load("monthly_saints.json") if s.get("monthly_day")]
+    assert len(monthly) == 30
+    assert all(s.get("about_am") or s.get("about_en") for s in monthly)
+    for saint in _load("monthly_saints.json"):
+        for lang in ("am", "en"):
+            about = saint.get(f"about_{lang}")
+            if not about:
+                continue
+            assert len(about) <= SHORT_ABOUT[lang], (saint["id"], lang)
+            if (saint["id"], lang) not in texts:
+                continue
+            for sentence in _sentences(about, lang):
+                words = sentence.rstrip("።.”")
+                assert any(words in t for t in texts[saint["id"], lang]), (saint["id"], lang, sentence)

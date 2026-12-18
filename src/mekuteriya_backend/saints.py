@@ -1,7 +1,8 @@
 import json
+import re
 from datetime import date, datetime, timedelta
 from importlib.resources import files
-from typing import Annotated
+from typing import Annotated, NamedTuple
 from zoneinfo import ZoneInfo
 
 from fastapi import APIRouter, Depends, HTTPException, Path, Query, status
@@ -9,11 +10,14 @@ from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import ethiopian_calendar as ec
+from mekuteriya_backend.churches_osm import latin_letters, skeleton
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import cache_for_one_hour
 from mekuteriya_backend.models import Commemoration, Feast, Saint, SaintStory
 from mekuteriya_backend.schemas import (
+    AboutFrom,
     CalendarDayOut,
+    CommemorationFoundOut,
     CommemorationOut,
     CommemorationSummary,
     DailyOut,
@@ -23,6 +27,7 @@ from mekuteriya_backend.schemas import (
     FeastOut,
     LanguageFlags,
     Localized,
+    MonthDay,
     ObservancesOut,
     SaintOut,
     SaintSummary,
@@ -61,13 +66,90 @@ def this_year() -> int:
 # ---------- turning rows into API answers ----------
 
 
-def saint_out(saint: Saint) -> SaintOut:
+# A saint the English book has on another day than the Ethiopian feast, under
+# its own entry: (month, day, position) of that entry. Its English "About"
+# comes from there; it is not a yearly feast (the Church keeps the Amharic book's day).
+ENGLISH_BOOK_ENTRY = {"gebre-menfes-kidus": (7, 30, 4)}  # መጋቢት 30 #4 "Abba Gabra Manfas Kedus"
+
+# This many letters from the start of an "About" find the book text it was taken from.
+ABOUT_START = 60
+
+
+class About(NamedTuple):
+    text: Localized
+    source: AboutFrom
+
+
+# (month, day, text_am, text_en): one of a saint's texts in the books
+_BookText = tuple[int, int, str | None, str | None]
+
+
+def _taken_from(about: str | None, texts: list[_BookText], lang: int) -> MonthDay | None:
+    """The day of the book text (lang 2: am, 3: en) that [about] starts with a part of."""
+    if not about:
+        return None
+    start = about[:ABOUT_START]
+    for text in texts:
+        if text[lang] and start in text[lang]:
+            return MonthDay(month=text[0], day=text[1])
+    return None
+
+
+def book_abouts(db: Session, saints: list[Saint]) -> dict[str, About]:
+    """{saint id: "About" and the book day it was taken from, in each language}.
+    "About" is the saint's own about_am/about_en (data/monthly_saints.json): a few
+    whole sentences chosen from the Synaxarium, not the whole story (that is shown
+    on its own day). The day is found by looking for its first words in the
+    saint's stories (data/saint_stories.json) and yearly feast entries."""
+    ids = [s.id for s in saints if s.about_am or s.about_en]
+    texts: dict[str, list[_BookText]] = {i: [] for i in ids}
+    if ids:
+        for story in db.scalars(
+            select(SaintStory)
+            .where(SaintStory.saint_id.in_(ids))
+            .order_by(SaintStory.month, SaintStory.day, SaintStory.position)
+        ):
+            texts[story.saint_id].append((story.month, story.day, story.about_am, story.about_en))
+        for row in db.scalars(
+            select(Commemoration)
+            .where(Commemoration.saint_id.in_(ids))
+            .order_by(Commemoration.month, Commemoration.day, Commemoration.position)
+        ):
+            if row.saint_id:
+                texts[row.saint_id].append((row.month, row.day, row.text_am, row.text_en))
+        for saint_id in set(ids) & ENGLISH_BOOK_ENTRY.keys():
+            month, day, position = ENGLISH_BOOK_ENTRY[saint_id]
+            row = db.scalar(
+                select(Commemoration).where(
+                    Commemoration.month == month,
+                    Commemoration.day == day,
+                    Commemoration.position == position,
+                )
+            )
+            if row is not None:
+                texts[saint_id].append((month, day, None, row.text_en))
+    return {
+        s.id: About(
+            Localized(am=s.about_am, en=s.about_en),
+            AboutFrom(
+                am=_taken_from(s.about_am, texts.get(s.id, []), 2),
+                en=_taken_from(s.about_en, texts.get(s.id, []), 3),
+            ),
+        )
+        for s in saints
+    }
+
+
+def saint_out(saint: Saint, about: About) -> SaintOut:
+    """[about] from book_abouts."""
     return SaintOut(
         id=saint.id,
         monthly_day=saint.monthly_day,
+        also_monthly_day=saint.also_monthly_day,
         name=Localized(am=saint.name_am, en=saint.name_en),
         title=Localized(am=saint.title_am, en=saint.title_en),
-        about=Localized(am=saint.about_am, en=saint.about_en),
+        about=about.text,
+        about_from=about.source,
         image_url=saint.image_url,
         major=saint.major,
     )
@@ -83,6 +165,18 @@ def saint_summary(saint: Saint) -> SaintSummary:
     )
 
 
+# The book names a feast in the entry's name: "የከበረ መስቀል በዓል", "Festival of the Four
+# Beasts". Not "ደቅስዮስ የብሥራትን በዓል ያደረገበት" (a story of someone holding a feast).
+_FEAST_NAME_EN = re.compile(r"\s*festival\b", re.IGNORECASE)
+
+
+def book_names_a_feast(name_am: str | None, name_en: str | None) -> bool:
+    """Does the Synaxarium name this entry as a feast (በዓል)?"""
+    if name_am and "በዓል" in name_am and "ያደረገበት" not in name_am:
+        return True
+    return bool(name_en and _FEAST_NAME_EN.match(name_en))
+
+
 def commemoration_summary(row: Commemoration) -> CommemorationSummary:
     return CommemorationSummary(
         id=row.id,
@@ -91,6 +185,8 @@ def commemoration_summary(row: Commemoration) -> CommemorationSummary:
         major=row.major,
         saint_id=row.saint_id,
         annual=row.saint_id is not None,
+        feast=row.saint_id is not None or book_names_a_feast(row.name_am, row.name_en),
+        has_text=LanguageFlags(am=bool(row.text_am), en=bool(row.text_en)),
     )
 
 
@@ -172,18 +268,6 @@ def _fast_on(fasts: list[FastOut], d: ec.EthiopianDate) -> FastOut | None:
     return next((f for f in fasts if f.start.gregorian <= day <= f.end.gregorian), None)
 
 
-# A day story shorter than this is only a note ("on this day is his feast"):
-# the saint's general text is shown after it.
-SHORT_STORY = 600
-
-
-def _day_text(story: str | None, general: str | None) -> str | None:
-    """The day's story, else the general text; a short story is followed by the general text."""
-    if story and general and len(story) < SHORT_STORY:
-        return f"{story}\n\n{general}"
-    return story or general
-
-
 def _day_base(
     year: int,
     month: int,
@@ -208,11 +292,12 @@ def _day_base(
     )
 
 
-def _saint_about(saint: Saint, story: SaintStory | None) -> Localized:
-    """Each language on its own: a story may be only in one book."""
+def _saint_about(general: Localized, story: SaintStory | None) -> Localized:
+    """The day's whole story (on a yearly feast: Abba Kiros on ሐምሌ 8), else the
+    saint's short About; each language on its own (a story may be only in one book)."""
     return Localized(
-        am=_day_text(story.about_am if story else None, saint.about_am),
-        en=_day_text(story.about_en if story else None, saint.about_en),
+        am=(story.about_am if story else None) or general.am,
+        en=(story.about_en if story else None) or general.en,
     )
 
 
@@ -230,7 +315,8 @@ def monthly_saints(db: Session = Depends(get_db)) -> list[SaintOut]:
     saints = db.scalars(
         select(Saint).where(Saint.monthly_day.is_not(None)).order_by(Saint.monthly_day)
     ).all()
-    return [saint_out(s) for s in saints]
+    abouts = book_abouts(db, list(saints))
+    return [saint_out(s, abouts[s.id]) for s in saints]
 
 
 @router.get("/saints/{saint_id}", dependencies=[Depends(cache_for_one_hour)])
@@ -238,7 +324,7 @@ def get_saint(saint_id: str, db: Session = Depends(get_db)) -> SaintOut:
     saint = db.get(Saint, saint_id)
     if saint is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Saint not found.")
-    return saint_out(saint)
+    return saint_out(saint, book_abouts(db, [saint])[saint.id])
 
 
 @router.get("/feasts", dependencies=[Depends(cache_for_one_hour)])
@@ -309,11 +395,16 @@ def synaxarium_day(
     base = _day_base(
         year, month, day, story, _feasts_by_day(year_feasts(db, year), month).get(day, []), fast
     )
+    about = book_abouts(db, [saint])[saint.id] if saint else None
     return SynaxariumDayOut(
         **dict(base),
-        saint=saint_out(saint) if saint else None,
-        saint_about=_saint_about(saint, story) if saint else None,
+        saint=saint_out(saint, about) if saint and about else None,
+        saint_about=_saint_about(about.text, story) if about else None,
         fast=fast,
+        also_monthly=[
+            saint_summary(s)
+            for s in db.scalars(select(Saint).where(Saint.also_monthly_day == day).order_by(Saint.id))
+        ],
         commemorations=[commemoration_summary(r) for r in rows],
     )
 
@@ -357,6 +448,37 @@ def daily(
             )
         )
     return out
+
+
+SEARCH_RESULTS = 50
+
+
+@router.get("/commemorations", dependencies=[Depends(cache_for_one_hour)])
+def search_commemorations(
+    q: Annotated[str, Query(min_length=2, max_length=80, description="part of a name")],
+    db: Session = Depends(get_db),
+) -> list[CommemorationFoundOut]:
+    """Everyone in the Synaxarium whose name has [q], in calendar order. Amharic
+    letters that sound the same match each other (ሐ ሀ ኀ, ሠ ሰ ...), and so do
+    the vowel forms of a letter (ማርያም finds ማሪያም)."""
+    am, en = skeleton(q), latin_letters(q)
+    if not am and len(en) < 2:
+        return []
+    rows = db.scalars(
+        select(Commemoration).order_by(
+            Commemoration.month, Commemoration.day, Commemoration.position
+        )
+    )
+    found = [
+        row
+        for row in rows
+        if (am and am in skeleton(row.name_am or ""))
+        or (len(en) >= 2 and en in latin_letters(row.name_en or ""))
+    ]
+    return [
+        CommemorationFoundOut(**commemoration_summary(row).model_dump(), month=row.month, day=row.day)
+        for row in found[:SEARCH_RESULTS]
+    ]
 
 
 @router.get("/commemorations/{commemoration_id}", dependencies=[Depends(cache_for_one_hour)])

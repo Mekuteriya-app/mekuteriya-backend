@@ -93,10 +93,16 @@ class Saint(Base):
     __tablename__ = "saints"
     __table_args__ = (
         CheckConstraint("monthly_day BETWEEN 1 AND 30", name="saints_monthly_day_range"),
+        CheckConstraint(
+            "also_monthly_day BETWEEN 1 AND 30", name="saints_also_monthly_day_range"
+        ),
     )
 
     id: Mapped[str] = mapped_column(String(80), primary_key=True)  # e.g. "st-michael"
     monthly_day: Mapped[int | None] = mapped_column(unique=True)  # 12 = every 12th
+    # also remembered every month on this day, beside that day's saint of the 30
+    # (Abune Estinfase Kristos on the 9th, with St. Thomas)
+    also_monthly_day: Mapped[int | None]
     name_am: Mapped[str | None] = mapped_column(String(200))
     name_en: Mapped[str | None] = mapped_column(String(200))
     title_am: Mapped[str | None] = mapped_column(String(300))

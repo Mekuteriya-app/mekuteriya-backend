@@ -83,12 +83,29 @@ class LanguageFlags(BaseModel):
     en: bool
 
 
+class MonthDay(BaseModel):
+    month: int
+    day: int
+
+
+class AboutFrom(BaseModel):
+    """The day in each book that a saint's About text comes from (null: the saint's
+    own text, or no text). The story says "on this day", so the app names its day."""
+
+    am: MonthDay | None
+    en: MonthDay | None
+
+
 class SaintOut(BaseModel):
     id: str
     monthly_day: int | None
+    # not one of the 30, but remembered on this day of every month too
+    # (Abune Estinfase Kristos on the 9th)
+    also_monthly_day: int | None
     name: Localized
     title: Localized
     about: Localized  # who the saint is (general: true on every month's day)
+    about_from: AboutFrom
     image_url: str | None
     major: bool
 
@@ -99,7 +116,20 @@ class CommemorationSummary(BaseModel):
     name: Localized
     major: bool
     saint_id: str | None  # set when this entry is the yearly feast of one of the 30 saints
-    annual: bool  # that saint's yearly feast (ዓመታዊ ክብረ በዓል): bold, with a candle
+    annual: bool  # that saint's yearly feast (ዓመታዊ ክብረ በዓል)
+    # a feast: one the book names so ("… በዓል", "Festival of …"), or a saint's
+    # yearly feast (annual). Shown bold, with a candle.
+    feast: bool
+    # Which languages have the book's text: the Amharic book gives only the names,
+    # so a name with no text in the reader's language is not a link.
+    has_text: LanguageFlags
+
+
+class CommemorationFoundOut(CommemorationSummary):
+    """A search result: who is remembered, and on which day of the year."""
+
+    month: int
+    day: int
 
 
 class CommemorationOut(CommemorationSummary):
@@ -202,6 +232,9 @@ class SynaxariumDayOut(DayBase):
     # otherwise the saint's general text.
     saint_about: Localized | None
     fast: FastOut | None  # the fasting season this day is in, with its text
+    # also remembered every month on this day, beside the day's saint (shown
+    # after it, in the day's list)
+    also_monthly: list[SaintSummary]
     commemorations: list[CommemorationSummary]
 
 

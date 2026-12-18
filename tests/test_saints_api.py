@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import delete, func, select, update
 
 from mekuteriya_backend.load_content import load_english_synaxarium, load_saints
-from mekuteriya_backend.models import Commemoration, Saint, SynaxariumDay
+from mekuteriya_backend.models import Commemoration, Saint, SaintStory, SynaxariumDay
 from mekuteriya_backend.synaxarium_en import Day, Entry
 
 MICHAEL = {
@@ -76,12 +76,149 @@ def test_day_page_lists_every_commemoration(client, content):
     assert day["commemorations"][0]["name"]["am"] is None  # no Amharic yet
 
 
+def test_the_monthly_saint_stays_the_days_saint_on_a_yearly_feast(client, content):
+    """ታኅሣሥ 6 is St. Arsema's yearly feast, but the day's card stays Iyesus,
+    the saint of every 6th. Arsema's entry is marked (bold, with a candle)."""
+    db = content
+    load_saints(db, [
+        {"id": "iyesus", "monthly_day": 6, "name_am": "ኢየሱስ", "name_en": "Iyesus", "major": False},
+        {"id": "arsema", "monthly_day": 29, "name_am": "ቅድስት አርሴማ", "name_en": "St. Arsema", "major": False},
+    ])
+    db.add(SynaxariumDay(month=4, day=6))
+    db.flush()
+    db.add(Commemoration(month=4, day=6, position=2, name_am="የአርሴማ በዓል", saint_id="arsema"))
+    db.flush()
+
+    day = client.get("/synaxarium/4/6").json()
+    assert day["saint"]["id"] == "iyesus"
+    [arsema] = day["commemorations"]
+    assert (arsema["saint_id"], arsema["annual"]) == ("arsema", True)
+    assert client.get("/calendar/4").json()[5]["saint"]["id"] == "iyesus"
+    # ታኅሣሥ 6, 2019 is 15 December 2026.
+    [tahsas_6] = client.get("/daily", params={"start": "2026-12-15", "days": 1}).json()
+    assert tahsas_6["saint"]["id"] == "iyesus"
+    assert tahsas_6["remembered"][0]["annual"] is True
+
+
+def test_about_is_the_saints_own_text_with_the_book_day_it_was_taken_from(client, content):
+    """About is the few sentences in data/monthly_saints.json, never a whole story;
+    the app names the day of the book text they were taken from, in each language
+    (Holy Trinity: the Amharic book's ሐምሌ 7; St. Arsema: the English book's ታኅሣሥ 6)."""
+    db = content
+    load_saints(db, [
+        {"id": "selassie", "monthly_day": 7, "name_am": "ቅድስት ሥላሴ", "name_en": "Holy Trinity", "major": True,
+         "about_am": "ሦስቱ አካላት ወደ አብርሃም ቤት ገቡ።"},
+        {"id": "arsema", "monthly_day": None, "name_am": "ቅድስት አርሴማ", "name_en": "St. Arsema", "major": False,
+         "about_en": "On this day the church of Arsima was consecrated."},
+    ])
+    db.add_all([SynaxariumDay(month=11, day=7), SynaxariumDay(month=4, day=6)])
+    db.flush()
+    db.add_all([
+        SaintStory(saint_id="selassie", month=11, day=7, position=1000, source="test",
+                   about_am="በዚችም ቀን ሦስቱ አካላት ወደ አብርሃም ቤት ገቡ። ያቀረበላቸውንም ተመገቡ።"),
+        Commemoration(month=4, day=6, position=2, name_en="Consecration of the Church of Arsima",
+                      text_en="On this day the church of Arsima was consecrated. And more.", saint_id="arsema"),
+    ])
+    db.flush()
+
+    trinity = client.get("/saints/selassie").json()
+    assert trinity["about"] == {"am": "ሦስቱ አካላት ወደ አብርሃም ቤት ገቡ።", "en": None}
+    assert trinity["about_from"] == {"am": {"month": 11, "day": 7}, "en": None}
+    assert client.get("/saints").json()[0]["about"] == trinity["about"]  # the list of 30 too (day 7 first)
+    arsema = client.get("/saints/arsema").json()
+    assert arsema["about"] == {"am": None, "en": "On this day the church of Arsima was consecrated."}
+    assert arsema["about_from"] == {"am": None, "en": {"month": 4, "day": 6}}
+    # No text of its own: no About, even though the book has its feast's story.
+    michael = client.get("/saints/st-michael").json()
+    assert michael["about"] == {"am": None, "en": None}
+    assert michael["about_from"] == {"am": None, "en": None}
+
+
+def test_the_feasts_the_book_names_get_the_candle(client, content):
+    """Bold with a candle: a saint's yearly feast, and every entry the book itself
+    names a feast (በዓል / "Festival of"), even with no saint page to open."""
+    db = content
+    db.add(SynaxariumDay(month=3, day=8))
+    db.flush()
+    db.add_all([
+        Commemoration(month=3, day=8, position=1, name_am="የአርባዕቱ እንስሳ በዓል",
+                      name_en="Festival of the Four Beasts"),
+        Commemoration(month=3, day=8, position=2, name_am="የመላእክት አለቃ አፍኒን",
+                      name_en="Festival of the Archangel Afnin"),
+        Commemoration(month=3, day=8, position=3, name_am="ደቅስዮስ የብሥራትን በዓል ያደረገበት"),
+        Commemoration(month=3, day=8, position=4, name_am="አባ ዮሐንስ", name_en="John"),
+    ])
+    db.flush()
+    names = client.get("/synaxarium/3/8").json()["commemorations"]
+    assert [(c["feast"], c["annual"]) for c in names] == [
+        (True, False), (True, False), (False, False), (False, False),
+    ]
+    # "Festival of St Michael": a feast by its name, before any saint is linked.
+    michael = client.get("/synaxarium/3/12").json()["commemorations"][0]
+    assert (michael["feast"], michael["annual"]) == (True, False)
+
+
+def test_each_name_says_which_languages_have_text(client, content):
+    db = content
+    db.add(Commemoration(month=3, day=12, position=3, name_am="ቅድስት ሐና"))
+    db.flush()
+    names = client.get("/synaxarium/3/12").json()["commemorations"]
+    # The Amharic book gives only names; one entry has no text at all.
+    assert [c["has_text"] for c in names] == [
+        {"am": False, "en": True},
+        {"am": False, "en": True},
+        {"am": False, "en": False},
+    ]
+
+
 def test_detail_page_has_the_full_text(client, content):
     first = client.get("/synaxarium/3/12").json()["commemorations"][0]
     detail = client.get(f"/commemorations/{first['id']}").json()
     assert detail["text"]["en"] == "On this day is the festival of Michael. Long story."
     assert (detail["month"], detail["day"]) == (3, 12)
     assert client.get("/commemorations/999999999").status_code == 404
+
+
+def test_search_the_synaxarium_by_name(client, content):
+    db = content
+    db.add(Commemoration(month=3, day=12, position=3, name_am="ቅድስት ሐና"))
+    db.flush()
+    found = client.get("/commemorations", params={"q": "philo"}).json()
+    assert [(c["name"]["en"], c["month"], c["day"]) for c in found] == [
+        ("And on this day died Philotheus.", 3, 12)
+    ]
+    # ሀና finds ሐና: letters that sound the same match.
+    assert [c["position"] for c in client.get("/commemorations", params={"q": "ሀና"}).json()] == [3]
+    assert client.get("/commemorations", params={"q": "nobody here"}).json() == []
+    assert client.get("/commemorations", params={"q": "a"}).status_code == 422  # too short
+    assert client.get("/commemorations", params={"q": "!!"}).json() == []
+
+
+def test_a_monthly_day_can_move_to_another_saint(client, content):
+    db = content
+    load_saints(db, [{**MICHAEL, "monthly_day": None}, {**MICHAEL, "id": "other", "name_en": "Other"}])
+    assert [(s["id"], s["monthly_day"]) for s in client.get("/saints").json()] == [("other", 12)]
+    assert db.get(Saint, "st-michael").monthly_day is None
+
+
+def test_a_saint_also_remembered_monthly_is_in_the_days_list_not_its_saint(client, content):
+    """The 9th: St. Thomas is the day's saint (one of the 30); Abune Estinfase
+    Kristos is remembered that day too, in the list."""
+    db = content
+    load_saints(db, [
+        {"id": "thomas", "monthly_day": 9, "name_am": "ቅዱስ ቶማስ", "name_en": "St. Thomas", "major": False},
+        {"id": "estinfase-kristos", "monthly_day": None, "also_monthly_day": 9,
+         "name_am": "አቡነ እስትንፋሰ ክርስቶስ", "name_en": "Abune Estinfase Kristos", "major": False},
+    ])
+    day = client.get("/synaxarium/4/9").json()
+    assert day["saint"]["id"] == "thomas"
+    assert [s["id"] for s in day["also_monthly"]] == ["estinfase-kristos"]
+    assert client.get("/synaxarium/4/10").json()["also_monthly"] == []
+    # Not one of the 30.
+    assert "estinfase-kristos" not in [s["id"] for s in client.get("/saints").json()]
+    # Its own page says which day of the month.
+    saint = client.get("/saints/estinfase-kristos").json()
+    assert (saint["monthly_day"], saint["also_monthly_day"]) == (None, 9)
 
 
 def test_loading_again_updates_instead_of_copying(content):
@@ -231,11 +368,8 @@ def with_stories(content):
 def test_yearly_feast_day_shows_the_days_story(client, with_stories):
     day = client.get("/synaxarium/3/12").json()
     assert day["saint_story_today"] == {"am": True, "en": True}
-    # a short day story is followed by the general text
-    assert day["saint_about"] == {
-        "am": "በዚች ቀን የቅዱስ ሚካኤል በዓል ነው።\n\nሊቀ መላእክት ነው።",
-        "en": "On this day is the festival.\n\nThe archangel.",
-    }
+    # the day's whole story; the short About stays on the saint
+    assert day["saint_about"] == {"am": "በዚች ቀን የቅዱስ ሚካኤል በዓል ነው።", "en": "On this day is the festival."}
     assert day["saint"]["about"]["en"] == "The archangel."  # the general text stays on the saint
     assert [c["annual"] for c in day["commemorations"]] == [True, False]  # the candle
     assert day["commemorations"][0]["saint_id"] == "st-michael"
@@ -286,7 +420,7 @@ def test_a_story_in_one_book_only_keeps_the_general_text_in_the_other(client, wi
     load_stories(with_stories, [{**STORIES[0], "about_am": None}])
     day = client.get("/synaxarium/3/12").json()
     assert day["saint_story_today"] == {"am": False, "en": True}
-    assert day["saint_about"] == {"am": "ሊቀ መላእክት ነው።", "en": "On this day is the festival.\n\nThe archangel."}
+    assert day["saint_about"] == {"am": "ሊቀ መላእክት ነው።", "en": "On this day is the festival."}
 
 
 def test_a_long_day_story_is_shown_alone(client, with_stories):

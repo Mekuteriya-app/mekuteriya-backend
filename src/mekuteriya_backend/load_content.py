@@ -46,7 +46,9 @@ from mekuteriya_backend.synaxarium_am import (
 from mekuteriya_backend.synaxarium_en import Day, parse_synaxarium, pdf_to_text, unused_short_names
 
 SAINT_FIELDS = (
-    "monthly_day", "name_am", "name_en", "title_am", "title_en", "about_am", "about_en", "major",
+    "monthly_day", "also_monthly_day", "name_am", "name_en", "title_am", "title_en", "about_am", "about_en", "major",
+    # none for now: the app shows its cross placeholder
+    "image_url",
 )
 # "the festival of Raguel", "is celebrated a festival in honor of Mary"; not
 # "a festival is held in Rome in honor of Stephen" (a feast elsewhere, mentioned in passing)
@@ -54,6 +56,10 @@ _FESTIVAL = re.compile(r"\b(?:the festival|festival of|celebrat\w* a festival)\b
 
 
 def load_saints(db: Session, saints: list[dict]) -> int:
+    """Adds or updates each saint. A monthly day can move to another saint (day 9
+    went from St. Thomas to Abune Estinfase Kristos): the days are cleared first,
+    in the same transaction, so two saints never hold one day."""
+    db.execute(update(Saint).where(Saint.id.in_([s["id"] for s in saints])).values(monthly_day=None))
     for saint in saints:
         values = {"id": saint["id"], **{f: saint.get(f) for f in SAINT_FIELDS}}
         statement = insert(Saint).values(**values)

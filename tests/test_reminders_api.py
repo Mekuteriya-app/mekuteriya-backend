@@ -274,3 +274,16 @@ def test_a_one_time_reminder_for_a_movable_feast(client, token):
     assert gregorian(body) == ["2028-04-16"]
     past = put(client, token, "feast/fasika", {"repeat": "once", "year": 2018}).json()
     assert past["next_dates"] == []  # ፋሲካ 2018 (April 2026) has passed
+
+
+def test_a_saint_also_remembered_monthly_can_have_a_reminder(client, db, token):
+    """Abune Estinfase Kristos is not one of the 30, but is remembered on the 9th."""
+    load_saints(db, [MICHAEL, {
+        "id": "estinfase-kristos", "monthly_day": None, "also_monthly_day": 9,
+        "name_am": "አቡነ እስትንፋሰ ክርስቶስ", "name_en": "Abune Estinfase Kristos", "major": False,
+    }])
+    response = put(client, token, "saint/estinfase-kristos", MONTHLY)
+    assert response.status_code == 200
+    assert [(d["month"], d["day"]) for d in response.json()["next_dates"]] == [
+        (4, 9), (5, 9), (6, 9)
+    ]
