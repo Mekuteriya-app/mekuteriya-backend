@@ -199,14 +199,16 @@ FOUNDED = re.compile(r"\s*በ?\s*[፩-፼0-9]+.*ተመ[ሠሰ]ረተ\.?\s*$")
 
 def _clean(text: str) -> str | None:
     text = FOUNDED.sub("", text)
-    text = re.sub(r"\s+", " ", text).strip(" ,.-")
+    text = re.sub(r"\s+", " ", text).strip(" ,.-።፡")
     return text or None
 
 
 def split_name(tags: dict[str, str]) -> tuple[str | None, str | None]:
     """(Amharic name, English name). OSM often puts both in one `name`, or several
     names joined with ";": the Ethiopic words are the Amharic name, the Latin ones
-    the English name. name:am and name:en win when they are set."""
+    the English name. name:am and name:en win when they are set. Some mappers
+    type the Amharic name into name:en (or another name:xx): with no other
+    Amharic name, that one is used."""
     am = en = None
     for part in tags.get("name", "").split(";"):
         words = part.split()
@@ -218,6 +220,10 @@ def split_name(tags: dict[str, str]) -> tuple[str | None, str | None]:
         am = _clean(tags["name:am"])
     if tags.get("name:en") and not ETHIOPIC.search(tags["name:en"]):
         en = _clean(tags["name:en"])
+    if am is None:
+        typed_elsewhere = (v for k, v in tags.items() if k.startswith("name:") and ETHIOPIC.search(v))
+        if found := next(typed_elsewhere, None):
+            am = _clean(" ".join(w for w in found.split() if ETHIOPIC.search(w)))
     return am, en
 
 
@@ -240,7 +246,7 @@ def skeleton(text: str) -> str:
     return "".join(out)
 
 
-def _letters(text: str) -> str:
+def latin_letters(text: str) -> str:
     return re.sub(r"[^a-z]", "", text.lower())
 
 
@@ -294,7 +300,7 @@ def guess_saint(*names: str | None) -> str | None:
     A guess only: wrong ones are fixed in data/church_overrides.json."""
     text = " ".join(n for n in names if n)
     am = skeleton(text)
-    en = _letters(text)
+    en = latin_letters(text)
     words = set(re.sub(r"[^\w\s]", " ", text.lower()).split())
     for (saint_id, skeletons), (_, pattern) in zip(_AM_SKELETONS, _EN_PATTERNS, strict=True):
         if (
@@ -367,7 +373,7 @@ def _named(c: dict) -> bool:
 
 
 def _name_key(c: dict) -> str:
-    return skeleton(c["name_am"] or "") + _letters(c["name_en"] or "")
+    return skeleton(c["name_am"] or "") + latin_letters(c["name_en"] or "")
 
 
 def _same_church(a: dict, b: dict) -> bool:

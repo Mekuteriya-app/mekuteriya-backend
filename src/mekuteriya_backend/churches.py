@@ -1,3 +1,5 @@
+import math
+from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
@@ -5,14 +7,16 @@ from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import rate_limit
+from mekuteriya_backend.churches_osm import SAME_PLACE_KM, km_between
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import (
     cache_for_one_hour,
     cache_privately_for_one_hour,
     get_current_user,
 )
-from mekuteriya_backend.models import Church, ChurchSuggestion, User
+from mekuteriya_backend.models import Church, ChurchSuggestion, Saint, User
 from mekuteriya_backend.schemas import (
+    ChurchHereOut,
     ChurchOut,
     ChurchSuggestionIn,
     ChurchSuggestionOut,
@@ -43,7 +47,57 @@ def distance_km(lat: float, lng: float) -> ColumnElement[float]:
     return 2 * EARTH_RADIUS_KM * func.asin(func.sqrt(func.least(1.0, a)))
 
 
-def church_out(church: Church, km: float | None) -> ChurchOut:
+SaintNames = dict[str, Localized]
+
+
+def saint_names(db: Session, churches: list[Church]) -> SaintNames:
+    """The names of the saints [churches] are dedicated to, by saint id."""
+    ids = {c.dedicated_to for c in churches if c.dedicated_to is not None}
+    if not ids:
+        return {}
+    rows = db.execute(select(Saint.id, Saint.name_am, Saint.name_en).where(Saint.id.in_(ids)))
+    return {id_: Localized(am=am, en=en) for id_, am, en in rows}
+
+
+def _position(church: Church) -> dict:
+    return {"latitude": church.latitude, "longitude": church.longitude}
+
+
+def _is_named(church: Church) -> bool:
+    return church.name_am is not None or church.name_en is not None
+
+
+def group_same_place(rows: list[tuple[Church, float]]) -> list[list[tuple[Church, float]]]:
+    """Puts churches within 150 m of each other on one card: a compound with two
+    tabots (e.g. Arsema and Abune Gebre Menfes Kidus side by side), or a church
+    mapped twice. [rows] are nearest first, and so are the groups. Each group's
+    first church has a name when one of them has."""
+    groups: list[list[tuple[Church, float]]] = []
+    for church, km in rows:
+        # Only a group starting at most 150 m nearer can be within 150 m.
+        place = next(
+            (
+                group
+                for group in reversed(groups)
+                if group[0][1] >= km - SAME_PLACE_KM
+                and km_between(_position(group[0][0]), _position(church)) <= SAME_PLACE_KM
+            ),
+            None,
+        )
+        if place is None:
+            groups.append([(church, km)])
+        else:
+            place.append((church, km))
+    return [sorted(group, key=lambda row: not _is_named(row[0])) for group in groups]
+
+
+def church_out(
+    church: Church,
+    km: float | None,
+    saints: SaintNames | None = None,
+    also_here: Sequence[Church] = (),
+) -> ChurchOut:
+    saints = saints or {}
     has_area = church.area_am is not None or church.area_en is not None
     return ChurchOut(
         id=church.id,
@@ -53,6 +107,18 @@ def church_out(church: Church, km: float | None) -> ChurchOut:
         city=church.city,
         country=church.country,
         dedicated_to=church.dedicated_to,
+        saint_name=saints.get(church.dedicated_to) if church.dedicated_to else None,
+        also_here=[
+            ChurchHereOut(
+                id=other.id,
+                name=Localized(am=other.name_am, en=other.name_en),
+                dedicated_to=other.dedicated_to,
+                saint_name=saints.get(other.dedicated_to) if other.dedicated_to else None,
+            )
+            # unnamed ones are the same church mapped twice: nothing to add
+            for other in also_here
+            if _is_named(other)
+        ],
         distance_km=round(km, 2) if km is not None else None,
         image_url=church.image_url,
         phone=church.phone,
@@ -72,21 +138,31 @@ def nearby(
     db: Session = Depends(get_db),
 ) -> list[ChurchOut]:
     """The nearest churches first, up to 100 km away. Without a position the list
-    starts from the centre of Addis Ababa and has no distances."""
+    starts from the centre of Addis Ababa and has no distances. Churches within
+    150 m of each other come as one, with the others in `also_here`."""
     if (lat is None) != (lng is None):
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Give both lat and lng, or neither."
         )
     origin = (lat, lng) if lat is not None and lng is not None else ADDIS_ABABA
     km = distance_km(*origin).label("km")
-    query = select(Church, km).order_by(km, Church.id).limit(limit)
+    # Extra rows: some of them join a nearer church's card.
+    query = select(Church, km).order_by(km, Church.id).limit(limit * 3)
     if saint is not None:
         query = query.where(Church.dedicated_to == saint)
     if lat is not None:
         query = query.where(km <= MAX_DISTANCE_KM)
+    groups = group_same_place([(church, distance) for church, distance in db.execute(query)])
+    groups = groups[:limit]
+    saints = saint_names(db, [church for group in groups for church, _ in group])
     return [
-        church_out(church, distance if lat is not None else None)
-        for church, distance in db.execute(query)
+        church_out(
+            group[0][0],
+            group[0][1] if lat is not None else None,
+            saints,
+            [church for church, _ in group[1:]],
+        )
+        for group in groups
     ]
 
 
@@ -95,7 +171,23 @@ def get_church(church_id: str, db: Session = Depends(get_db)) -> ChurchOut:
     church = db.get(Church, church_id)
     if church is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Church not found.")
-    return church_out(church, None)
+    # The churches in the same place (about 0.0015 degrees is 150 m or more).
+    box = 0.0015 / max(0.1, math.cos(math.radians(church.latitude)))
+    around = db.scalars(
+        select(Church)
+        .where(
+            Church.id != church.id,
+            Church.latitude.between(church.latitude - 0.0015, church.latitude + 0.0015),
+            Church.longitude.between(church.longitude - box, church.longitude + box),
+        )
+        .order_by(Church.id)
+    ).all()
+    also_here = [
+        other
+        for other in around
+        if km_between(_position(church), _position(other)) <= SAME_PLACE_KM
+    ]
+    return church_out(church, None, saint_names(db, [church, *also_here]), also_here)
 
 
 @router.post("/suggestions", status_code=status.HTTP_201_CREATED)

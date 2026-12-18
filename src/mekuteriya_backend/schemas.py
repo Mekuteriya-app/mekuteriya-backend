@@ -213,6 +213,16 @@ class GeoPointOut(BaseModel):
     longitude: float
 
 
+class ChurchHereOut(BaseModel):
+    """Another church in the same place (one compound with two tabots, or the
+    same church mapped twice)."""
+
+    id: str
+    name: Localized
+    dedicated_to: str | None
+    saint_name: Localized | None
+
+
 class ChurchOut(BaseModel):
     id: str
     name: Localized  # both None: the map has no name yet (the app shows a general one)
@@ -221,6 +231,10 @@ class ChurchOut(BaseModel):
     city: str | None
     country: str  # ISO code, e.g. ET
     dedicated_to: str | None  # the saint's id (tabot), e.g. st-michael
+    # that saint's name, so the app can name the church in either language
+    saint_name: Localized | None = None
+    # the other churches within 150 m: shown on this church's card, not as cards of their own
+    also_here: list[ChurchHereOut] = []
     distance_km: float | None  # from the given position; None when none was given
     image_url: str | None
     phone: str | None

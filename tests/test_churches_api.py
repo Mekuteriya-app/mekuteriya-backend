@@ -83,6 +83,33 @@ def test_one_church(client, churches):
     assert client.get("/churches/nope").status_code == 404
 
 
+def test_churches_in_one_place_come_as_one_card(client, churches):
+    # Two churches in one compound, 40 m apart, and the outline of one of them.
+    load_churches(
+        churches,
+        [
+            *CHURCHES,
+            _church("osm-n5", 9.0400, 38.7613, None, None),  # the outline, nearest
+            _church("osm-n6", 9.04004, 38.7613, "st-michael", None, name_am="ቅዱስ ሚካኤል"),
+            _church("osm-n7", 9.04040, 38.7613, None, "Kidist Arsema"),  # 40 m
+        ],
+        {},
+    )
+    far = {"lat": 9.0500, "lng": 38.7613}  # north of them all
+    body = client.get("/churches/nearby", params=far | {"limit": 2}).json()
+    one, two = body
+    # The named church stands for the place; the unnamed outline adds nothing.
+    assert one["id"] == "osm-n7"
+    assert [c["id"] for c in one["also_here"]] == ["osm-n6"]
+    assert one["also_here"][0]["saint_name"] == {"am": "ቅዱስ ሚካኤል", "en": "St. Michael"}
+    assert two["id"] == "osm-n4"  # the next place gets the second card
+    # A church's own page names the others too.
+    page = client.get("/churches/osm-n6").json()
+    assert [c["id"] for c in page["also_here"]] == ["osm-n7"]
+    assert page["saint_name"]["en"] == "St. Michael"
+    assert client.get("/churches/osm-n1").json()["also_here"] == []
+
+
 # ---------- loading ----------
 
 

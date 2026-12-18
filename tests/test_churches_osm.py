@@ -139,6 +139,16 @@ def test_a_mosque_is_never_ours():
     assert not is_our_church(tags, "ET")
 
 
+def test_an_amharic_name_typed_into_name_en_is_the_amharic_name():
+    # Real Bole Arabsa node 11384449669: the only name is in name:en.
+    tags = {"amenity": "place_of_worship", "name:en": "ቦሌ አራብሳ አቡነ ኪሮስ ቤተክርስቲያን ።"}
+    assert split_name(tags) == ("ቦሌ አራብሳ አቡነ ኪሮስ ቤተክርስቲያን", None)
+    # Only its Ethiopic words, as with `name`.
+    assert split_name({"name:en": "ቢሎያ ገብረ ክርስቶስ biloya Orthodox church"}) == ("ቢሎያ ገብረ ክርስቶስ", None)
+    # A real Amharic name still wins.
+    assert split_name({"name": "ቅዱስ ገብርኤል", "name:en": "ቅዱስ ሚካኤል"}) == ("ቅዱስ ገብርኤል", None)
+
+
 def test_names_are_split_by_script_and_cleaned():
     assert split_name({"name": "የረር በር ሥላሴ ቤተ ክርስቲያን Yerer Goro Silasse Church"}) == (
         "የረር በር ሥላሴ ቤተ ክርስቲያን",
