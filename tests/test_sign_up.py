@@ -66,16 +66,16 @@ def test_confirm_without_sign_up_is_400(client):
     assert confirm(client, "123456").status_code == 400
 
 
-def test_five_wrong_codes_expire_the_code(client, outbox):
+def test_five_wrong_codes_use_the_code_up(client, outbox):
     start(client)
     code = outbox.last_code(EMAIL)
     wrong = wrong_code(code)
     for _ in range(5):
         assert confirm(client, wrong).status_code == 400
-    assert confirm(client, code).status_code == 410
+    assert confirm(client, code).status_code == 400
 
 
-def test_expired_code_is_410(client, outbox, db):
+def test_an_expired_code_gets_the_same_answer_as_a_wrong_one(client, outbox, db):
     start(client)
     db.execute(
         update(PendingSignUp).values(
@@ -83,7 +83,7 @@ def test_expired_code_is_410(client, outbox, db):
         )
     )
     db.commit()
-    assert confirm(client, outbox.last_code(EMAIL)).status_code == 410
+    assert confirm(client, outbox.last_code(EMAIL)).status_code == 400
 
 
 def test_resend_sends_a_new_code(client, outbox, db):
@@ -120,3 +120,18 @@ def test_a_second_sign_up_cannot_choose_the_password(client, outbox, db):
     wait(db, 61)
     start(client)
     assert confirm(client, outbox.last_code(EMAIL)).status_code == 200
+
+
+def test_wrong_codes_do_not_tell_who_has_an_account(client, outbox, sign_up, db):
+    """Six wrong codes answer the same for an email with an account (which
+    gets no code) and for a new one (whose code gets used up)."""
+    sign_up("owner@example.com")
+
+    def answers(email):
+        start(client, email=email)
+        return [
+            (r.status_code, r.json()["detail"])
+            for r in (confirm(client, "000000", email=email) for _ in range(6))
+        ]
+
+    assert answers("owner@example.com") == answers("nobody@example.com")

@@ -46,8 +46,9 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 MAX_CODE_ATTEMPTS = 5
 CODE_LIFETIME = timedelta(minutes=CODE_MINUTES)  # the emails say the same
-WRONG_CODE = "The code is wrong."
-CODE_EXPIRED = "The code has expired. Request a new one."
+# One answer for a wrong, expired or used-up code, and for an email with no
+# code at all: a different answer would tell who has an account.
+WRONG_CODE = "The code is wrong or has expired. Check it, or request a new one."
 WRONG_SIGN_IN = "The email or password is incorrect."
 RESET_EXPIRED = "This password reset has expired. Start again."
 WRONG_CURRENT_PASSWORD = "The current password is wrong."
@@ -95,28 +96,38 @@ def _set_code(row: PendingSignUp | PasswordReset, code_hash: str) -> None:
     row.attempts = 0
 
 
+def _code_fail_keys(request: Request, email: str) -> tuple[str, str]:
+    """Wrong codes are counted per email from this address, and per address.
+    Not per email alone: then anyone could use up a real user's tries from
+    elsewhere. Guessing stays bounded: 5 tries per code, 5 codes an hour."""
+    ip = client_ip(request)
+    return f"code-fail:{email}:{ip}", f"code-fail-ip:{ip}"
+
+
 def _check_code_limits(db: Session, request: Request, email: str) -> None:
-    rate_limit.check(db, f"code-fail:{email}", rate_limit.CODE_FAILS)
-    rate_limit.check(db, f"code-fail-ip:{client_ip(request)}", rate_limit.CODE_FAILS_PER_IP)
+    email_ip, ip = _code_fail_keys(request, email)
+    rate_limit.check(db, email_ip, rate_limit.CODE_FAILS)
+    rate_limit.check(db, ip, rate_limit.CODE_FAILS_PER_IP)
 
 
-def _code_matches(row: PendingSignUp | PasswordReset, code: str, db: Session) -> bool:
-    if (
-        row.expires_at < datetime.now(UTC)
-        or row.attempts >= MAX_CODE_ATTEMPTS
-    ):
-        raise HTTPException(status.HTTP_410_GONE, CODE_EXPIRED)
-
-    if verify_password(code, row.code_hash):
+def _code_matches(row: PendingSignUp | PasswordReset | None, code: str, db: Session) -> bool:
+    """Whether [code] is the row's live code. Without a row a dummy hash is
+    checked, so every answer takes the same time."""
+    if row is None:
+        verify_password(code, DUMMY_HASH)
+        return False
+    used_up = row.expires_at < datetime.now(UTC) or row.attempts >= MAX_CODE_ATTEMPTS
+    if verify_password(code, row.code_hash) and not used_up:
         return True
-    row.attempts += 1
-    db.commit()
+    if not used_up:
+        row.attempts += 1
+        db.commit()
     return False
 
 
 def _wrong_code(db: Session, request: Request, email: str) -> HTTPException:
-    rate_limit.record(db, f"code-fail:{email}")
-    rate_limit.record(db, f"code-fail-ip:{client_ip(request)}")
+    for key in _code_fail_keys(request, email):
+        rate_limit.record(db, key)
     return HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CODE)
 
 
@@ -200,7 +211,7 @@ def confirm_sign_up(
     email = body.email.lower()
     _check_code_limits(db, request, email)
     pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == email))
-    code_ok = pending is not None and _code_matches(pending, body.code, db)
+    code_ok = _code_matches(pending, body.code, db)
     # Someone else may have signed up again with this email in the meantime,
     # choosing their own password: only the password chosen with this code
     # may create the account. Checked even without a row, so every answer
@@ -229,17 +240,24 @@ def sign_in(
     body: SignInRequest, request: Request, db: Session = Depends(get_db)
 ) -> AuthResponse:
     email = body.email.lower()
-    email_key = f"sign-in-fail:{email}"
-    ip_key = f"sign-in-fail-ip:{client_ip(request)}"
-    rate_limit.check(db, email_key, rate_limit.SIGN_IN_FAILS)
-    rate_limit.check(db, ip_key, rate_limit.SIGN_IN_FAILS_PER_IP)
+    ip = client_ip(request)
+    # Wrong passwords for this email from this address block quickly; from
+    # everywhere together only after many, so nobody can easily lock a real
+    # user out from their own computer, while guessing stays bounded.
+    keys = (
+        (f"sign-in-fail:{email}:{ip}", rate_limit.SIGN_IN_FAILS),
+        (f"sign-in-fail:{email}", rate_limit.SIGN_IN_FAILS_PER_EMAIL),
+        (f"sign-in-fail-ip:{ip}", rate_limit.SIGN_IN_FAILS_PER_IP),
+    )
+    for key, rule in keys:
+        rate_limit.check(db, key, rule)
 
     user = db.scalar(select(User).where(User.email == email))
     stored_hash = user.password_hash if user else None
     password_ok = verify_password(body.password, stored_hash or DUMMY_HASH)
     if user is None or stored_hash is None or not password_ok:
-        rate_limit.record(db, email_key)
-        rate_limit.record(db, ip_key)
+        for key, _ in keys:
+            rate_limit.record(db, key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, WRONG_SIGN_IN)
 
     return _start_session(user, db)
@@ -337,6 +355,7 @@ def verify_reset_code(
         raise _wrong_code(db, request, email)
 
     reset.verified_at = datetime.now(UTC)
+    reset.attempts = MAX_CODE_ATTEMPTS  # a code gives one reset token, not more
     db.commit()
     return ResetTokenResponse(reset_token=create_reset_token(reset.user_id))
 

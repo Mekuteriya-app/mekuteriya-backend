@@ -71,3 +71,11 @@ def test_reset_token_is_not_an_access_token(client, outbox, sign_up):
     reset_token = verify(client, outbox.last_code(EMAIL)).json()["reset_token"]
     assert client.get("/auth/me", headers=bearer(reset_token)).status_code == 401
     assert reset(client, access_token).status_code == 400
+
+
+def test_a_reset_code_gives_only_one_reset_token(client, outbox, sign_up):
+    sign_up()
+    client.post("/auth/forgot-password", json={"email": "abebe@example.com"})
+    body = {"email": "abebe@example.com", "code": outbox.last_code("abebe@example.com")}
+    assert client.post("/auth/verify-reset-code", json=body).status_code == 200
+    assert client.post("/auth/verify-reset-code", json=body).status_code == 400

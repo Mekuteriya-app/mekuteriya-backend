@@ -1,4 +1,7 @@
 from conftest import PASSWORD, bearer, wait, wrong_code
+from fastapi.testclient import TestClient
+
+from mekuteriya_backend.main import app
 
 EMAIL = "abebe@example.com"
 
@@ -79,3 +82,18 @@ def test_wrong_current_password_is_limited(client, sign_up):
         "/auth/delete-account", headers=bearer(token), json={"password": PASSWORD}
     )
     assert response.status_code == 429
+
+
+def test_wrong_passwords_from_elsewhere_do_not_lock_the_owner_out(client, sign_up):
+    """Someone else's 10 wrong passwords block them, not the owner's own
+    sign-in from another address."""
+    sign_up()
+    attacker = TestClient(app, client=("203.0.113.7", 50000))
+    for _ in range(10):
+        attacker.post("/auth/sign-in", json={"email": EMAIL, "password": "wrong-password"})
+    assert attacker.post(
+        "/auth/sign-in", json={"email": EMAIL, "password": "wrong-password"}
+    ).status_code == 429
+
+    owner = client.post("/auth/sign-in", json={"email": EMAIL, "password": PASSWORD})
+    assert owner.status_code == 200
