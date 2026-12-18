@@ -10,6 +10,7 @@ from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import get_current_session, get_current_user
 from mekuteriya_backend.google_auth import GoogleTokenError, verify_google_id_token
 from mekuteriya_backend.mailer import (
+    CODE_MINUTES,
     send_account_exists,
     send_password_changed,
     send_password_reset_code,
@@ -44,7 +45,7 @@ from mekuteriya_backend.security import (
 router = APIRouter(prefix="/auth", tags=["auth"])
 
 MAX_CODE_ATTEMPTS = 5
-CODE_LIFETIME = timedelta(minutes=10)
+CODE_LIFETIME = timedelta(minutes=CODE_MINUTES)  # the emails say the same
 WRONG_CODE = "The code is wrong."
 CODE_EXPIRED = "The code has expired. Request a new one."
 WRONG_SIGN_IN = "The email or password is incorrect."
