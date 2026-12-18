@@ -1,3 +1,6 @@
+import logging
+import smtplib
+import ssl
 from email.message import EmailMessage
 from typing import ClassVar, Self
 
@@ -9,7 +12,7 @@ from mekuteriya_backend import mailer
 class FakeSMTP:
     sent: ClassVar[list[EmailMessage]] = []
 
-    def __init__(self, host: str, port: int) -> None:
+    def __init__(self, host: str, port: int, **kwargs: object) -> None:
         pass
 
     def __enter__(self) -> Self:
@@ -65,3 +68,45 @@ def test_the_html_escapes_its_text() -> None:
     assert "<script>" not in html
     assert "&lt;1&gt;" in html
     assert "a &amp; b" in html
+
+
+def test_the_mail_server_certificate_is_checked(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict = {}
+
+    class Recorder(FakeSMTP):
+        def __init__(self, host: str, port: int, **kwargs: object) -> None:
+            seen.update(kwargs)
+
+    monkeypatch.setattr(mailer.smtplib, "SMTP_SSL", Recorder)
+    mailer.send_password_changed("reader@example.com")
+
+    context = seen["context"]
+    assert context.verify_mode == ssl.CERT_REQUIRED
+    assert context.check_hostname is True
+    assert seen["timeout"] == mailer.SMTP_TIMEOUT_SECONDS
+
+
+def test_a_failed_email_logs_neither_the_code_nor_the_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class Refusing(FakeSMTP):
+        def send_message(self, message: EmailMessage) -> None:
+            raise smtplib.SMTPRecipientsRefused({"reader@example.com": (550, b"no")})
+
+    monkeypatch.setattr(mailer.smtplib, "SMTP_SSL", Refusing)
+    records: list[logging.LogRecord] = []
+    handler = logging.Handler()
+    handler.emit = records.append  # type: ignore[method-assign]
+    logger = logging.getLogger("mekuteriya_backend.mailer")
+    logger.addHandler(handler)
+    logger.disabled = False  # alembic's logging setup turns old loggers off
+    try:
+        mailer.send_password_reset_code("reader@example.com", "482913")
+    finally:
+        logger.removeHandler(handler)
+
+    [record] = records
+    logged = record.getMessage() + str(record.exc_info)
+    assert "reset code" in logged
+    assert "482913" not in logged
+    assert "reader@example.com" not in logged

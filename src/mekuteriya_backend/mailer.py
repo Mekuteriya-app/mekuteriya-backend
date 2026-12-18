@@ -8,6 +8,7 @@ the same, and no pictures, so nothing is blocked or tracked.
 
 import logging
 import smtplib
+import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formataddr
@@ -102,7 +103,14 @@ You got this email because this address was used in the {APP_NAME} app.</p>
     return text, html
 
 
-def send_email(to: str, subject: str, text: str, html: str | None = None) -> None:
+SMTP_TIMEOUT_SECONDS = 20
+
+
+def send_email(
+    to: str, subject: str, text: str, html: str | None = None, kind: str = "account"
+) -> None:
+    """Sends one email. [kind] (e.g. "sign-up code") is all a failure logs:
+    never the subject (it holds the code) or the address."""
     message = EmailMessage()
     # The inbox shows "Mekuteriya", not a bare address.
     message["From"] = formataddr((APP_NAME, settings.smtp_username))
@@ -113,22 +121,34 @@ def send_email(to: str, subject: str, text: str, html: str | None = None) -> Non
         message.add_alternative(html, subtype="html")
 
     try:
-        with smtplib.SMTP_SSL(settings.smtp_host, settings.smtp_port) as smtp:
+        # A verified connection: without this context Python accepts any
+        # certificate, and a man in the middle could take the mail password.
+        # The timeout keeps a stuck mail server from holding a worker.
+        with smtplib.SMTP_SSL(
+            settings.smtp_host,
+            settings.smtp_port,
+            context=ssl.create_default_context(),
+            timeout=SMTP_TIMEOUT_SECONDS,
+        ) as smtp:
             smtp.login(settings.smtp_username, settings.smtp_password)
             smtp.send_message(message)
-    except (smtplib.SMTPException, OSError):
-        logger.exception("Could not send the email %r", subject)
+    except (smtplib.SMTPException, OSError) as error:
+        # No traceback: it can hold the address (e.g. SMTPRecipientsRefused).
+        logger.error("Could not send a %s email: %s", kind, type(error).__name__)
 
 
-def _send(to: str, subject: str, am: Part, en: Part, code: str | None = None) -> None:
+def _send(
+    to: str, kind: str, subject: str, am: Part, en: Part, code: str | None = None
+) -> None:
     text, html = render(subject, am, en, code)
-    send_email(to, subject, text, html)
+    send_email(to, subject, text, html, kind=kind)
 
 
 def send_sign_up_code(to: str, code: str) -> None:
     # The code leads the subject, so it shows in the phone's notification.
     _send(
         to,
+        "sign-up code",
         f"{code} is your {APP_NAME} code",
         Part(
             "መለያዎን ያረጋግጡ",
@@ -148,6 +168,7 @@ def send_sign_up_code(to: str, code: str) -> None:
 def send_password_reset_code(to: str, code: str) -> None:
     _send(
         to,
+        "reset code",
         f"{code} is your {APP_NAME} password reset code",
         Part(
             "የይለፍ ቃልዎን ይቀይሩ",
@@ -168,6 +189,7 @@ def send_password_reset_code(to: str, code: str) -> None:
 def send_password_changed(to: str) -> None:
     _send(
         to,
+        "password changed",
         f"Your {APP_NAME} password was changed",
         Part(
             "የይለፍ ቃልዎ ተቀይሯል",
@@ -187,6 +209,7 @@ def send_password_changed(to: str) -> None:
 def send_account_exists(to: str) -> None:
     _send(
         to,
+        "account exists",
         f"You already have a {APP_NAME} account",
         Part(
             "መለያ አስቀድመው አለዎት",
