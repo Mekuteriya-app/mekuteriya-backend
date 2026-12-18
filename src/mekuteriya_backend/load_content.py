@@ -73,7 +73,7 @@ def load_saints(db: Session, saints: list[dict]) -> int:
     return len(saints)
 
 
-FEAST_FIELDS = ("name_am", "name_en", "month", "day", "annual", "major", "saint_id")
+FEAST_FIELDS = ("name_am", "name_en", "month", "day", "annual", "major", "saint_id", "position")
 
 
 def load_feasts(db: Session, feasts: list[dict]) -> int:

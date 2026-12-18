@@ -177,7 +177,21 @@ def book_names_a_feast(name_am: str | None, name_en: str | None) -> bool:
     return bool(name_en and _FEAST_NAME_EN.match(name_en))
 
 
-def commemoration_summary(row: Commemoration) -> CommemorationSummary:
+def feast_entries(db: Session) -> set[tuple[int, int, int]]:
+    """(month, day, position) of the entries that are a feast in data/feasts.json,
+    e.g. "የጌታችን ጥምቀት" on ጥር 11: their names do not say "በዓል"."""
+    return {
+        (month, day, position)
+        for month, day, position in db.execute(
+            select(Feast.month, Feast.day, Feast.position).where(Feast.position.is_not(None))
+        ).tuples()
+    }
+
+
+def commemoration_summary(
+    row: Commemoration, feasts: set[tuple[int, int, int]]
+) -> CommemorationSummary:
+    """[feasts]: from feast_entries()."""
     return CommemorationSummary(
         id=row.id,
         position=row.position,
@@ -185,7 +199,9 @@ def commemoration_summary(row: Commemoration) -> CommemorationSummary:
         major=row.major,
         saint_id=row.saint_id,
         annual=row.saint_id is not None,
-        feast=row.saint_id is not None or book_names_a_feast(row.name_am, row.name_en),
+        feast=row.saint_id is not None
+        or (row.month, row.day, row.position) in feasts
+        or book_names_a_feast(row.name_am, row.name_en),
         has_text=LanguageFlags(am=bool(row.text_am), en=bool(row.text_en)),
     )
 
@@ -396,6 +412,7 @@ def synaxarium_day(
         year, month, day, story, _feasts_by_day(year_feasts(db, year), month).get(day, []), fast
     )
     about = book_abouts(db, [saint])[saint.id] if saint else None
+    feasts = feast_entries(db)
     return SynaxariumDayOut(
         **dict(base),
         saint=saint_out(saint, about) if saint and about else None,
@@ -405,7 +422,7 @@ def synaxarium_day(
             saint_summary(s)
             for s in db.scalars(select(Saint).where(Saint.also_monthly_day == day).order_by(Saint.id))
         ],
-        commemorations=[commemoration_summary(r) for r in rows],
+        commemorations=[commemoration_summary(r, feasts) for r in rows],
     )
 
 
@@ -431,6 +448,7 @@ def daily(
         .where(tuple_(Commemoration.month, Commemoration.day).in_([(d.month, d.day) for d in when]))
         .order_by(Commemoration.position)
     ).all()
+    feast_rows = feast_entries(db)
     out = []
     for d in when:
         saint = saints.get(d.day)
@@ -440,7 +458,9 @@ def daily(
                 date=date_out(d),
                 saint=saint_summary(saint) if saint else None,
                 remembered=[
-                    commemoration_summary(r) for r in rows if (r.month, r.day) == (d.month, d.day)
+                    commemoration_summary(r, feast_rows)
+                    for r in rows
+                    if (r.month, r.day) == (d.month, d.day)
                 ],
                 feasts=[f for f in feasts[d.year] if (f.date.month, f.date.day) == (d.month, d.day)],
                 fast=Localized(am=fast.name_am, en=fast.name_en) if fast else None,
@@ -475,8 +495,11 @@ def search_commemorations(
         if (am and am in skeleton(row.name_am or ""))
         or (len(en) >= 2 and en in latin_letters(row.name_en or ""))
     ]
+    feasts = feast_entries(db)
     return [
-        CommemorationFoundOut(**commemoration_summary(row).model_dump(), month=row.month, day=row.day)
+        CommemorationFoundOut(
+            **commemoration_summary(row, feasts).model_dump(), month=row.month, day=row.day
+        )
         for row in found[:SEARCH_RESULTS]
     ]
 
@@ -488,7 +511,7 @@ def get_commemoration(commemoration_id: int, db: Session = Depends(get_db)) -> C
     if row is None:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Commemoration not found.")
     return CommemorationOut(
-        **commemoration_summary(row).model_dump(),
+        **commemoration_summary(row, feast_entries(db)).model_dump(),
         month=row.month,
         day=row.day,
         text=Localized(am=row.text_am, en=row.text_en),

@@ -140,6 +140,9 @@ class Feast(Base):
     saint_id: Mapped[str | None] = mapped_column(
         ForeignKey("saints.id", ondelete="SET NULL")
     )
+    # the entry of the day's Synaxarium list that is this feast
+    # (Commemoration.position), e.g. "የጌታችን ጥምቀት" for Timket: it gets the candle
+    position: Mapped[int | None]
 
 
 class SynaxariumDay(Base):

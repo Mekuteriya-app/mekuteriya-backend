@@ -2,7 +2,7 @@ import pytest
 from sqlalchemy import delete, func, select, update
 
 from mekuteriya_backend.load_content import load_english_synaxarium, load_saints
-from mekuteriya_backend.models import Commemoration, Saint, SaintStory, SynaxariumDay
+from mekuteriya_backend.models import Commemoration, Feast, Saint, SaintStory, SynaxariumDay
 from mekuteriya_backend.synaxarium_en import Day, Entry
 
 MICHAEL = {
@@ -156,6 +156,31 @@ def test_the_feasts_the_book_names_get_the_candle(client, content):
     # "Festival of St Michael": a feast by its name, before any saint is linked.
     michael = client.get("/synaxarium/3/12").json()["commemorations"][0]
     assert (michael["feast"], michael["annual"]) == (True, False)
+
+
+def test_a_feast_in_the_feast_list_gives_its_entry_the_candle(client, content):
+    """Timket: the book's entry is "የጌታችን ጥምቀት", with no "በዓል" in its name.
+    data/feasts.json names the entry (position), so it is bold with a candle too:
+    in the day's list, the morning notifications and the search."""
+    db = content
+    db.execute(delete(Feast))
+    db.add(SynaxariumDay(month=5, day=11))
+    db.flush()
+    db.add_all([
+        Commemoration(month=5, day=11, position=1, name_am="የጌታችን ጥምቀት", name_en="Baptism of Christ"),
+        Commemoration(month=5, day=11, position=3, name_am="የፋርስ ሰው እንጣልዮስ", name_en="Anatolius"),
+        Feast(id="timket", name_am="ጥምቀት", name_en="Timket (Epiphany)", month=5, day=11,
+              major=True, position=1),
+    ])
+    db.flush()
+    names = client.get("/synaxarium/5/11").json()["commemorations"]
+    assert [(c["name"]["am"], c["feast"]) for c in names] == [
+        ("የጌታችን ጥምቀት", True), ("የፋርስ ሰው እንጣልዮስ", False),
+    ]
+    [found] = client.get("/commemorations", params={"q": "ጥምቀት"}).json()
+    assert found["feast"] is True
+    [day] = client.get("/daily", params={"start": "2027-01-19", "days": 1}).json()
+    assert [c["feast"] for c in day["remembered"]] == [True, False]
 
 
 def test_each_name_says_which_languages_have_text(client, content):
