@@ -13,6 +13,9 @@ class SignUpRequest(BaseModel):
 class ConfirmSignUpRequest(BaseModel):
     email: EmailStr
     code: str = Field(pattern=r"^\d{6}$")
+    # The password chosen at sign-up, sent again: the code proves who owns
+    # the inbox, the password proves who chose it.
+    password: str = Field(max_length=128)
 
 
 class EmailRequest(BaseModel):

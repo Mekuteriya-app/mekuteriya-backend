@@ -155,7 +155,7 @@ def sign_up(client: TestClient, outbox: Outbox, db: Session):
         ).status_code == 204
         response = client.post(
             "/auth/confirm-sign-up",
-            json={"email": email, "code": outbox.last_code(email)},
+            json={"email": email, "code": outbox.last_code(email), "password": password},
         )
         assert response.status_code == 200
         wait(db, 3600)  # so the next code email is not blocked by the cooldown

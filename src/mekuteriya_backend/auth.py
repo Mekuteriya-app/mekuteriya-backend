@@ -200,7 +200,18 @@ def confirm_sign_up(
     email = body.email.lower()
     _check_code_limits(db, request, email)
     pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == email))
-    if pending is None or not _code_matches(pending, body.code, db):
+    code_ok = pending is not None and _code_matches(pending, body.code, db)
+    # Someone else may have signed up again with this email in the meantime,
+    # choosing their own password: only the password chosen with this code
+    # may create the account. Checked even without a row, so every answer
+    # takes the same time.
+    password_ok = verify_password(
+        body.password, pending.password_hash if pending else DUMMY_HASH
+    )
+    if pending is None or not code_ok or not password_ok:
+        if pending is not None and code_ok:
+            pending.attempts += 1  # a right code with the wrong password
+            db.commit()
         raise _wrong_code(db, request, email)
 
     user = User(email=email, password_hash=pending.password_hash)

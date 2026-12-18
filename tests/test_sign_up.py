@@ -12,8 +12,10 @@ def start(client, email=EMAIL, password=PASSWORD):
     return client.post("/auth/sign-up", json={"email": email, "password": password})
 
 
-def confirm(client, code, email=EMAIL):
-    return client.post("/auth/confirm-sign-up", json={"email": email, "code": code})
+def confirm(client, code, email=EMAIL, password=PASSWORD):
+    return client.post(
+        "/auth/confirm-sign-up", json={"email": email, "code": code, "password": password}
+    )
 
 
 def test_sign_up_sends_a_code_and_confirm_signs_in(client, outbox):
@@ -98,3 +100,23 @@ def test_resend_for_unknown_email_is_204_and_sends_nothing(client, outbox):
     response = client.post("/auth/resend-sign-up-code", json={"email": "nobody@example.com"})
     assert response.status_code == 204
     assert outbox.emails == []
+
+
+def test_a_second_sign_up_cannot_choose_the_password(client, outbox, db):
+    """Someone who knows the email signs up again with their own password:
+    the owner's code must not create the account with that password."""
+    start(client)
+    wait(db, 61)
+    assert start(client, password="attacker-pass-1").status_code == 204
+    code = outbox.last_code(EMAIL)  # reaches only the owner's inbox
+
+    # The code alone is not enough: the password chosen with it is needed.
+    assert confirm(client, code).status_code == 400
+    assert client.post(
+        "/auth/sign-in", json={"email": EMAIL, "password": "attacker-pass-1"}
+    ).status_code == 401
+
+    # The owner signs up again, and their password wins.
+    wait(db, 61)
+    start(client)
+    assert confirm(client, outbox.last_code(EMAIL)).status_code == 200
