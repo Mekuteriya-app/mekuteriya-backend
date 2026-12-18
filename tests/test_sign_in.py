@@ -1,4 +1,11 @@
+from datetime import UTC, datetime, timedelta
+
+import jwt
 from conftest import PASSWORD, bearer
+from sqlalchemy import select
+
+from mekuteriya_backend.config import settings
+from mekuteriya_backend.models import UserSession
 
 EMAIL = "abebe@example.com"
 
@@ -47,3 +54,32 @@ def test_sign_out_everywhere_ends_all_devices(client, sign_up, sign_in):
     assert response.status_code == 204
     assert client.get("/auth/me", headers=bearer(phone_1)).status_code == 401
     assert client.get("/auth/me", headers=bearer(phone_2)).status_code == 401
+
+
+def test_a_used_session_moves_its_end_forward(client, sign_up, db):
+    """Like modern apps: a phone that keeps using the app stays signed in."""
+    token = sign_up()
+    session = db.scalars(select(UserSession)).one()
+    # Pretend the user signed in 170 days ago: 10 days were left.
+    session.expires_at = datetime.now(UTC) + timedelta(days=10)
+    db.commit()
+
+    assert client.get("/auth/me", headers=bearer(token)).status_code == 200
+    db.refresh(session)
+    idle = timedelta(days=settings.session_idle_days)
+    assert session.expires_at > datetime.now(UTC) + idle - timedelta(minutes=1)
+
+
+def test_a_session_unused_too_long_ends(client, sign_up, db):
+    token = sign_up()
+    session = db.scalars(select(UserSession)).one()
+    session.expires_at = datetime.now(UTC) - timedelta(seconds=1)
+    db.commit()
+
+    assert client.get("/auth/me", headers=bearer(token)).status_code == 401
+
+
+def test_the_token_has_no_end_date_of_its_own(client, sign_up):
+    """The session row decides when it ends, not a date inside the token."""
+    claims = jwt.decode(sign_up(), options={"verify_signature": False})
+    assert "exp" not in claims

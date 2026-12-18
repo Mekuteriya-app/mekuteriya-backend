@@ -65,8 +65,7 @@ GOOGLE_CONFIRM_MAX_AGE = timedelta(minutes=10)
 def _start_session(user: User, db: Session) -> AuthResponse:
     session = UserSession(
         user_id=user.id,
-        expires_at=datetime.now(UTC)
-        + timedelta(days=settings.access_token_lifetime_days),
+        expires_at=datetime.now(UTC) + timedelta(days=settings.session_idle_days),
     )
     db.add(session)
     db.commit()

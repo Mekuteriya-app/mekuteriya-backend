@@ -29,16 +29,12 @@ def generate_code() -> str:
 
 
 def _create_token(
-    user_id: uuid.UUID, token_type: str, lifetime: timedelta, **extra: str
+    user_id: uuid.UUID, token_type: str, lifetime: timedelta | None, **extra: str
 ) -> str:
     now = datetime.now(UTC)
-    payload = {
-        "sub": str(user_id),
-        "type": token_type,
-        "iat": now,
-        "exp": now + lifetime,
-        **extra,
-    }
+    payload = {"sub": str(user_id), "type": token_type, "iat": now, **extra}
+    if lifetime is not None:
+        payload["exp"] = now + lifetime
     return jwt.encode(payload, settings.jwt_secret, algorithm=JWT_ALGORITHM)
 
 
@@ -53,8 +49,10 @@ def _read_token(token: str, token_type: str) -> dict | None:
 
 
 def create_access_token(user_id: uuid.UUID, session_id: uuid.UUID) -> str:
-    lifetime = timedelta(days=settings.access_token_lifetime_days)
-    return _create_token(user_id, ACCESS_TOKEN, lifetime, sid=str(session_id))
+    # No end date in the token itself: its session row decides (see
+    # get_current_session), so a session used every day never ends, and
+    # signing out or a password change ends it at once.
+    return _create_token(user_id, ACCESS_TOKEN, None, sid=str(session_id))
 
 
 def read_access_token(token: str) -> tuple[uuid.UUID, uuid.UUID] | None:

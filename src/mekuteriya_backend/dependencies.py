@@ -1,7 +1,10 @@
+from datetime import UTC, datetime, timedelta
+
 from fastapi import Depends, HTTPException, Response, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend.config import settings
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.models import User, UserSession
 from mekuteriya_backend.security import read_access_token
@@ -27,8 +30,16 @@ def get_current_session(
     user_id, session_id = claims
 
     session = db.get(UserSession, session_id)
-    if session is None or session.user_id != user_id:
+    now = datetime.now(UTC)
+    if session is None or session.user_id != user_id or session.expires_at <= now:
         raise _not_signed_in()
+
+    # Used now: it ends [session_idle_days] from today. Saved at most once a
+    # day, so most requests don't write to the database.
+    idle = timedelta(days=settings.session_idle_days)
+    if session.expires_at < now + idle - timedelta(days=1):
+        session.expires_at = now + idle
+        db.commit()
     return session
 
 

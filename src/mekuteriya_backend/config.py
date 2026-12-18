@@ -10,7 +10,9 @@ class Settings(BaseSettings):
     smtp_username: str
     smtp_password: str
     jwt_secret: str
-    access_token_lifetime_days: int = 30
+    # Like other modern apps, a phone stays signed in while it is used: each
+    # use moves the end forward. Only a session unused this long ends.
+    session_idle_days: int = 180
     google_client_ids: list[str] = []
 
 
