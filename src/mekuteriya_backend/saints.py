@@ -184,7 +184,7 @@ def feast_entries(db: Session) -> set[tuple[int, int, int]]:
         (month, day, position)
         for month, day, position in db.execute(
             select(Feast.month, Feast.day, Feast.position).where(Feast.position.is_not(None))
-        ).tuples()
+        )
     }
 
 
