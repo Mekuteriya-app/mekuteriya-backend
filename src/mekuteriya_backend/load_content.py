@@ -7,6 +7,7 @@
     uv run python -m mekuteriya_backend.load_content review-am /path/to/ocr-amharic data/synaxarium_am
     uv run python -m mekuteriya_backend.load_content synaxarium-am data/synaxarium_am
     uv run python -m mekuteriya_backend.load_content churches data/churches.json data/church_overrides.json
+    uv run python -m mekuteriya_backend.load_content churches-added data/churches_added.json
 
 Every load is an "upsert" (update or insert): running it again updates the rows
 instead of making copies. English and Amharic never overwrite each other.
@@ -140,6 +141,31 @@ def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict])
     db.execute(delete(Church).where(Church.source == "osm", Church.id.not_in(kept)))
     db.commit()
     return sorted(set(overrides) - {c["id"] for c in churches})
+
+
+def load_added_churches(db: Session, churches: list[dict]) -> int:
+    """The churches users suggested and an admin checked (data/churches_added.json,
+    written by `python -m mekuteriya_backend.suggestions approve`). Kept apart from
+    the OpenStreetMap list, so a new OSM file never removes them. A church taken
+    out of the file is removed. Returns how many were loaded."""
+    saint_ids = set(db.scalars(select(Saint.id)))
+    for church in churches:
+        if not str(church["id"]).startswith("added-"):
+            raise ValueError(f"{church['id']}: added churches' ids start with 'added-'")
+        if church.get("dedicated_to") not in saint_ids | {None}:
+            raise ValueError(f"{church['id']}: no saint {church['dedicated_to']!r}")
+        values = {f: church.get(f) for f in CHURCH_FIELDS}
+        statement = insert(Church).values(id=church["id"], source="added", **values)
+        db.execute(
+            statement.on_conflict_do_update(
+                index_elements=[Church.id],
+                set_={f: statement.excluded[f] for f in CHURCH_FIELDS},
+            )
+        )
+    kept = [c["id"] for c in churches]
+    db.execute(delete(Church).where(Church.source == "added", Church.id.not_in(kept)))
+    db.commit()
+    return len(churches)
 
 
 STORY_FIELDS = ("position", "source", "about_am", "about_en")
@@ -326,6 +352,7 @@ def main() -> None:
             "review-am",
             "synaxarium-am",
             "churches",
+            "churches-added",
         ],
     )
     parser.add_argument("path", type=Path)
@@ -355,6 +382,9 @@ def main() -> None:
             print(f"Loaded {len(churches) - hidden} churches ({len(overrides)} hand fixes).")
             if unused:
                 print(f"Warning: overrides for churches not in the file (remove them): {unused}")
+        elif args.what == "churches-added":
+            added = json.loads(args.path.read_text(encoding="utf-8"))["churches"]
+            print(f"Loaded {load_added_churches(db, added)} churches added by users.")
         elif args.what == "review-am":
             if args.out is None:
                 parser.error("review-am needs the folder to write the review files to")
