@@ -484,23 +484,31 @@ def search_commemorations(
     am, en = skeleton(q), latin_letters(q)
     if not am and len(en) < 2:
         return []
-    rows = db.scalars(
-        select(Commemoration).order_by(
+    # Only the names are compared: the stories (most of the data) are read
+    # just for the entries that are shown.
+    names = db.execute(
+        select(Commemoration.id, Commemoration.name_am, Commemoration.name_en).order_by(
             Commemoration.month, Commemoration.day, Commemoration.position
         )
     )
     found = [
-        row
-        for row in rows
+        row.id
+        for row in names
         if (am and am in skeleton(row.name_am or ""))
         or (len(en) >= 2 and en in latin_letters(row.name_en or ""))
-    ]
+    ][:SEARCH_RESULTS]
+    rows = {
+        row.id: row
+        for row in db.scalars(select(Commemoration).where(Commemoration.id.in_(found)))
+    }
     feasts = feast_entries(db)
     return [
         CommemorationFoundOut(
-            **commemoration_summary(row, feasts).model_dump(), month=row.month, day=row.day
+            **commemoration_summary(rows[i], feasts).model_dump(),
+            month=rows[i].month,
+            day=rows[i].day,
         )
-        for row in found[:SEARCH_RESULTS]
+        for i in found
     ]
 
 
