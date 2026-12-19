@@ -3,7 +3,7 @@ from datetime import UTC, datetime, timedelta
 from conftest import PASSWORD, bearer, wait, wrong_code
 from sqlalchemy import select, update
 
-from mekuteriya_backend.models import PendingSignUp
+from mekuteriya_backend.models import PendingSignUp, User
 
 EMAIL = "abebe@example.com"
 
@@ -135,3 +135,22 @@ def test_wrong_codes_do_not_tell_who_has_an_account(client, outbox, sign_up, db)
         ]
 
     assert answers("owner@example.com") == answers("nobody@example.com")
+
+
+def test_the_same_code_sent_twice_at_once_signs_in_both_times(client, outbox, db):
+    # A double tap: the other request made the account a moment before this one.
+    start(client)
+    pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == EMAIL))
+    db.add(User(email=EMAIL, password_hash=pending.password_hash))
+    db.commit()
+
+    response = confirm(client, outbox.last_code(EMAIL))
+    assert response.status_code == 200
+    assert client.get("/auth/me", headers=bearer(response.json()["access_token"])).status_code == 200
+
+
+def test_an_account_made_another_way_in_the_meantime_is_not_signed_in(client, outbox, db):
+    start(client)
+    db.add(User(email=EMAIL, password_hash=None))  # e.g. Google, a moment ago
+    db.commit()
+    assert confirm(client, outbox.last_code(EMAIL)).status_code == 400

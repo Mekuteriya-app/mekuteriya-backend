@@ -32,6 +32,10 @@ def verify_google_id_token(token: str) -> GoogleIdentity:
     if not settings.google_client_ids:
         raise GoogleTokenError("Google sign-in is not set up")
     try:
+        # Only Google's kind of token (RS256) is worth looking up Google's keys
+        # for: junk tokens must not make the server call Google each time.
+        if jwt.get_unverified_header(token).get("alg") != "RS256":
+            raise GoogleTokenError("Not a Google ID token")
         claims = jwt.decode(
             token,
             _signing_key(token),

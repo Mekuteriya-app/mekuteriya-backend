@@ -3,12 +3,19 @@ import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request, Response, status
 from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 
 from mekuteriya_backend import auth, churches, pages, reminders, saints
 from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 from mekuteriya_backend.config import settings
+from mekuteriya_backend.crash_reports import start_crash_reports
+from mekuteriya_backend.database import get_db
+from mekuteriya_backend.security import ServerBusy
 
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s"
@@ -29,6 +36,7 @@ class _HideQueryStrings(logging.Filter):
 
 
 logging.getLogger("uvicorn.access").addFilter(_HideQueryStrings())
+start_crash_reports()  # before the app is made, so its errors are caught too
 
 
 async def _cleanup_forever() -> None:
@@ -61,6 +69,23 @@ app.include_router(reminders.router)
 app.include_router(pages.router)
 
 
+@app.exception_handler(ServerBusy)
+def server_busy(request: Request, error: ServerBusy) -> JSONResponse:
+    """Too many sign-ins at the same moment: the app says "try again"."""
+    return JSONResponse(
+        {"detail": "The server is busy. Please try again in a moment."},
+        status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+        headers={"Retry-After": "5"},
+    )
+
+
 @app.get("/health")
-def health() -> dict[str, str]:
+def health(response: Response, db: Session = Depends(get_db)) -> dict[str, str]:
+    """For uptime monitors: "ok" only when the database answers too, else 503."""
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        logging.getLogger(__name__).error("Health check: the database does not answer")
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        return {"status": "database unavailable"}
     return {"status": "ok"}

@@ -1,7 +1,8 @@
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, status
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import rate_limit
@@ -38,11 +39,15 @@ from mekuteriya_backend.schemas import (
 )
 from mekuteriya_backend.security import (
     DUMMY_HASH,
+    code_matches,
     create_access_token,
     create_reset_token,
     generate_code,
+    hash_code,
     hash_password,
     read_reset_token,
+    reset_stamp,
+    verify_and_upgrade_password,
     verify_password,
 )
 
@@ -92,7 +97,7 @@ def _limit_code_sending(db: Session, request: Request, email: str) -> None:
 def _new_code() -> tuple[str, str]:
     """A new 6-digit code and its hash."""
     code = generate_code()
-    return code, hash_password(code)
+    return code, hash_code(code)
 
 
 def _set_code(row: PendingSignUp | PasswordReset, code_hash: str) -> None:
@@ -101,50 +106,57 @@ def _set_code(row: PendingSignUp | PasswordReset, code_hash: str) -> None:
     row.attempts = 0
 
 
-def _code_fail_keys(request: Request, email: str) -> tuple[str, str]:
+def _code_fail_limits(request: Request, email: str) -> tuple[tuple[str, rate_limit.Rule], ...]:
     """Wrong codes are counted per email from this address, and per address.
     Not per email alone: then anyone could use up a real user's tries from
     elsewhere. Guessing stays bounded: 5 tries per code, 5 codes an hour."""
     ip = client_ip(request)
-    return f"code-fail:{email}:{ip}", f"code-fail-ip:{ip}"
+    return (
+        (f"code-fail:{email}:{ip}", rate_limit.CODE_FAILS),
+        (f"code-fail-ip:{ip}", rate_limit.CODE_FAILS_PER_IP),
+    )
 
 
-def _check_code_limits(db: Session, request: Request, email: str) -> None:
-    email_ip, ip = _code_fail_keys(request, email)
-    rate_limit.check(db, email_ip, rate_limit.CODE_FAILS)
-    rate_limit.check(db, ip, rate_limit.CODE_FAILS_PER_IP)
+def _reserve_code_try(db: Session, request: Request, email: str) -> list[int]:
+    """Counts this code try as wrong before checking it (see rate_limit.reserve)."""
+    return rate_limit.reserve(db, *_code_fail_limits(request, email))
 
 
 def _code_matches(row: PendingSignUp | PasswordReset | None, code: str, db: Session) -> bool:
-    """Whether [code] is the row's live code. Without a row a dummy hash is
-    checked, so every answer takes the same time."""
+    """Whether [code] is the row's live code. The try is counted in the
+    database in one step before the code is compared (attempts = attempts + 1,
+    only while tries are left and the code is live): requests sent all at
+    once each take one of the 5 tries, never more."""
     if row is None:
-        verify_password(code, DUMMY_HASH)
+        code_matches(code, None)  # the same work, so the same time
         return False
-    used_up = row.expires_at < datetime.now(UTC) or row.attempts >= MAX_CODE_ATTEMPTS
-    if verify_password(code, row.code_hash) and not used_up:
-        return True
-    if not used_up:
-        row.attempts += 1
-        db.commit()
-    return False
+    model = type(row)
+    stored = db.execute(
+        update(model)
+        .where(
+            model.id == row.id,
+            model.attempts < MAX_CODE_ATTEMPTS,
+            model.expires_at > func.now(),
+        )
+        .values(attempts=model.attempts + 1)
+        .returning(model.code_hash)
+    ).scalar_one_or_none()
+    db.commit()
+    return code_matches(code, stored) and stored is not None
 
 
-def _wrong_code(db: Session, request: Request, email: str) -> HTTPException:
-    for key in _code_fail_keys(request, email):
-        rate_limit.record(db, key)
+def _wrong_code() -> HTTPException:
     return HTTPException(status.HTTP_400_BAD_REQUEST, WRONG_CODE)
 
 
 def _check_password(
     db: Session, user: User, password: str, message: str
 ) -> None:
-    key = f"password-fail:{user.id}"
-    rate_limit.check(db, key, rate_limit.PASSWORD_FAILS)
     stored_hash = user.password_hash
+    tries = rate_limit.reserve(db, (f"password-fail:{user.id}", rate_limit.PASSWORD_FAILS))
     if not verify_password(password, stored_hash or DUMMY_HASH) or stored_hash is None:
-        rate_limit.record(db, key)
         raise HTTPException(status.HTTP_400_BAD_REQUEST, message)
+    rate_limit.release(db, tries)
 
 
 def _confirm_with_google(user: User, id_token: str) -> None:
@@ -214,26 +226,31 @@ def confirm_sign_up(
     body: ConfirmSignUpRequest, request: Request, db: Session = Depends(get_db)
 ) -> AuthResponse:
     email = body.email.lower()
-    _check_code_limits(db, request, email)
+    tries = _reserve_code_try(db, request, email)
     pending = db.scalar(select(PendingSignUp).where(PendingSignUp.email == email))
+    pending_hash = pending.password_hash if pending else None
     code_ok = _code_matches(pending, body.code, db)
     # Someone else may have signed up again with this email in the meantime,
     # choosing their own password: only the password chosen with this code
     # may create the account. Checked even without a row, so every answer
     # takes the same time.
-    password_ok = verify_password(
-        body.password, pending.password_hash if pending else DUMMY_HASH
-    )
-    if pending is None or not code_ok or not password_ok:
-        if pending is not None and code_ok:
-            pending.attempts += 1  # a right code with the wrong password
-            db.commit()
-        raise _wrong_code(db, request, email)
+    password_ok = verify_password(body.password, pending_hash or DUMMY_HASH)
+    if pending_hash is None or not code_ok or not password_ok:
+        raise _wrong_code()
 
-    user = User(email=email, password_hash=pending.password_hash)
+    rate_limit.release(db, tries)
+    user = User(email=email, password_hash=pending_hash)
     db.add(user)
-    db.delete(pending)
-    db.commit()
+    db.execute(delete(PendingSignUp).where(PendingSignUp.email == email))
+    try:
+        db.commit()
+    except IntegrityError:
+        # The same code sent twice at once (a double tap or a retry): the other
+        # request made the account a moment ago. Same password: sign in to it.
+        db.rollback()
+        user = db.scalar(select(User).where(User.email == email))
+        if user is None or user.password_hash != pending_hash:
+            raise _wrong_code() from None
     return _start_session(user, db)
 
 
@@ -249,22 +266,25 @@ def sign_in(
     # Wrong passwords for this email from this address block quickly; from
     # everywhere together only after many, so nobody can easily lock a real
     # user out from their own computer, while guessing stays bounded.
-    keys = (
+    tries = rate_limit.reserve(
+        db,
         (f"sign-in-fail:{email}:{ip}", rate_limit.SIGN_IN_FAILS),
         (f"sign-in-fail:{email}", rate_limit.SIGN_IN_FAILS_PER_EMAIL),
         (f"sign-in-fail-ip:{ip}", rate_limit.SIGN_IN_FAILS_PER_IP),
     )
-    for key, rule in keys:
-        rate_limit.check(db, key, rule)
 
     user = db.scalar(select(User).where(User.email == email))
     stored_hash = user.password_hash if user else None
-    password_ok = verify_password(body.password, stored_hash or DUMMY_HASH)
+    db.commit()  # hand the connection back while the slow check runs
+    password_ok, upgraded_hash = verify_and_upgrade_password(
+        body.password, stored_hash or DUMMY_HASH
+    )
     if user is None or stored_hash is None or not password_ok:
-        for key, _ in keys:
-            rate_limit.record(db, key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, WRONG_SIGN_IN)
 
+    rate_limit.release(db, tries)
+    if upgraded_hash is not None:
+        user.password_hash = upgraded_hash  # saved with the new session
     return _start_session(user, db)
 
 
@@ -276,13 +296,14 @@ def sign_in_with_google(
         raise HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE, "Google sign-in is not available."
         )
-    ip_key = f"google-fail-ip:{client_ip(request)}"
-    rate_limit.check(db, ip_key, rate_limit.SIGN_IN_FAILS_PER_IP)
+    tries = rate_limit.reserve(
+        db, (f"google-fail-ip:{client_ip(request)}", rate_limit.SIGN_IN_FAILS_PER_IP)
+    )
     try:
         google = verify_google_id_token(body.id_token)
     except GoogleTokenError:
-        rate_limit.record(db, ip_key)
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, GOOGLE_FAILED) from None
+    rate_limit.release(db, tries)
 
     user = db.scalar(select(User).where(User.google_sub == google.sub))
     if user is None:
@@ -294,7 +315,15 @@ def sign_in_with_google(
             raise HTTPException(status.HTTP_409_CONFLICT, GOOGLE_OTHER_ACCOUNT)
         user.google_sub = google.sub
         db.execute(delete(PendingSignUp).where(PendingSignUp.email == google.email))
-        db.commit()
+        try:
+            db.commit()
+        except IntegrityError:
+            # Two first sign-ins at once (a double tap): the other one made or
+            # linked the account a moment ago.
+            db.rollback()
+            user = db.scalar(select(User).where(User.google_sub == google.sub))
+            if user is None:
+                raise HTTPException(status.HTTP_409_CONFLICT, GOOGLE_OTHER_ACCOUNT) from None
     return _start_session(user, db)
 
 
@@ -354,15 +383,17 @@ def verify_reset_code(
     body: VerifyResetCodeRequest, request: Request, db: Session = Depends(get_db)
 ) -> ResetTokenResponse:
     email = body.email.lower()
-    _check_code_limits(db, request, email)
+    tries = _reserve_code_try(db, request, email)
     reset = db.scalar(select(PasswordReset).join(User).where(User.email == email))
-    if reset is None or not _code_matches(reset, body.code, db):
-        raise _wrong_code(db, request, email)
+    # Checked with or without a reset, so an unknown email takes the same time.
+    if not _code_matches(reset, body.code, db) or reset is None:
+        raise _wrong_code()
 
+    rate_limit.release(db, tries)
     reset.verified_at = datetime.now(UTC)
     reset.attempts = MAX_CODE_ATTEMPTS  # a code gives one reset token, not more
     db.commit()
-    return ResetTokenResponse(reset_token=create_reset_token(reset.user_id))
+    return ResetTokenResponse(reset_token=create_reset_token(reset.user_id, reset.verified_at))
 
 
 @router.post("/reset-password", status_code=status.HTTP_204_NO_CONTENT)
@@ -371,13 +402,18 @@ def reset_password(
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
 ) -> None:
-    user_id = read_reset_token(body.reset_token)
+    token = read_reset_token(body.reset_token)
     reset = (
-        db.scalar(select(PasswordReset).where(PasswordReset.user_id == user_id))
-        if user_id
+        db.scalar(select(PasswordReset).where(PasswordReset.user_id == token[0]))
+        if token
         else None
     )
-    if reset is None or reset.verified_at is None:
+    if (
+        token is None
+        or reset is None
+        or reset.verified_at is None
+        or reset_stamp(reset.verified_at) != token[1]  # an older code's token
+    ):
         raise HTTPException(status.HTTP_400_BAD_REQUEST, RESET_EXPIRED)
 
     user = db.get_one(User, reset.user_id)

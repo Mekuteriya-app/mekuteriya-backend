@@ -1,5 +1,7 @@
 from conftest import bearer, wait, wrong_code
 
+from mekuteriya_backend import auth
+
 EMAIL = "abebe@example.com"
 NEW_PASSWORD = "new-password-2"
 
@@ -79,3 +81,28 @@ def test_a_reset_code_gives_only_one_reset_token(client, outbox, sign_up):
     body = {"email": "abebe@example.com", "code": outbox.last_code("abebe@example.com")}
     assert client.post("/auth/verify-reset-code", json=body).status_code == 200
     assert client.post("/auth/verify-reset-code", json=body).status_code == 400
+
+
+def test_an_older_reset_token_stops_working_when_a_newer_code_is_verified(
+    client, outbox, sign_up, db
+):
+    sign_up()
+    forgot(client)
+    older = verify(client, outbox.last_code(EMAIL)).json()["reset_token"]
+    wait(db, 61)
+    forgot(client)
+    newer = verify(client, outbox.last_code(EMAIL)).json()["reset_token"]
+    assert reset(client, older).status_code == 400
+    assert reset(client, newer).status_code == 204
+
+
+def test_verify_takes_the_same_work_for_an_unknown_email(client, outbox, sign_up, monkeypatch):
+    # Same answer AND same work, so its speed cannot tell who has an account.
+    sign_up()
+    forgot(client)
+    checks = []
+    real = auth.code_matches
+    monkeypatch.setattr(auth, "code_matches", lambda *a: checks.append(1) or real(*a))
+    assert verify(client, "000000").status_code == 400
+    assert verify(client, "000000", email="nobody@example.com").status_code == 400
+    assert len(checks) == 2

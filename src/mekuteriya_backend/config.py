@@ -23,6 +23,9 @@ class Settings(BaseSettings):
     # Shown on the public account-deletion page for people who can't open
     # the app. Empty: the page explains only the in-app way.
     support_email: str | None = None
+    # Crash reports (sentry.io): the project's DSN. Empty: none are sent.
+    sentry_dsn: str | None = None
+    sentry_environment: str = "production"
 
 
 settings = Settings()

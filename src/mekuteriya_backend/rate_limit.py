@@ -1,9 +1,10 @@
+import ipaddress
 import math
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException, Request, status
-from sqlalchemy import func, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.models import RateLimitHit
@@ -37,7 +38,19 @@ CHURCH_SUGGESTIONS = Rule(10, timedelta(days=1))  # per signed-in user
 
 
 def client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+    """Who is asking, for the per-address limits. An IPv6 address counts as its
+    /64 block: one home or phone gets a whole block of addresses, and counting
+    each one alone would give an attacker endless fresh "addresses"."""
+    host = request.client.host if request.client else "unknown"
+    try:
+        address = ipaddress.ip_address(host)
+    except ValueError:
+        return host
+    if isinstance(address, ipaddress.IPv6Address):
+        if address.ipv4_mapped is not None:  # ::ffff:1.2.3.4 is 1.2.3.4
+            return str(address.ipv4_mapped)
+        return str(ipaddress.ip_network(f"{address}/64", strict=False))
+    return str(address)
 
 
 def check(db: Session, key: str, *rules: Rule) -> None:
@@ -69,3 +82,26 @@ def limit(db: Session, key: str, *rules: Rule) -> None:
     db.execute(select(func.pg_advisory_xact_lock(func.hashtext(key))))
     check(db, key, *rules)
     record(db, key)
+
+
+def reserve(db: Session, *limits: tuple[str, Rule]) -> list[int]:
+    """Counts a try (a password or a code to check) as failed before it is
+    checked, or refuses it. Requests arriving together wait their turn on each
+    key's lock, so a burst cannot slip past the limit while the slow checks
+    run. When the try succeeds, call release() with the returned ids: a
+    right password or code is not a failure."""
+    for key, _ in sorted(limits):  # always the same order: no deadlock
+        db.execute(select(func.pg_advisory_xact_lock(func.hashtext(key))))
+    for key, rule in limits:
+        check(db, key, rule)
+    hits = [RateLimitHit(key=key, created_at=datetime.now(UTC)) for key, _ in limits]
+    db.add_all(hits)
+    db.commit()  # also hands the connection back while the slow check runs
+    return [hit.id for hit in hits]
+
+
+def release(db: Session, hit_ids: list[int]) -> None:
+    """The try succeeded: it no longer counts as a failure."""
+    db.execute(delete(RateLimitHit).where(RateLimitHit.id.in_(hit_ids)))
+    db.commit()
+

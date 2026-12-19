@@ -2,10 +2,11 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 from conftest import PASSWORD, bearer
+from pwdlib.hashers.argon2 import Argon2Hasher
 from sqlalchemy import select
 
 from mekuteriya_backend.config import settings
-from mekuteriya_backend.models import UserSession
+from mekuteriya_backend.models import User, UserSession
 
 EMAIL = "abebe@example.com"
 
@@ -83,3 +84,17 @@ def test_the_token_has_no_end_date_of_its_own(client, sign_up):
     """The session row decides when it ends, not a date inside the token."""
     claims = jwt.decode(sign_up(), options={"verify_signature": False})
     assert "exp" not in claims
+
+
+def test_an_old_weaker_password_hash_is_upgraded_at_sign_in(client, sign_up, sign_in, db):
+    sign_up()
+    user = db.scalar(select(User).where(User.email == "abebe@example.com"))
+    weak = Argon2Hasher(memory_cost=8192, time_cost=1).hash(PASSWORD)
+    user.password_hash = weak
+    db.commit()
+
+    sign_in()
+    db.refresh(user)
+    assert user.password_hash != weak
+    assert "m=65536" in user.password_hash  # today's strength
+    sign_in()  # and the password still works

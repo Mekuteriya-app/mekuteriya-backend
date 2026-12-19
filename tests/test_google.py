@@ -175,3 +175,11 @@ def test_delete_without_any_confirmation_is_400(client):
     token = google_sign_in(client, google_token()).json()["access_token"]
     response = client.post("/auth/delete-account", headers=bearer(token), json={})
     assert response.status_code == 400
+
+
+def test_a_token_not_signed_like_googles_is_refused_without_asking_google(client, monkeypatch):
+    asked = []
+    monkeypatch.setattr(google_auth, "_signing_key", lambda token: asked.append(token))
+    hs256 = jwt.encode({"sub": "x"}, "a-secret-of-at-least-32-characters!!", algorithm="HS256")
+    assert google_sign_in(client, hs256).status_code == 401
+    assert asked == []

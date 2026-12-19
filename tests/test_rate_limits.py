@@ -97,3 +97,17 @@ def test_wrong_passwords_from_elsewhere_do_not_lock_the_owner_out(client, sign_u
 
     owner = client.post("/auth/sign-in", json={"email": EMAIL, "password": PASSWORD})
     assert owner.status_code == 200
+
+
+def test_an_ipv6_home_counts_as_one_address():
+    from starlette.requests import Request
+
+    from mekuteriya_backend.rate_limit import client_ip
+
+    def ip(host: str) -> str:
+        return client_ip(Request({"type": "http", "client": (host, 1)}))
+
+    assert ip("2001:db8:1:2:aaaa::1") == ip("2001:db8:1:2:bbbb::9") == "2001:db8:1:2::/64"
+    assert ip("2001:db8:1:3::1") != ip("2001:db8:1:2::1")
+    assert ip("::ffff:10.0.0.7") == "10.0.0.7"
+    assert ip("10.0.0.7") == "10.0.0.7"
