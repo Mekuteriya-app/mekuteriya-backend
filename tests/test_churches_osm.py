@@ -306,6 +306,24 @@ def test_a_church_with_no_address_gets_the_nearest_place_as_its_area():
     assert alone["area_am"] is None and alone["area_en"] is None
 
 
+def test_places_that_are_not_areas_are_not_used():
+    # a stream, a hill or one building: old imported points, not where people live
+    assert place_from_osm(9.0, 38.8, {"place": "locality", "name": "T'Afo Shet'"}) is None
+    for name in (
+        "Lideta Gebri'El Bete Kristiyan",
+        "መካነ ሰላም ቤተ ክርስቲያን",
+        "ቦሌ ለሚ ኢንዳስትሪያል ፓርክ Bole Lemi Industrial Park",
+        "Adigrat Polis T'Abiya",
+        "EECMY Residential Area",
+    ):
+        assert place_from_osm(9.0, 38.8, {"place": "suburb", "name": name}) is None, name
+    # a mapper's note around the name is not part of it
+    assert place_from_osm(9.0, 38.8, {"place": "suburb", "name": "/ Zenzelma"})["name_en"] == "Zenzelma"
+    kuter = place_from_osm(9.0, 38.8, {"place": "suburb", "name": "Soste Kuter Mazoria (Total)"})
+    assert kuter["name_en"] == "Soste Kuter Mazoria"
+    assert place_from_osm(9.0, 38.8, {"place": "suburb", "name": "Polisi"})["name_en"] == "Polisi"
+
+
 def test_which_country_a_point_is_in():
     square = {"type": "Polygon", "coordinates": [[[0, 0], [10, 0], [10, 10], [0, 10], [0, 0]]]}
     two = {

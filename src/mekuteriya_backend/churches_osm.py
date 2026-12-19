@@ -422,11 +422,13 @@ def merge_duplicates(churches: list[dict]) -> list[dict]:
 # ---------- the area of churches with no address ----------
 
 # How far (km) a place's name reaches: a neighbourhood is small, a town big.
+# No place=locality: in Ethiopia those are mostly old imported points for streams
+# ("... Shet'"), hills, plateaus, old provinces and single buildings, not areas
+# where people live, so they gave many churches a wrong area.
 PLACE_REACH_KM = {
     "neighbourhood": 1.5,
     "quarter": 2.0,
     "hamlet": 2.0,
-    "locality": 2.0,
     "suburb": 3.0,
     "village": 4.0,
     "town": 7.0,
@@ -434,13 +436,32 @@ PLACE_REACH_KM = {
 }
 
 
+# A place point named after one building or site is not an area to show under a
+# church: "Lideta Gebri'El Bete Kristiyan", "Bole Lemi Industrial Park",
+# "Adigrat Polis T'Abiya", "EECMY Residential Area".
+NOT_AN_AREA = re.compile(
+    r"bete\W*kristiyan|church|ቤተ ?ክርስቲያን|ቤተክርስትያን|ቤ/ክ|eecmy|industrial|ኢንዳስትሪያል"
+    r"|faberika|factory|\bpolis\b|police|mengist|plateau",
+    re.IGNORECASE,
+)
+
+
+def _place_name(name: str | None) -> str | None:
+    """A place's name without a mapper's note: "Rufa'El (1)", "Kuter (Total)" and
+    "/ Zenzelma" become "Rufa'El", "Kuter" and "Zenzelma"."""
+    if not name:
+        return None
+    name = re.sub(r"\s*\([^)]*\)$", "", name).strip(" /,.-;:")
+    return name or None
+
+
 def place_from_osm(lat: float, lon: float, tags: dict[str, str]) -> dict | None:
     """A named neighbourhood, village or town, or None."""
     reach = PLACE_REACH_KM.get(tags.get("place", ""))
-    name_am, name_en = (
-        re.sub(r"\s*\(\d+\)$", "", n) if n else n for n in split_name(tags)
-    )  # "Rufa'El (1)": a mapper's number, not part of the name
+    name_am, name_en = (_place_name(n) for n in split_name(tags))
     if reach is None or not (name_am or name_en):
+        return None
+    if NOT_AN_AREA.search(f"{name_am or ''} {name_en or ''}"):
         return None
     return {
         "latitude": lat,
