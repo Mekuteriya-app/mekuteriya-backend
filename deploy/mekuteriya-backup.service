@@ -1,0 +1,12 @@
+# The nightly database backup (see backup.sh). Copy this and
+# mekuteriya-backup.timer to /etc/systemd/system/, the script to
+# /usr/local/bin/mekuteriya-backup, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mekuteriya-backup.timer
+[Unit]
+Description=Mekuteriya database backup
+
+[Service]
+Type=oneshot
+User=postgres
+EnvironmentFile=-/etc/default/mekuteriya-backup
+ExecStart=/usr/local/bin/mekuteriya-backup

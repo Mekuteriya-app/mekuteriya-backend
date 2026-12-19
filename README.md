@@ -12,8 +12,11 @@ What it has today:
 - **Churches**: Ethiopian and Eritrean Orthodox Tewahedo churches within 100 km of the
   phone, in Ethiopia and abroad, optionally only one saint's (`/churches/nearby`), one church (`/churches/{id}`), and suggestions of
   missing churches from signed-in users (`/churches/suggestions`).
-
-Reminders come next.
+- **Accounts**: sign-up with an email code, sign-in (password or Google), sign-out,
+  password reset and change, account deletion (`/auth/...`), and a public
+  account-deletion page for Google Play (`/account-deletion`).
+- **Reminders**: each user's reminders and their notes, kept with the account (`/reminders`).
+- **Health**: `/health` answers "ok" only when the database answers too.
 
 ## Requirements
 
@@ -116,11 +119,46 @@ uv run pytest        # the tests (they create the tables themselves)
 uv run ruff check .  # the code checker
 ```
 
-## Deploying (notes for later)
+## Church suggestions
 
-- Behind a reverse proxy (nginx, a hosting load balancer), start the server with
-  `--proxy-headers --forwarded-allow-ips=<the proxy's IP>`. Without it every
-  user looks like the proxy's IP, and the sign-in limits block everyone at once.
-- Use a new, strong database password and a new `JWT_SECRET` on the server.
-- If the app is ever opened in a web browser, add CORS with an exact list of
-  allowed websites (not `*`).
+Users suggest missing churches in the app. Check each one (is it an Ethiopian or
+Eritrean Orthodox Tewahedo church, and where exactly is it?), then:
+
+```bash
+uv run python -m mekuteriya_backend.suggestions list          # the waiting ones
+uv run python -m mekuteriya_backend.suggestions approve 3f2a --lat 8.9726 --lng 38.8987 \
+    --name-am "ቅዱስ ሚካኤል ቤተ ክርስቲያን" --name-en "St Michael Church" --saint st-michael
+uv run python -m mekuteriya_backend.suggestions reject 3f2a
+```
+
+An approved church is on the map at once and is written to
+`data/churches_added.json`: commit that file so a new server has it too
+(`load_content churches-added data/churches_added.json`).
+
+## Deploying
+
+The `deploy/` folder has everything for one Linux server (e.g. Ubuntu) with
+PostgreSQL, nginx and certbot. Use a new, strong database password and a new
+`JWT_SECRET` there, never the ones from your computer.
+
+1. **The code**: as a user `mekuteriya`, put the repo in `/srv/mekuteriya-backend`,
+   run `uv sync --locked --no-dev`, write `.env` (from `.env.example`, without
+   `API_DOCS`), then `uv run alembic upgrade head` and the content loads above.
+2. **The API**: copy `deploy/mekuteriya.service` to `/etc/systemd/system/` and run
+   `sudo systemctl enable --now mekuteriya`. It starts again by itself after a
+   crash or a reboot. Logs: `journalctl -u mekuteriya -f`.
+3. **https**: copy `deploy/nginx-mekuteriya.conf` (put in your domain) and
+   `deploy/mekuteriya-proxy.conf` as the files say, then
+   `sudo certbot --nginx -d <your domain>`. nginx refuses big requests, slows
+   floods of sign-in tries, and keeps phones' positions out of its logs.
+4. **Backups**: install `deploy/backup.sh` and the two `mekuteriya-backup` units as
+   their comments say. Every night a copy of the database is kept for 14 days.
+   Set `BACKUP_COPY_TO` so each copy also goes to another machine: a backup on
+   the same disk is lost with it.
+5. **Try a restore once**, before users depend on it:
+   `createdb mekuteriya_restore && pg_restore -d mekuteriya_restore <a .dump file>`.
+6. **Watch it**: point an uptime monitor at `https://<your domain>/health`. For
+   crash reports, set `SENTRY_DSN` in `.env` (reports carry no personal data).
+
+If the app is ever opened in a web browser, add CORS with an exact list of
+allowed websites (not `*`).

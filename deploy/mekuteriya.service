@@ -1,0 +1,30 @@
+# systemd: runs the API, and starts it again after a crash or a reboot.
+# Copy to /etc/systemd/system/mekuteriya.service, then:
+#   sudo systemctl daemon-reload && sudo systemctl enable --now mekuteriya
+# Logs: journalctl -u mekuteriya -f
+[Unit]
+Description=Mekuteriya API
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+User=mekuteriya
+Group=mekuteriya
+# The code, its .venv (uv sync --locked --no-dev) and .env live here.
+WorkingDirectory=/srv/mekuteriya-backend
+# Only nginx (on this machine) talks to it. 2 workers x 20 database
+# connections = 40, below PostgreSQL's 100.
+ExecStart=/srv/mekuteriya-backend/.venv/bin/uvicorn mekuteriya_backend.main:app \
+    --host 127.0.0.1 --port 8000 --workers 2 \
+    --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-server-header
+Restart=always
+RestartSec=3
+
+# It only needs to read its folder and talk to the network.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target
