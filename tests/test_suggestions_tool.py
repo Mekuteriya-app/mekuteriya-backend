@@ -82,12 +82,14 @@ def test_the_list_shows_a_church_already_on_the_map_nearby(db, capsys):
     assert "already on the map 56 m away: osm-n1" in out
 
 
-def test_added_churches_load_and_a_removed_one_goes(db):
+def test_added_churches_load_and_are_removed_only_with_prune(db):
     church = {"id": "added-1", "name_am": "ቅድስት ማርያም", "country": "ET",
               "latitude": 9.0, "longitude": 38.7}
     load_added_churches(db, [church])
     assert db.get(Church, "added-1") is not None
-    load_added_churches(db, [])
+    load_added_churches(db, [])  # an older copy of the file: nothing is lost
+    assert db.get(Church, "added-1") is not None
+    load_added_churches(db, [], prune=True)  # only when asked
     assert db.scalar(select(Church).where(Church.id == "added-1")) is None
     with pytest.raises(ValueError):
         load_added_churches(db, [church | {"id": "osm-n9"}])

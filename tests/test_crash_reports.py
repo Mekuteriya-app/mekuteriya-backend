@@ -26,3 +26,19 @@ def test_no_reports_without_a_dsn(monkeypatch):
 
     monkeypatch.setattr(settings, "sentry_dsn", None)
     assert start_crash_reports() is False
+
+
+def test_a_crash_report_never_copies_the_code_s_variables(monkeypatch):
+    # e.g. a sign-in request holding the password, in the function that crashed
+    import sentry_sdk
+
+    from mekuteriya_backend import crash_reports
+    from mekuteriya_backend.config import settings
+
+    options = {}
+    monkeypatch.setattr(sentry_sdk, "init", lambda **kwargs: options.update(kwargs))
+    monkeypatch.setattr(settings, "sentry_dsn", "https://key@example.ingest.sentry.io/1")
+    assert crash_reports.start_crash_reports() is True
+    assert options["include_local_variables"] is False
+    assert options["send_default_pii"] is False
+    assert options["max_request_body_size"] == "never"

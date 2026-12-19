@@ -21,13 +21,12 @@ DUMMY_HASH = _hasher.hash("not-a-real-password")
 
 # Each hash uses 64 MB of memory on purpose (that makes guessing slow). Many
 # sign-ins at the same moment could use up the server's memory, so only a few
-# run at once; the others wait their turn for a moment.
+# (MAX_HASHES_AT_ONCE in .env) run at once; the others wait their turn.
 # A request waits at most this long for its turn; past it the server is
 # too busy, and the app is asked to try again in a moment (503) instead of
 # every other request (the calendar, churches) waiting behind it.
-MAX_HASHES_AT_ONCE = 4
 HASH_WAIT_SECONDS = 3
-_hashing = threading.BoundedSemaphore(MAX_HASHES_AT_ONCE)
+_hashing = threading.BoundedSemaphore(settings.max_hashes_at_once)
 
 
 class ServerBusy(Exception):

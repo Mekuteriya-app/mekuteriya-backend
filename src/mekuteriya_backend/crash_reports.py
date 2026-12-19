@@ -34,6 +34,9 @@ def start_crash_reports() -> bool:
         environment=settings.sentry_environment,
         send_default_pii=False,
         max_request_body_size="never",
+        # By default a report also copies the variables of the code that
+        # crashed, e.g. a sign-in request with its password: never send those.
+        include_local_variables=False,
         traces_sample_rate=0,  # errors only, no performance tracing
         before_send=scrub,
     )

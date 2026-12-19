@@ -7,6 +7,7 @@ from fastapi import HTTPException, Request, status
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend.config import settings
 from mekuteriya_backend.models import RateLimitHit
 
 TOO_MANY_ATTEMPTS = "Too many attempts. Please wait and try again."
@@ -37,11 +38,23 @@ PASSWORD_FAILS = Rule(5, timedelta(minutes=15))  # per signed-in user
 CHURCH_SUGGESTIONS = Rule(10, timedelta(days=1))  # per signed-in user
 
 
+def _caller_address(request: Request) -> str:
+    """The caller's address. Behind proxies (settings.proxy_hops), it is the
+    entry our nearest proxy added to the end of X-Forwarded-For: entries
+    before it come from the caller, who can write anything there."""
+    if settings.proxy_hops:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        hops = [part.strip() for part in forwarded.split(",") if part.strip()]
+        if len(hops) >= settings.proxy_hops:
+            return hops[-settings.proxy_hops]
+    return request.client.host if request.client else "unknown"
+
+
 def client_ip(request: Request) -> str:
     """Who is asking, for the per-address limits. An IPv6 address counts as its
     /64 block: one home or phone gets a whole block of addresses, and counting
     each one alone would give an attacker endless fresh "addresses"."""
-    host = request.client.host if request.client else "unknown"
+    host = _caller_address(request)
     try:
         address = ipaddress.ip_address(host)
     except ValueError:

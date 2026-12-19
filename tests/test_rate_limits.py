@@ -111,3 +111,23 @@ def test_an_ipv6_home_counts_as_one_address():
     assert ip("2001:db8:1:3::1") != ip("2001:db8:1:2::1")
     assert ip("::ffff:10.0.0.7") == "10.0.0.7"
     assert ip("10.0.0.7") == "10.0.0.7"
+
+
+def test_behind_a_proxy_only_the_address_it_added_counts(monkeypatch):
+    from starlette.requests import Request
+
+    from mekuteriya_backend.config import settings
+    from mekuteriya_backend.rate_limit import client_ip
+
+    def ip(forwarded: str) -> str:
+        headers = [(b"x-forwarded-for", forwarded.encode())]
+        return client_ip(Request({"type": "http", "client": ("10.9.9.9", 1), "headers": headers}))
+
+    monkeypatch.setattr(settings, "proxy_hops", 1)
+    # A caller writing fake addresses first cannot pass as someone new:
+    assert ip("1.2.3.4, 203.0.113.7") == ip("5.6.7.8, 203.0.113.7") == "203.0.113.7"
+    assert ip("203.0.113.7") == "203.0.113.7"
+    assert ip("") == "10.9.9.9"  # no header: the connection's own address
+
+    monkeypatch.setattr(settings, "proxy_hops", 0)  # not behind a proxy: header ignored
+    assert ip("1.2.3.4") == "10.9.9.9"

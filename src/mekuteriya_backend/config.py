@@ -23,6 +23,14 @@ class Settings(BaseSettings):
     # Shown on the public account-deletion page for people who can't open
     # the app. Empty: the page explains only the in-app way.
     support_email: str | None = None
+    # Password checks running at once in each server process. Each uses 64 MB
+    # of memory: 2 fits a 512 MB server (e.g. Render Starter) with 1 worker.
+    max_hashes_at_once: int = Field(2, ge=1)
+    # How many proxies in front of the server add the caller's address to
+    # X-Forwarded-For (Render: 1). 0: the address the connection comes from.
+    # Only the entries our own proxies add are trusted: a caller can put any
+    # address at the start of that header.
+    proxy_hops: int = Field(0, ge=0)
     # Crash reports (sentry.io): the project's DSN. Empty: none are sent.
     sentry_dsn: str | None = None
     sentry_environment: str = "production"
