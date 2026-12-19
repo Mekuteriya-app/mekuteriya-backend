@@ -1,0 +1,63 @@
+# Runs on every push and pull request: lint, the tests and the migrations check.
+# A red ✗ on GitHub means one of them failed: open the run to see which.
+name: checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # A throwaway PostgreSQL just for this run.
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: mekuteriya
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: mekuteriya
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U mekuteriya"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    # Fake values only: nothing here is a real secret, and no email is sent.
+    env:
+      DATABASE_URL: postgresql+psycopg://mekuteriya:ci-only-password@localhost:5432/mekuteriya
+      SMTP_USERNAME: ci@example.com
+      SMTP_PASSWORD: not-a-real-password
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-characters-long
+      GOOGLE_CLIENT_IDS: "[]"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check
+
+      - name: Make the test database
+        run: PGPASSWORD=ci-only-password psql -h localhost -U mekuteriya -d mekuteriya -c "CREATE DATABASE mekuteriya_test"
+
+      - name: Tests
+        run: uv run pytest -q
+
+      - name: Migrations match the models
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
