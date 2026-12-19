@@ -1,4 +1,6 @@
-from pydantic import Field
+import re
+
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -34,6 +36,14 @@ class Settings(BaseSettings):
     # Crash reports (sentry.io): the project's DSN. Empty: none are sent.
     sentry_dsn: str | None = None
     sentry_environment: str = "production"
+
+    @field_validator("database_url")
+    @classmethod
+    def _use_psycopg(cls, url: str) -> str:
+        # Hosts such as Render give "postgresql://…" or "postgres://…", which
+        # would make SQLAlchemy look for a driver we don't install (psycopg2).
+        # Point both at psycopg, the one we use.
+        return re.sub(r"^postgres(?:ql)?://", "postgresql+psycopg://", url)
 
 
 settings = Settings()
