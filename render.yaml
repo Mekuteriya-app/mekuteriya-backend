@@ -1,0 +1,50 @@
+# Render blueprint: the API and its database, set up from this file
+# (Render dashboard > New > Blueprint, pick this repo). Secrets marked
+# "sync: false" are typed into the dashboard, never written here.
+services:
+  - type: web
+    name: mekuteriya-api
+    runtime: python
+    # For real users: "starter" or bigger. A free service sleeps when unused
+    # (the next request waits ~1 minute, longer than the app waits) and, as far
+    # as we know, cannot send email.
+    plan: starter
+    # uv installs the Python of .python-version (3.14) inside the project, so
+    # the running service has it too.
+    buildCommand: pip install uv && uv sync --locked --no-dev
+    # Database changes first, then the API (one process: see MAX_HASHES_AT_ONCE).
+    startCommand: .venv/bin/alembic upgrade head && .venv/bin/uvicorn mekuteriya_backend.main:app --host 0.0.0.0 --port $PORT --no-server-header
+    healthCheckPath: /health
+    envVars:
+      - key: UV_PYTHON_INSTALL_DIR
+        value: /opt/render/project/src/.uv-python
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mekuteriya-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      # Render's proxy adds the phone's address to X-Forwarded-For: trust only
+      # that entry. Check it after the first deploy (README, "Render").
+      - key: PROXY_HOPS
+        value: "1"
+      # 512 MB of memory: 2 password checks at once (64 MB each) is safe.
+      - key: MAX_HASHES_AT_ONCE
+        value: "2"
+      - key: SMTP_USERNAME
+        sync: false
+      - key: SMTP_PASSWORD
+        sync: false
+      - key: GOOGLE_CLIENT_IDS
+        sync: false
+      - key: SUPPORT_EMAIL
+        sync: false
+      - key: SENTRY_DSN
+        sync: false
+
+databases:
+  - name: mekuteriya-db
+    # Paid plans keep daily backups; a free database is deleted after about 30 days.
+    plan: basic-256mb
+    databaseName: mekuteriya
+    user: mekuteriya

@@ -23,3 +23,4 @@ mekuteriya-books/
 
 # Scans and books must never be committed (hundreds of MB)
 *.pdf
+.uv-python/

@@ -46,9 +46,13 @@ uv run python -m mekuteriya_backend.load_content synaxarium-en /path/to/synaxari
 uv run python -m mekuteriya_backend.load_content stories data/saint_stories.json
 uv run python -m mekuteriya_backend.load_content synaxarium-am data/synaxarium_am
 uv run python -m mekuteriya_backend.load_content churches data/churches.json data/church_overrides.json
+uv run python -m mekuteriya_backend.load_content churches-added data/churches_added.json
 ```
 
-The source books are not in this repository.
+The source books are not in this repository. To fill a database on a server
+(e.g. Render), run these on your own computer with `DATABASE_URL` set to that
+database's external address, for example:
+`DATABASE_URL='postgresql://…' uv run python -m mekuteriya_backend.load_content …`
 
 ## Churches data
 
@@ -135,29 +139,70 @@ An approved church is on the map at once and is written to
 `data/churches_added.json`: commit that file so a new server has it too
 (`load_content churches-added data/churches_added.json`).
 
-## Deploying
+## Deploying on Render
+
+`render.yaml` sets up the API and its PostgreSQL database.
+
+1. In Render: **New > Blueprint**, choose this repository. Render reads
+   `render.yaml`, then asks for the secrets: `SMTP_USERNAME`, `SMTP_PASSWORD`
+   (a Google App Password), `GOOGLE_CLIENT_IDS` (e.g. `["…apps.googleusercontent.com"]`),
+   and optionally `SUPPORT_EMAIL` and `SENTRY_DSN`. `JWT_SECRET` is made for you.
+2. Wait for the first deploy: every start runs `alembic upgrade head` first.
+   `https://<service>.onrender.com/health` should answer `{"status":"ok"}`.
+3. **Load the content** from your computer (see "Loading the content"), with
+   `DATABASE_URL` set to the database's **External Database URL** from Render.
+4. **Check email**: sign up in the app with a real address; the code must arrive.
+   Free Render services block email, as far as we know: use a paid plan.
+5. **Check the sign-in limits see each phone's own address** (`PROXY_HOPS=1`).
+   From your computer, 31 wrong sign-ins with different emails and a made-up
+   address must end with a 429 (too many attempts):
+
+   ```bash
+   for i in $(seq 1 31); do
+     curl -s -o /dev/null -w "%{http_code} " -H "X-Forwarded-For: 1.2.3.$i" \
+       -H "Content-Type: application/json" \
+       -d "{\"email\":\"test$i@example.com\",\"password\":\"wrong-pass-1\"}" \
+       https://<service>.onrender.com/auth/sign-in
+   done
+   ```
+
+   The last answers must be `429`. Then sign in from your phone (another
+   network): it must still work. If not, ask before changing `PROXY_HOPS`.
+6. Build the app with `--dart-define=API_URL=https://<service>.onrender.com`.
+
+Free plans are fine for trying it, not for real users: a free service sleeps
+when unused (the app gives up before it wakes) and a free database is deleted
+after about 30 days. Paid databases keep daily backups.
+
+## Deploying on your own server
 
 The `deploy/` folder has everything for one Linux server (e.g. Ubuntu) with
 PostgreSQL, nginx and certbot. Use a new, strong database password and a new
 `JWT_SECRET` there, never the ones from your computer.
 
-1. **The code**: as a user `mekuteriya`, put the repo in `/srv/mekuteriya-backend`,
-   run `uv sync --locked --no-dev`, write `.env` (from `.env.example`, without
-   `API_DOCS`), then `uv run alembic upgrade head` and the content loads above.
+1. **The code**: make a user (`sudo adduser --system --group mekuteriya`), put the
+   repo in `/srv/mekuteriya-backend` owned by it, and as that user run
+   `UV_PYTHON_INSTALL_DIR=/srv/mekuteriya-backend/.uv-python uv sync --locked --no-dev`.
+   Write `.env` (from `.env.example`, without `API_DOCS`), then
+   `uv run alembic upgrade head` and the content loads above. Open only the web
+   ports: `sudo ufw allow OpenSSH && sudo ufw allow 'Nginx Full' && sudo ufw enable`.
 2. **The API**: copy `deploy/mekuteriya.service` to `/etc/systemd/system/` and run
    `sudo systemctl enable --now mekuteriya`. It starts again by itself after a
    crash or a reboot. Logs: `journalctl -u mekuteriya -f`.
 3. **https**: copy `deploy/nginx-mekuteriya.conf` (put in your domain) and
    `deploy/mekuteriya-proxy.conf` as the files say, then
-   `sudo certbot --nginx -d <your domain>`. nginx refuses big requests, slows
+   `sudo certbot --nginx -d <your domain>`: certbot adds the https part. nginx refuses big requests, slows
    floods of sign-in tries, and keeps phones' positions out of its logs.
-4. **Backups**: install `deploy/backup.sh` and the two `mekuteriya-backup` units as
-   their comments say. Every night a copy of the database is kept for 14 days.
+4. **Backups**: `sudo install -d -o postgres -g postgres /var/backups/mekuteriya`, then
+   install `deploy/backup.sh` and the two `mekuteriya-backup` units as their
+   comments say. Every night a copy of the database is kept for 14 days.
    Set `BACKUP_COPY_TO` so each copy also goes to another machine: a backup on
    the same disk is lost with it.
 5. **Try a restore once**, before users depend on it:
    `createdb mekuteriya_restore && pg_restore -d mekuteriya_restore <a .dump file>`.
-6. **Watch it**: point an uptime monitor at `https://<your domain>/health`. For
+6. **Updating**: as the `mekuteriya` user, `git pull && uv sync --locked --no-dev &&
+   uv run alembic upgrade head`, then `sudo systemctl restart mekuteriya`.
+7. **Watch it**: point an uptime monitor at `https://<your domain>/health`. For
    crash reports, set `SENTRY_DSN` in `.env` (reports carry no personal data).
 
 If the app is ever opened in a web browser, add CORS with an exact list of

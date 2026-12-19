@@ -12,8 +12,9 @@ User=mekuteriya
 Group=mekuteriya
 # The code, its .venv (uv sync --locked --no-dev) and .env live here.
 WorkingDirectory=/srv/mekuteriya-backend
-# Only nginx (on this machine) talks to it. 2 workers x 20 database
-# connections = 40, below PostgreSQL's 100.
+# Only nginx (on this machine) talks to it. Each worker: 20 database
+# connections and MAX_HASHES_AT_ONCE x 64 MB for password checks; 2 workers
+# need about 1 GB of memory (use 1 on a 512 MB server).
 ExecStart=/srv/mekuteriya-backend/.venv/bin/uvicorn mekuteriya_backend.main:app \
     --host 127.0.0.1 --port 8000 --workers 2 \
     --proxy-headers --forwarded-allow-ips=127.0.0.1 --no-server-header
@@ -25,6 +26,7 @@ NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=strict
 ProtectHome=true
+# Python itself is in /srv/mekuteriya-backend/.uv-python (README, step 1).
 
 [Install]
 WantedBy=multi-user.target
