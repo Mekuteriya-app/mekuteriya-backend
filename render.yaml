@@ -5,10 +5,10 @@ services:
   - type: web
     name: mekuteriya-api
     runtime: python
-    # For real users: "starter" or bigger. A free service sleeps when unused
-    # (the next request waits ~1 minute, longer than the app waits) and, as far
-    # as we know, cannot send email.
-    plan: starter
+    # Free while people test it. For real users: "starter" or bigger. A free
+    # service sleeps when unused (the next request waits ~1 minute, longer
+    # than the app waits) and, as far as we know, cannot send email.
+    plan: free
     # uv installs the Python of .python-version (3.14) inside the project, so
     # the running service has it too.
     buildCommand: pip install uv && uv sync --locked --no-dev
@@ -44,7 +44,8 @@ services:
 
 databases:
   - name: mekuteriya-db
-    # Paid plans keep daily backups; a free database is deleted after about 30 days.
-    plan: basic-256mb
+    # Free while people test it: deleted after about 30 days, no backups.
+    # For real users: "basic-256mb" or bigger (paid plans keep daily backups).
+    plan: free
     databaseName: mekuteriya
     user: mekuteriya
