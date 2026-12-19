@@ -242,6 +242,7 @@ def _out(db: Session, reminder: Reminder, today: ec.EthiopianDate) -> ReminderOu
         hour=reminder.hour,
         minute=reminder.minute,
         enabled=reminder.enabled,
+        note=reminder.note,
         updated_at=reminder.updated_at,
         next_dates=[date_out(d) for d in next_dates(reminder, reminder.kind, subject, today)]
         if subject

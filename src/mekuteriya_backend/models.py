@@ -339,6 +339,8 @@ class Reminder(Base):
     hour: Mapped[int] = mapped_column(default=7)  # in the phone's own time zone
     minute: Mapped[int] = mapped_column(default=0)
     enabled: Mapped[bool] = mapped_column(default=True)  # off: kept, but no notification
+    # the user's own words, shown in the notification, e.g. "bring candles"
+    note: Mapped[str | None] = mapped_column(String(200))
     # clock_timestamp(), not now(): the real time of each save, so "newest first"
     # also holds for saves in one transaction
     created_at: Mapped[datetime] = mapped_column(

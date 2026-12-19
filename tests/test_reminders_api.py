@@ -287,3 +287,18 @@ def test_a_saint_also_remembered_monthly_can_have_a_reminder(client, db, token):
     assert [(d["month"], d["day"]) for d in response.json()["next_dates"]] == [
         (4, 9), (5, 9), (6, 9)
     ]
+
+
+def test_a_note_is_kept_with_the_account_and_can_be_cleared(client, token):
+    body = put(client, token, "saint/st-michael", {**MONTHLY, "note": "  ሻማ ይዘው ይሂዱ  "}).json()
+    assert body["note"] == "ሻማ ይዘው ይሂዱ"  # trimmed
+    assert client.get("/reminders", params=TODAY, headers=token).json()[0]["note"] == body["note"]
+
+    # Empty, or left out: no note.
+    assert put(client, token, "saint/st-michael", {**MONTHLY, "note": ""}).json()["note"] is None
+    assert put(client, token, "saint/st-michael", MONTHLY).json()["note"] is None
+
+
+def test_a_note_has_at_most_200_characters(client, token):
+    assert put(client, token, "saint/st-michael", {**MONTHLY, "note": "x" * 200}).status_code == 200
+    assert put(client, token, "saint/st-michael", {**MONTHLY, "note": "x" * 201}).status_code == 422

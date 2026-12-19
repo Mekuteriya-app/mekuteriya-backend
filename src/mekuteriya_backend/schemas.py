@@ -2,7 +2,7 @@ import uuid
 from datetime import date, datetime
 from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, model_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator, model_validator
 
 
 class SignUpRequest(BaseModel):
@@ -308,6 +308,9 @@ ReminderKind = Literal["saint", "feast", "fast", "custom"]
 ReminderRepeat = Literal["daily", "weekly", "monthly", "yearly", "once"]
 
 
+NOTE_MAX_LENGTH = 200  # the app's limit too (Reminder.noteMaxLength)
+
+
 class ReminderIn(BaseModel):
     """A reminder as the phone sends it. What it is for comes from the URL:
     PUT /reminders/{kind}/{subject_id}. Which of weekday/year/month/day to give
@@ -326,6 +329,13 @@ class ReminderIn(BaseModel):
     hour: int = Field(7, ge=0, le=23)  # the phone's own time
     minute: int = Field(0, ge=0, le=59)
     enabled: bool = True
+    # The user's own words for the notification. Empty or left out: no note.
+    note: str | None = Field(None, max_length=NOTE_MAX_LENGTH)
+
+    @field_validator("note")
+    @classmethod
+    def _empty_note_is_none(cls, note: str | None) -> str | None:
+        return note or None
 
 
 class ReminderOut(BaseModel):
@@ -342,6 +352,7 @@ class ReminderOut(BaseModel):
     hour: int
     minute: int
     enabled: bool
+    note: str | None
     updated_at: datetime
     # The next days this reminder is FOR (the notification comes lead_days before,
     # at hour:minute), from the calendar of each year. Empty once a one-time
