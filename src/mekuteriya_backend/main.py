@@ -4,6 +4,7 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI, Request, Response, status
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
@@ -62,6 +63,13 @@ app = FastAPI(
 )
 # Compress answers over 1 KB when the phone accepts it (a month: ~5x smaller).
 app.add_middleware(GZipMiddleware, minimum_size=1000)
+if settings.cors_origin_regex:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=settings.cors_origin_regex,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
 app.include_router(churches.router)
 app.include_router(auth.router)
 app.include_router(saints.router)

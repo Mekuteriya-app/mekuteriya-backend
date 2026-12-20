@@ -36,6 +36,10 @@ class Settings(BaseSettings):
     # Crash reports (sentry.io): the project's DSN. Empty: none are sent.
     sentry_dsn: str | None = None
     sentry_environment: str = "production"
+    # Web pages allowed to call the API from a browser, as a pattern, e.g.
+    # http://localhost(:[0-9]+)? to run the app in Chrome on your computer.
+    # The phone app doesn't need it: unset (the default), browsers are refused.
+    cors_origin_regex: str | None = None
 
     @field_validator("database_url")
     @classmethod
