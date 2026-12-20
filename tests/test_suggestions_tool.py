@@ -49,6 +49,26 @@ def test_approving_puts_the_church_on_the_map_and_in_the_file(db, added_file):
     assert suggestion.status == "approved"
 
 
+def test_approving_again_after_a_lost_connection_adds_no_second_copy(db, added_file):
+    suggestion = suggest(db, latitude=8.9726, longitude=38.8987)
+    short_id = str(suggestion.id)[:8]
+    suggestions.approve(db, approve_args(short_id, name_en="St Michael Church"))
+    # The connection dropped before "approved" was saved: it still says pending.
+    suggestion.status = "pending"
+    db.commit()
+    suggestions.approve(db, approve_args(short_id, name_en="St. Michael Church"))
+
+    saved = json.loads(added_file.read_text(encoding="utf-8"))["churches"]
+    assert len(saved) == 1
+    assert saved[0]["name_en"] == "St. Michael Church"  # the second run's fix is kept
+    assert len(db.scalars(select(Church).where(Church.source == "added")).all()) == 1
+
+
+def test_the_file_is_found_from_any_folder():
+    assert suggestions.ADDED_FILE.is_absolute()
+    assert suggestions.ADDED_FILE.exists()  # data/churches_added.json in the project
+
+
 def test_no_church_without_a_known_position(db, added_file):
     suggestion = suggest(db)
     with pytest.raises(SystemExit):

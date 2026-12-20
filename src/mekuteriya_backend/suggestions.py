@@ -18,7 +18,6 @@ so a new server gets it too (load_content churches-added data/churches_added.jso
 import argparse
 import json
 import re
-import uuid
 from pathlib import Path
 
 from sqlalchemy import select
@@ -29,7 +28,8 @@ from mekuteriya_backend.database import SessionLocal
 from mekuteriya_backend.load_content import load_added_churches
 from mekuteriya_backend.models import Church, ChurchSuggestion, Saint
 
-ADDED_FILE = Path("data/churches_added.json")
+# From the project folder, wherever the command is run from.
+ADDED_FILE = Path(__file__).resolve().parents[2] / "data" / "churches_added.json"
 ETHIOPIC = re.compile(r"[ሀ-፿]")
 CLOSE_KM = 0.3  # a church this near may be the same one, already on the map
 
@@ -102,7 +102,10 @@ def approve(db: Session, args: argparse.Namespace) -> None:
     name_am, name_en = by_script(suggestion.name)
     area_am, area_en = by_script(suggestion.area)
     church = {
-        "id": f"added-{uuid.uuid4().hex[:10]}",
+        # Made from the suggestion, not random: approving again (after a lost
+        # connection left it "pending") replaces this church instead of
+        # adding a second copy.
+        "id": f"added-{suggestion.id.hex[:12]}",
         "name_am": args.name_am or name_am,
         "name_en": args.name_en or name_en,
         "area_am": args.area_am or area_am,
@@ -116,8 +119,7 @@ def approve(db: Session, args: argparse.Namespace) -> None:
     if not (church["name_am"] or church["name_en"]):
         raise SystemExit("The church needs a name: give --name-am or --name-en.")
 
-    added = read_added()
-    added.append(church)
+    added = [c for c in read_added() if c["id"] != church["id"]] + [church]
     write_added(added)
     load_added_churches(db, added)  # commits: on the map straight away
     suggestion.status = "approved"
