@@ -12,6 +12,10 @@ class Settings(BaseSettings):
     smtp_port: int = 465
     smtp_username: str
     smtp_password: str
+    # Brevo (brevo.com) sends the emails over https instead of Gmail's mail
+    # ports, which some hosts block (Render's free plan). Empty: Gmail as above.
+    # SMTP_USERNAME is then the sender, and must be verified in Brevo.
+    brevo_api_key: str | None = None
     # Signs every session token: a short one could be guessed, so the server
     # refuses to start with less than 32 characters.
     jwt_secret: str = Field(min_length=32)

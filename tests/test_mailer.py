@@ -1,6 +1,9 @@
+import json
 import logging
 import smtplib
 import ssl
+import urllib.error
+import urllib.request
 from email.message import EmailMessage
 from typing import ClassVar, Self
 
@@ -110,3 +113,82 @@ def test_a_failed_email_logs_neither_the_code_nor_the_address(
     assert "reset code" in logged
     assert "482913" not in logged
     assert "reader@example.com" not in logged
+
+
+# ---------- Brevo (over https, where mail ports are blocked) ----------
+
+
+class _Answer:
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *args: object) -> None:
+        pass
+
+    def read(self) -> bytes:
+        return b'{"messageId": "1"}'
+
+
+@pytest.fixture
+def brevo(monkeypatch: pytest.MonkeyPatch) -> list[dict]:
+    monkeypatch.setattr(mailer.settings, "brevo_api_key", "test-key")
+    sent: list[dict] = []
+
+    def urlopen(request: urllib.request.Request, timeout: float, context: ssl.SSLContext) -> _Answer:
+        assert context.check_hostname is True  # a verified https connection
+        sent.append(
+            {
+                "url": request.full_url,
+                "key": request.get_header("Api-key"),
+                "timeout": timeout,
+                "body": json.loads(request.data),
+            }
+        )
+        return _Answer()
+
+    monkeypatch.setattr(mailer.urllib.request, "urlopen", urlopen)
+    return sent
+
+
+def test_with_a_brevo_key_the_email_goes_through_brevo_not_gmail(
+    brevo: list[dict], smtp: list[EmailMessage]
+) -> None:
+    mailer.send_sign_up_code("reader@example.com", "482913")
+
+    assert smtp == []  # Gmail's mail ports are not used
+    [sent] = brevo
+    assert sent["url"] == mailer.BREVO_URL
+    assert sent["key"] == "test-key"
+    assert sent["timeout"] == mailer.SMTP_TIMEOUT_SECONDS
+    body = sent["body"]
+    assert body["to"] == [{"email": "reader@example.com"}]
+    assert body["sender"] == {"name": "Mekuteriya", "email": mailer.settings.smtp_username}
+    # The same email as by Gmail: both parts, both languages, the code.
+    assert "482913" in body["textContent"] and "482913" in body["htmlContent"]
+    assert "ኮድ" in body["textContent"]
+
+
+def test_a_brevo_refusal_logs_its_status_but_not_the_address(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(mailer.settings, "brevo_api_key", "wrong-key")
+
+    def refuse(request: urllib.request.Request, **kwargs: object) -> None:
+        raise urllib.error.HTTPError(mailer.BREVO_URL, 401, "Unauthorized", {}, None)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(mailer.urllib.request, "urlopen", refuse)
+    records: list[logging.LogRecord] = []
+    handler = logging.Handler()
+    handler.emit = records.append  # type: ignore[method-assign]
+    logger = logging.getLogger("mekuteriya_backend.mailer")
+    logger.addHandler(handler)
+    logger.disabled = False
+    try:
+        mailer.send_sign_up_code("reader@example.com", "482913")
+    finally:
+        logger.removeHandler(handler)
+
+    [record] = records
+    logged = record.getMessage()
+    assert logged == "Could not send a sign-up code email: HTTPError 401"
+    assert "reader@example.com" not in logged and "482913" not in logged

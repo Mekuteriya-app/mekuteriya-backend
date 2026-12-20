@@ -6,9 +6,11 @@ inline styles, which every mail app (Gmail, Outlook, phone apps) shows
 the same, and no pictures, so nothing is blocked or tracked.
 """
 
+import json
 import logging
 import smtplib
 import ssl
+import urllib.request
 from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formataddr
@@ -106,11 +108,33 @@ You got this email because this address was used in the {APP_NAME} app.</p>
 SMTP_TIMEOUT_SECONDS = 20
 
 
+BREVO_URL = "https://api.brevo.com/v3/smtp/email"
+
+
 def send_email(
     to: str, subject: str, text: str, html: str | None = None, kind: str = "account"
 ) -> None:
-    """Sends one email. [kind] (e.g. "sign-up code") is all a failure logs:
-    never the subject (it holds the code) or the address."""
+    """Sends one email, by Brevo when BREVO_API_KEY is set, otherwise by Gmail.
+    [kind] (e.g. "sign-up code") is all a failure logs: never the subject (it
+    holds the code) or the address."""
+    try:
+        if settings.brevo_api_key:
+            _send_with_brevo(to, subject, text, html)
+        else:
+            _send_with_smtp(to, subject, text, html)
+    except (smtplib.SMTPException, OSError) as error:
+        # No traceback: it can hold the address (e.g. SMTPRecipientsRefused).
+        # Brevo's status (401: wrong key, 400: sender not verified) helps.
+        status = getattr(error, "code", None)
+        logger.error(
+            "Could not send a %s email: %s%s",
+            kind,
+            type(error).__name__,
+            f" {status}" if isinstance(status, int) else "",
+        )
+
+
+def _send_with_smtp(to: str, subject: str, text: str, html: str | None) -> None:
     message = EmailMessage()
     # The inbox shows "Mekuteriya", not a bare address.
     message["From"] = formataddr((APP_NAME, settings.smtp_username))
@@ -119,22 +143,43 @@ def send_email(
     message.set_content(text)
     if html is not None:
         message.add_alternative(html, subtype="html")
+    # A verified connection: without this context Python accepts any
+    # certificate, and a man in the middle could take the mail password.
+    # The timeout keeps a stuck mail server from holding a worker.
+    with smtplib.SMTP_SSL(
+        settings.smtp_host,
+        settings.smtp_port,
+        context=ssl.create_default_context(),
+        timeout=SMTP_TIMEOUT_SECONDS,
+    ) as smtp:
+        smtp.login(settings.smtp_username, settings.smtp_password)
+        smtp.send_message(message)
 
-    try:
-        # A verified connection: without this context Python accepts any
-        # certificate, and a man in the middle could take the mail password.
-        # The timeout keeps a stuck mail server from holding a worker.
-        with smtplib.SMTP_SSL(
-            settings.smtp_host,
-            settings.smtp_port,
-            context=ssl.create_default_context(),
-            timeout=SMTP_TIMEOUT_SECONDS,
-        ) as smtp:
-            smtp.login(settings.smtp_username, settings.smtp_password)
-            smtp.send_message(message)
-    except (smtplib.SMTPException, OSError) as error:
-        # No traceback: it can hold the address (e.g. SMTPRecipientsRefused).
-        logger.error("Could not send a %s email: %s", kind, type(error).__name__)
+
+def _send_with_brevo(to: str, subject: str, text: str, html: str | None) -> None:
+    body = {
+        "sender": {"name": APP_NAME, "email": settings.smtp_username},
+        "to": [{"email": to}],
+        "subject": subject,
+        "textContent": text,
+    }
+    if html is not None:
+        body["htmlContent"] = html
+    request = urllib.request.Request(
+        BREVO_URL,
+        data=json.dumps(body).encode(),
+        headers={
+            "api-key": settings.brevo_api_key or "",
+            "content-type": "application/json",
+            "accept": "application/json",
+        },
+        method="POST",
+    )
+    # An answer other than 2xx raises HTTPError (an OSError): logged above.
+    with urllib.request.urlopen(
+        request, timeout=SMTP_TIMEOUT_SECONDS, context=ssl.create_default_context()
+    ) as answer:
+        answer.read()
 
 
 def _send(

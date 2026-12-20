@@ -35,6 +35,9 @@ services:
         sync: false
       - key: SMTP_PASSWORD
         sync: false
+      # A free service can't use Gmail's mail ports: emails go through Brevo.
+      - key: BREVO_API_KEY
+        sync: false
       - key: GOOGLE_CLIENT_IDS
         sync: false
       - key: SUPPORT_EMAIL

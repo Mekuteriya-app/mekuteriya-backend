@@ -152,7 +152,9 @@ An approved church is on the map at once and is written to
 3. **Load the content** from your computer (see "Loading the content"), with
    `DATABASE_URL` set to the database's **External Database URL** from Render.
 4. **Check email**: sign up in the app with a real address; the code must arrive.
-   Free Render services block email, as far as we know: use a paid plan.
+   A free Render service can't use Gmail's mail ports (the log says "Could not
+   send … OSError"): set `BREVO_API_KEY` (a free brevo.com account, with
+   `SMTP_USERNAME` verified there as a sender), or use a paid plan.
 5. **Check the sign-in limits see each phone's own address** (`PROXY_HOPS=1`).
    From your computer, 31 wrong sign-ins with different emails and a made-up
    address must end with a 429 (too many attempts):
