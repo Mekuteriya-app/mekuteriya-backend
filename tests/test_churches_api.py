@@ -98,11 +98,19 @@ def test_churches_in_one_place_come_as_one_card(client, churches):
     far = {"lat": 9.0500, "lng": 38.7613}  # north of them all
     body = client.get("/churches/nearby", params=far | {"limit": 2}).json()
     one, two = body
-    # The named church stands for the place; the unnamed outline adds nothing.
-    assert one["id"] == "osm-n7"
-    assert [c["id"] for c in one["also_here"]] == ["osm-n6"]
-    assert one["also_here"][0]["saint_name"] == {"am": "ቅዱስ ሚካኤል", "en": "St. Michael"}
+    # A named church stands for the place; the unnamed outline adds nothing.
+    assert one["id"] == "osm-n6"
+    assert [c["id"] for c in one["also_here"]] == ["osm-n7"]
+    assert one["also_here"][0]["name"] == {"am": None, "en": "Kidist Arsema"}
+    assert one["saint_name"] == {"am": "ቅዱስ ሚካኤል", "en": "St. Michael"}
     assert two["id"] == "osm-n4"  # the next place gets the second card
+    # From the other side it is the same card: same church first, so the same
+    # name, and its own distance (n7 is nearer from the north, n6 from here).
+    south = client.get("/churches/nearby", params={"lat": 9.0300, "lng": 38.7613}).json()
+    card = next(c for c in south if c["id"] in {"osm-n6", "osm-n7"})
+    assert card["id"] == "osm-n6"
+    assert [c["id"] for c in card["also_here"]] == ["osm-n7"]
+    assert card["distance_km"] == pytest.approx(1.112, abs=0.01)
     # A church's own page names the others too.
     page = client.get("/churches/osm-n6").json()
     assert [c["id"] for c in page["also_here"]] == ["osm-n7"]

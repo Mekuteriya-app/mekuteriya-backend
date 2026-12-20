@@ -70,8 +70,10 @@ def _is_named(church: Church) -> bool:
 def group_same_place(rows: list[tuple[Church, float]]) -> list[list[tuple[Church, float]]]:
     """Puts churches within 150 m of each other on one card: a compound with two
     tabots (e.g. Arsema and Abune Gebre Menfes Kidus side by side), or a church
-    mapped twice. [rows] are nearest first, and so are the groups. Each group's
-    first church has a name when one of them has."""
+    mapped twice. [rows] are nearest first, and so are the groups (by the
+    distance of the church that stands for each). That church is the same from
+    every side: a named one first, then by id, never the nearer one. Otherwise
+    the card's name and distance would change with where the user stands."""
     groups: list[list[tuple[Church, float]]] = []
     for church, km in rows:
         # Only a group starting at most 150 m nearer can be within 150 m.
@@ -88,7 +90,8 @@ def group_same_place(rows: list[tuple[Church, float]]) -> list[list[tuple[Church
             groups.append([(church, km)])
         else:
             place.append((church, km))
-    return [sorted(group, key=lambda row: not _is_named(row[0])) for group in groups]
+    steady = [sorted(group, key=lambda row: (not _is_named(row[0]), row[0].id)) for group in groups]
+    return sorted(steady, key=lambda group: (group[0][1], group[0][0].id))
 
 
 def church_out(
