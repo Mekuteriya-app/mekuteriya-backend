@@ -12,6 +12,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import auth, churches, pages, reminders, saints
+from mekuteriya_backend.body_limit import LimitBodySize
 from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.crash_reports import start_crash_reports
@@ -70,6 +71,8 @@ if settings.cors_origin_regex:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+# Added last, so it runs first: a too-big body is refused before anything reads it.
+app.add_middleware(LimitBodySize)
 app.include_router(churches.router)
 app.include_router(auth.router)
 app.include_router(saints.router)
