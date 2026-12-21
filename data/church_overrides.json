@@ -1,6 +1,6 @@
 {
   "osm-n8152231319": {"name_en": "Genete Iyesus Church"},
-  "osm-n7908911955": {"name_en": "St. Gabriel Ethiopian Orthodox Church", "dedicated_to": "st-gabriel"},
+  "osm-n7908911955": {"name_en": "St. Gabriel Ethiopian Orthodox Church", "name_am": null, "dedicated_to": "st-gabriel"},
   "osm-n7270303560": {"name_en": "Orthodox Tewahedo Church"},
   "osm-w45179630": {"name_am": "ቅዱስ ዮሴፍ ቤተ ክርስቲያን", "dedicated_to": null},
   "osm-w45179631": {"name_am": "ቅዱስ ሚካኤል ቤተ ክርስቲያን"},
@@ -20,5 +20,6 @@
   "osm-w363694757": {"name_am": "አሰላ ደብረ ምጽላል ቅ/ማርያም ቤ/ክ", "name_en": "Asela St. Mary Church"},
   "osm-n4740300124": {"name_am": "እንዳማርያም ዓዲሓውሲ"},
   "osm-w534458744": {"hidden": true},
-  "osm-n2077579983": {"hidden": true}
+  "osm-n2077579983": {"hidden": true},
+  "osm-w738709452": {"dedicated_to": "amanuel"}
 }

@@ -203,6 +203,18 @@ def _clean(text: str) -> str | None:
     return text or None
 
 
+def _words(text: str) -> list[str]:
+    """The words of [text]. A word joining both scripts with "-" is two words
+    ("Shiromeda-ሽሮሜዳ"); other hyphens stay ("Debre-Libanos")."""
+    words = []
+    for word in text.split():
+        if ETHIOPIC.search(word) and LATIN.search(word):
+            words += [w for w in word.split("-") if w]
+        else:
+            words.append(word)
+    return words
+
+
 def split_name(tags: dict[str, str]) -> tuple[str | None, str | None]:
     """(Amharic name, English name). OSM often puts both in one `name`, or several
     names joined with ";": the Ethiopic words are the Amharic name, the Latin ones
@@ -211,7 +223,7 @@ def split_name(tags: dict[str, str]) -> tuple[str | None, str | None]:
     Amharic name, that one is used."""
     am = en = None
     for part in tags.get("name", "").split(";"):
-        words = part.split()
+        words = _words(part)
         if am is None and any(ETHIOPIC.search(w) for w in words):
             am = _clean(" ".join(w for w in words if ETHIOPIC.search(w)))
         if en is None and any(LATIN.search(w) and not ETHIOPIC.search(w) for w in words):
@@ -223,7 +235,7 @@ def split_name(tags: dict[str, str]) -> tuple[str | None, str | None]:
     if am is None:
         typed_elsewhere = (v for k, v in tags.items() if k.startswith("name:") and ETHIOPIC.search(v))
         if found := next(typed_elsewhere, None):
-            am = _clean(" ".join(w for w in found.split() if ETHIOPIC.search(w)))
+            am = _clean(" ".join(w for w in _words(found) if ETHIOPIC.search(w)))
     return am, en
 
 
@@ -269,7 +281,7 @@ SAINT_NAMES: list[tuple[str, list[str], str]] = [
     ("st-gabriel", ["ገብርኤል"], r"g[ae]b[aei]?r[iae]*l"),
     ("st-michael", ["ሚካኤል"], r"mi(k|ch|c)[aie]+l"),
     ("st-uriel", ["ዑራኤል"], r"ur[ia]el"),
-    ("amanuel", ["አማኑኤል"], r"[ae]m+an[uo]e?a?l"),
+    ("amanuel", ["አማኑኤል"], r"[ae]m+an+[uo]e?a?l"),
     ("kirkos", ["ቂርቆስ", "ጨርቆስ"], r"kirkos|qirqos|cherkos|chirkos"),
     ("estifanos", ["እስጢፋኖስ"], r"estifanos|istifanos|stephen"),
     ("ewostatewos", ["ኤዎስጣቴዎስ"], r"ewostat"),
@@ -316,10 +328,13 @@ def guess_saint(*names: str | None) -> str | None:
 
 
 def _localized(value: str | None) -> tuple[str | None, str | None]:
-    """A place name into (Amharic, English) by its script."""
+    """A place name into (Amharic, English) by its script; one typed in both
+    ("Aynalem ዓይኒ ዓለም") gives each language its own words."""
     if not value:
         return None, None
     value = value.strip()
+    if ETHIOPIC.search(value) and LATIN.search(value):
+        return split_name({"name": value})
     return (value, None) if ETHIOPIC.search(value) else (None, value)
 
 

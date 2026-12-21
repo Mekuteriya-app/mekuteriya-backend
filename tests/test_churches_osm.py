@@ -3,6 +3,7 @@
 import pytest
 
 from mekuteriya_backend.churches_osm import (
+    _localized,
     add_nearest_places,
     church_from_osm,
     countries_from_geojson,
@@ -149,6 +150,16 @@ def test_an_amharic_name_typed_into_name_en_is_the_amharic_name():
     assert split_name({"name": "ቅዱስ ገብርኤል", "name:en": "ቅዱስ ሚካኤል"}) == ("ቅዱስ ገብርኤል", None)
 
 
+def test_a_place_typed_in_both_scripts_gives_each_language_its_words():
+    # Seen in Addis Ababa: the whole text went to Amharic, English got nothing.
+    assert _localized("Aynalem ዓይኒ ዓለም") == ("ዓይኒ ዓለም", "Aynalem")
+    assert _localized("Shiromeda-ሽሮሜዳ") == ("ሽሮሜዳ", "Shiromeda")
+    # One script: kept whole, hyphens too.
+    assert _localized("Debre-Libanos") == (None, "Debre-Libanos")
+    assert _localized("ቦሌ አራብሳ") == ("ቦሌ አራብሳ", None)
+    assert split_name({"name": "ሽሮሜዳ ኪዳነ ምሕረት-Kidane Mihret"}) == ("ሽሮሜዳ ኪዳነ ምሕረት", "Kidane Mihret")
+
+
 def test_names_are_split_by_script_and_cleaned():
     assert split_name({"name": "የረር በር ሥላሴ ቤተ ክርስቲያን Yerer Goro Silasse Church"}) == (
         "የረር በር ሥላሴ ቤተ ክርስቲያን",
@@ -204,6 +215,7 @@ def test_same_sounding_letters_have_one_skeleton():
         ("Medihanialem Church", "medhane-alem"),
         ("medaniyalem church", "medhane-alem"),
         ("St. Emanueal Church", "amanuel"),
+        ("Debre Genet Kidus Amannuel Ethiopian Orthodox Tewahedo Church", "amanuel"),
         ("Badessa Beale Wolde Church", "bale-wold"),
         ("Abune Gebre Menifes Kidus Church", "gebre-menfes-kidus"),
         ("Aba Yohani Monastry", "yohannes"),
