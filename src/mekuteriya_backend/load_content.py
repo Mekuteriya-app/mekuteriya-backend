@@ -112,6 +112,11 @@ CHURCH_FIELDS = (
 )
 
 
+# Churches saved per statement: 500 x 15 columns stays far below PostgreSQL's
+# limit of 65,535 values in one statement.
+CHURCHES_AT_ONCE = 500
+
+
 def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict]) -> list[str]:
     """The OpenStreetMap churches (data/churches.json "churches"), with the hand fixes
     in data/church_overrides.json on top: {"osm-w123": {"dedicated_to": "st-michael"}},
@@ -123,21 +128,25 @@ def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict])
             raise ValueError(f"{church_id}: unknown fields {sorted(unknown)}")
         if fix.get("dedicated_to") not in saint_ids | {None}:
             raise ValueError(f"{church_id}: no saint {fix['dedicated_to']!r}")
-    kept = []
+    rows = []
     for church in churches:
         values = {f: church.get(f) for f in CHURCH_FIELDS} | overrides.get(church["id"], {})
         if values.pop("hidden", False):
             continue
         if values["dedicated_to"] not in saint_ids | {None}:
             raise ValueError(f"{church['id']}: no saint {values['dedicated_to']!r} (load saints first)")
-        statement = insert(Church).values(id=church["id"], source="osm", **values)
+        rows.append({"id": church["id"], "source": "osm", **values})
+    # In groups, not one by one: to a database far away (Render's is in the USA)
+    # each statement waits for its answer, so 5,000 churches took many minutes.
+    for start in range(0, len(rows), CHURCHES_AT_ONCE):
+        statement = insert(Church).values(rows[start : start + CHURCHES_AT_ONCE])
         db.execute(
             statement.on_conflict_do_update(
                 index_elements=[Church.id],
                 set_={f: statement.excluded[f] for f in CHURCH_FIELDS},
             )
         )
-        kept.append(church["id"])
+    kept = [row["id"] for row in rows]
     db.execute(delete(Church).where(Church.source == "osm", Church.id.not_in(kept)))
     db.commit()
     return sorted(set(overrides) - {c["id"] for c in churches})

@@ -140,6 +140,20 @@ def test_a_church_gone_from_the_file_is_removed(churches):
     assert churches.scalar(select(func.count()).select_from(Church)) == 2
 
 
+def test_many_churches_load_in_groups_with_fixes_and_updates(churches):
+    # More than two groups of 500, as the real file (5,000+) is saved.
+    many = [_church(f"osm-n{i}", 9.0 + i / 100_000, 38.7, None, f"Church {i}") for i in range(1, 1203)]
+    load_churches(churches, many, {"osm-n700": {"hidden": True}, "osm-n1201": {"name_en": "Fixed"}})
+    assert churches.scalar(select(func.count()).select_from(Church)) == 1201
+    assert churches.get(Church, "osm-n700") is None
+    assert churches.get(Church, "osm-n1201").name_en == "Fixed"
+    # Loaded again with a change: updated in place, nothing doubled.
+    many[0] = many[0] | {"name_en": "Renamed"}
+    load_churches(churches, many, {})
+    assert churches.scalar(select(func.count()).select_from(Church)) == 1202
+    assert churches.get(Church, "osm-n1").name_en == "Renamed"
+
+
 def test_a_hand_fix_with_a_typo_is_refused(churches):
     with pytest.raises(ValueError, match="no saint 'st-micheal'"):
         load_churches(churches, CHURCHES, {"osm-n1": {"dedicated_to": "st-micheal"}})
