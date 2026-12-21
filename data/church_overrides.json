@@ -21,5 +21,8 @@
   "osm-n4740300124": {"name_am": "እንዳማርያም ዓዲሓውሲ"},
   "osm-w534458744": {"hidden": true},
   "osm-n2077579983": {"hidden": true},
+  "osm-n8154778417": {"hidden": true},
+  "osm-w42981919": {"area_am": "ቦሌ", "area_en": "Bole"},
+  "osm-n4550853652": {"area_am": "ቦሌ", "area_en": "Bole", "dedicated_to": "medhane-alem"},
   "osm-w738709452": {"dedicated_to": "amanuel"}
 }
