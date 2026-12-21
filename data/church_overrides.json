@@ -25,5 +25,7 @@
   "osm-w42981919": {"area_am": "ቦሌ", "area_en": "Bole"},
   "osm-n4550853652": {"area_am": "ቦሌ", "area_en": "Bole", "dedicated_to": "medhane-alem"},
   "osm-n8152231319": {"name_en": null},
+  "osm-n9160540431": {"hidden": true},
+  "osm-n9242569090": {"hidden": true},
   "osm-w738709452": {"dedicated_to": "amanuel"}
 }
