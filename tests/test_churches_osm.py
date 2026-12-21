@@ -55,6 +55,8 @@ CHURCH = {"amenity": "place_of_worship", "religion": "christian"}
         ({"denomination": "ethiopian_orthodox", "name": "Koptyjski Kościół Ortodoksyjny"}, "PL", False),
         ({"denomination": "ethiopian_orthodox", "name": "Kuratie Heilig Geist"}, "DE", False),
         ({"denomination": "ethiopian_orthodox", "name": "Medhane Alem Parish Arouca"}, "TT", True),
+        # tagged ours at home, but the name is a Catholic mission's
+        ({"denomination": "ethiopian_orthodox", "name": "Yek'Idist Terez Yekatolik Misiyon Bete Kristiyan"}, "ET", False),
         ({"denomination": "eritrean_orthodox", "name": "st. marry"}, "ER", True),  # home: the tag
         ({"denomination": "orthodox", "name": "coptic orthodox church ኦርቶዶክስ ተዋሕዶ"}, "ER", True),
         (
@@ -69,6 +71,33 @@ def test_which_places_are_ours(tags, country, ours):
 
 
 PLACE = {"amenity": "place_of_worship"}  # no religion: mappers often skip it
+
+
+def test_churches_drawn_only_as_a_building_are_found():
+    # St. George Cathedral in Piassa: a building tagged Ethiopian Orthodox, no amenity
+    piassa = {"building": "yes", "denomination": "ethiopian_orthodox", "religion": "christian",
+              "name": "ቅዱስ ጊዮርጊስ ቤተ ክርስቲያን", "name:en": "Church of Saint George"}
+    assert is_our_church(piassa, "ET")
+    assert is_our_church({"building": "yes", "name": "አደባባይ ተክለኃይማኖት ቤተክርስቲያን"}, "ET")
+    # not a church: a roadside shrine, the Church's office, the cathedral's museum
+    shrine = {"building": "wayside_shrine", "denomination": "ethiopian_orthodox"}
+    assert not is_our_church(shrine, "ET")
+    office = {"building": "yes", "name": "Ethiopian Orthodox church Bahrdar Office"}
+    assert not is_our_church(office, "ET")
+    museum = {"building": "yes", "tourism": "museum", "name:en": "Church of Saint George Museum"}
+    assert not is_our_church(museum, "ET")
+    # a building of another church stays out, as a place of worship would
+    assert not is_our_church({"building": "yes", "name": "Mekane Yesus Church"}, "ET")
+
+
+def test_the_greek_church_in_addis_is_not_ours():
+    greek = {"amenity": "place_of_worship", "denomination": "orthodox", "religion": "christian",
+             "name": "Greece Orthodox Church", "name:am": "ግረክ ኦርቶዶክስ ቤተ ክርስቲያን"}
+    assert not is_our_church(greek, "ET")
+    assert not is_our_church(greek | {"name": "ግሪክ ኦርቶዶክስ ቤተ ክርስቲያን"}, "ET")
+    assert not is_our_church(PLACE | {"name": "Armenian church", "denomination": "orthodox"}, "ET")
+
+
 
 
 @pytest.mark.parametrize(
@@ -158,6 +187,9 @@ def test_a_place_typed_in_both_scripts_gives_each_language_its_words():
     assert _localized("Debre-Libanos") == (None, "Debre-Libanos")
     assert _localized("ቦሌ አራብሳ") == ("ቦሌ አራብሳ", None)
     assert split_name({"name": "ሽሮሜዳ ኪዳነ ምሕረት-Kidane Mihret"}) == ("ሽሮሜዳ ኪዳነ ምሕረት", "Kidane Mihret")
+    # both scripts typed into name:am (a place near Mekelle): Amharic gets only its own
+    aynalem = place_from_osm(13.45, 39.48, {"place": "village", "name:am": "Aynalem ዓይኒ ዓለም", "name": "Aynalem"})
+    assert (aynalem["name_am"], aynalem["name_en"]) == ("ዓይኒ ዓለም", "Aynalem")
 
 
 def test_names_are_split_by_script_and_cleaned():
@@ -327,6 +359,12 @@ def test_places_that_are_not_areas_are_not_used():
         "ቦሌ ለሚ ኢንዳስትሪያል ፓርክ Bole Lemi Industrial Park",
         "Adigrat Polis T'Abiya",
         "EECMY Residential Area",
+        "ኩርቱሜ ምንጭ Kurtume Stream",
+        "ግሂሊፍፋለግን ምንጭ Ghiliffalegn Stream",
+        "ገፈርሳ ሸት Gefersa Shet'",
+        "Harbu Shet'",
+        "Awash River",
+        "Kebena Wenz",
     ):
         assert place_from_osm(9.0, 38.8, {"place": "suburb", "name": name}) is None, name
     # a mapper's note around the name is not part of it
@@ -334,6 +372,9 @@ def test_places_that_are_not_areas_are_not_used():
     kuter = place_from_osm(9.0, 38.8, {"place": "suburb", "name": "Soste Kuter Mazoria (Total)"})
     assert kuter["name_en"] == "Soste Kuter Mazoria"
     assert place_from_osm(9.0, 38.8, {"place": "suburb", "name": "Polisi"})["name_en"] == "Polisi"
+    # a town named after water is still a town
+    assert place_from_osm(9.0, 38.8, {"place": "town", "name": "Arba Minch"})["name_en"] == "Arba Minch"
+    assert place_from_osm(9.0, 38.8, {"place": "suburb", "name": "Kebena"})["name_en"] == "Kebena"
 
 
 def test_which_country_a_point_is_in():

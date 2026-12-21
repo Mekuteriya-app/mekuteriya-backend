@@ -29,7 +29,7 @@ OTHER_ORTHODOX = ("coptic", "greek", "armenian", "russian", "syriac")
 OTHER_CHURCH_WORDS = re.compile(
     r"kale.?h[iey]*w[eoa]t|qaal[ia]|\bkhc\b|m[ae]kan[aei]*\W*(?:[ie]*y*[ie]*sus|jesus)"
     r"|mulu.?w[eo]u?n?g[ea]l|w[eo]u?ng[ea]l|gospel|baptist|bible|bethel|evangel|pentecost"
-    r"|protestant|catholic|adventist|latter|witness|lutheran|apost[io]?l|mennonite"
+    r"|protestant|catholic|katolik|misiyon|adventist|latter|witness|lutheran|apost[io]?l|mennonite"
     r"|meserete|\bmkc\b|eecmy|assembl|believers|reformation|frairy|friary|convent|parish"
     r"|amanuel\W*hibret|h[iy]*w[eo]t\W*b[ei]rh?an|fellowship|ministr|international|church of god"
     r"|christian cent|revival|faith|grace|hal+e?luy?ah|el ?shad+ai|rhema|winners|harvest"
@@ -41,6 +41,14 @@ OTHER_CHURCH_WORDS = re.compile(
     r"|መስጊድ|መስጅድ|ኢስላም",
     re.IGNORECASE,
 )
+# Names only another church has, even when a tag says ours ("Baptist" and "Parish"
+# are not here: St. John the Baptist and Medhane Alem Parish are ours).
+CLEARLY_ANOTHER_CHURCH = re.compile(
+    r"catholic|katolik|ካቶሊ|protestant|evangel|lutheran|m[ae]kan[aei]*\W*(?:[ie]*y*[ie]*sus|jesus)"
+    r"|መካ[ነና] ?[ኢእ]የሱስ|kale.?h[iey]*w[eoa]t|ቃለ ?ሕይወት|ቃለ ?ህይወት|pentecost|adventist|misiyon"
+    r"|mosque|masjid|መስጊድ|መስጅድ",
+    re.IGNORECASE,
+)
 # "Orthodox Tewahedo": the name says it (Tewahedo is our church's own word).
 OUR_CHURCH_WORDS = re.compile(
     r"orth?h?odo(?:x|ks)|ortoodoks|tewah[ei]do|tawahidoo|ኦርቶዶክስ|ተዋሕዶ|ተዋህዶ", re.IGNORECASE
@@ -50,7 +58,8 @@ OUR_CHURCH_WORDS = re.compile(
 ABROAD_TEWAHEDO = re.compile(r"\bt[ae]wa(?:h[aei]?d|deh)|ተዋሕዶ|ተዋህዶ", re.IGNORECASE)
 # Names of the other Orthodox churches (Coptic is "Koptyjski" in Polish...)
 OTHER_ORTHODOX_NAMES = re.compile(
-    r"\b(?:copt|kopt|greek|griech|armen|russia|syria|serb|romanian|rumän|bulgar|ukrain)",
+    r"\b(?:copt|kopt|greek|greece|grec|griech|armen|russia|syria|serb|romanian|rumän|bulgar|ukrain)"
+    r"|ግሪክ|ግረክ|ግሪኮች|አርመን|ኮፕት|ቅብጥ|ሩሲያ|ራሽያ",
     re.IGNORECASE,
 )
 # Ethiopian/Eritrean in other languages too (Äthiopisch, Ethiopische, Éthiopienne...)
@@ -99,8 +108,9 @@ WESTERN_SAINT_NAMES = re.compile(
 # building, or a church compound whose name says it is a church.
 CHURCH_BUILDINGS = {"church", "cathedral", "chapel"}
 CHURCH_PLACE_WORDS = re.compile(r"church|monast|gedam|ቤተ ?ክርስቲያን|ቤተክርስትያን|ቤ/ክ|ገዳም", re.IGNORECASE)
-# A graveyard, or a Timket ground (ጥምቀተ ባህር): the tabot visits, people don't gather there
-NOT_A_CHURCH = re.compile(r"grave|cemet|timket|ጥምቀተ|ታቦት ማደሪያ|መቃብር", re.IGNORECASE)
+# A graveyard, or a Timket ground (ጥምቀተ ባህር): the tabot visits, people don't gather
+# there. Nor a museum, or the Church's office ("Ethiopian Orthodox church Bahrdar Office").
+NOT_A_CHURCH = re.compile(r"grave|cemet|timket|ጥምቀተ|ታቦት ማደሪያ|መቃብር|museum|ሙዚየም|\boffice\b|ጽ/ቤት|ጽሕፈት ቤት|ጽህፈት ቤት", re.IGNORECASE)
 
 
 def _names(tags: dict[str, str]) -> str:
@@ -119,6 +129,13 @@ def is_church_place(tags: dict[str, str]) -> bool:
         return False  # a graveyard, school, office... (even a church's)
     if tags.get("building") in CHURCH_BUILDINGS:
         return True
+    # Some big churches are drawn only as a building ("building=yes"): St. George
+    # Cathedral in Piassa is tagged Ethiopian Orthodox, others say church in their name.
+    if tags.get("building") in ("yes", "religious") and not tags.get("tourism"):
+        if tags.get("denomination", "").lower() in OUR_DENOMINATIONS:
+            return True
+        if CHURCH_PLACE_WORDS.search(names):
+            return True
     return tags.get("landuse") == "religious" and bool(CHURCH_PLACE_WORDS.search(names))
 
 
@@ -162,6 +179,10 @@ def is_our_church(tags: dict[str, str], country: str) -> bool:
     # Tewahedo. Place names go first: "Bulgaria" is a neighbourhood in Addis.
     without_places = PLACE_NAMES.sub(" ", names)
     if OTHER_ORTHODOX_NAMES.search(without_places) and not ABROAD_TEWAHEDO.search(names):
+        return False
+    # A tag of ours on a name of another church: the name wins, as a wrong tag must
+    # not send anyone there ("Yek'Idist Terez Yekatolik Misiyon", a Catholic mission).
+    if CLEARLY_ANOTHER_CHURCH.search(without_places) and not ABROAD_TEWAHEDO.search(names):
         return False
     if denomination in OUR_DENOMINATIONS or re.search(r"orthodox|tewah", religion):
         # trust the tag ("St John the Baptist" is ours). Abroad a church building of
@@ -229,7 +250,8 @@ def split_name(tags: dict[str, str]) -> tuple[str | None, str | None]:
         if en is None and any(LATIN.search(w) and not ETHIOPIC.search(w) for w in words):
             en = _clean(" ".join(w for w in words if not ETHIOPIC.search(w)))
     if tags.get("name:am") and ETHIOPIC.search(tags["name:am"]):
-        am = _clean(tags["name:am"])
+        # only its Ethiopic words: "Aynalem ዓይኒ ዓለም" typed into name:am is ዓይኒ ዓለም
+        am = _clean(" ".join(w for w in _words(tags["name:am"]) if ETHIOPIC.search(w)))
     if tags.get("name:en") and not ETHIOPIC.search(tags["name:en"]):
         en = _clean(tags["name:en"])
     if am is None:
@@ -453,10 +475,13 @@ PLACE_REACH_KM = {
 
 # A place point named after one building or site is not an area to show under a
 # church: "Lideta Gebri'El Bete Kristiyan", "Bole Lemi Industrial Park",
-# "Adigrat Polis T'Abiya", "EECMY Residential Area".
+# "Adigrat Polis T'Abiya", "EECMY Residential Area". Nor is a stream or river
+# imported as a neighbourhood: "Kurtume Stream" (ኩርቱሜ ምንጭ) stood for Ayer Tena,
+# "Ghiliffalegn Stream" for Bole Medhane Alem.
 NOT_AN_AREA = re.compile(
     r"bete\W*kristiyan|church|ቤተ ?ክርስቲያን|ቤተክርስትያን|ቤ/ክ|eecmy|industrial|ኢንዳስትሪያል"
-    r"|faberika|factory|\bpolis\b|police|mengist|plateau",
+    r"|faberika|factory|\bpolis\b|police|mengist|plateau"
+    r"|\bstream\b|\briver\b|\bwenz\b|\bshet'?(?!\w)",
     re.IGNORECASE,
 )
 
