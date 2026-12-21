@@ -57,3 +57,42 @@ def test_each_saints_about_is_short_and_copied_from_its_book_stories():
             for sentence in _sentences(about, lang):
                 words = sentence.rstrip("።.”")
                 assert any(words in t for t in texts[saint["id"], lang]), (saint["id"], lang, sentence)
+
+
+# Amharic-only entries are numbered 1000, 1001 … in the order of their
+# "--- new" lines, so a story's position there is a link into the month file:
+# a new line above the entry would move the story onto another one.
+AMHARIC_ONLY_STORIES = {
+    ("habte-mariam", 3, 26): "ሀብተ ማርያም",
+    ("tekle-haymanot", 4, 24): "ተክለ ሃይማኖት",
+    ("medhane-alem", 6, 27): "ስቅለቱ",
+    ("gebre-menfes-kidus", 7, 5): "ገብረ መንፈስ ቅዱስ",
+    ("selassie", 11, 7): "ሦስቱ አካላት",
+}
+
+
+def test_each_amharic_only_story_points_at_its_own_entry():
+    from mekuteriya_backend.synaxarium_am import read_review_file
+
+    days = {
+        (day.month, day.day): day
+        for path in sorted((DATA / "synaxarium_am").glob("*.txt"))
+        for day in read_review_file(path)
+    }
+    stories = [s for s in _load("saint_stories.json") if s["position"] >= 1000]
+    assert {(s["saint_id"], s["month"], s["day"]) for s in stories} == set(AMHARIC_ONLY_STORIES)
+    for story in stories:
+        key = (story["saint_id"], story["month"], story["day"])
+        names = [
+            e.name for e in days[(story["month"], story["day"])].entries
+            if e.position == story["position"]
+        ]
+        assert len(names) == 1 and AMHARIC_ONLY_STORIES[key] in names[0], (key, names)
+
+
+def test_every_church_fix_names_a_church_in_the_list():
+    """A fix for an id that is gone (renamed or merged by a new map download)
+    does nothing: a hidden copy would show again. Fail here, not on Render."""
+    churches = {c["id"] for c in _load("churches.json")["churches"]}
+    overrides = json.loads((DATA / "church_overrides.json").read_text(encoding="utf-8"))
+    assert set(overrides) - churches == set()
