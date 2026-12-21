@@ -63,8 +63,9 @@ def _position(church: Church) -> dict:
     return {"latitude": church.latitude, "longitude": church.longitude}
 
 
-def _is_named(church: Church) -> bool:
-    return church.name_am is not None or church.name_en is not None
+def _names_count(church: Church) -> int:
+    """In how many languages the church is named (0, 1 or 2)."""
+    return (church.name_am is not None) + (church.name_en is not None)
 
 
 def group_same_place(rows: list[tuple[Church, float]]) -> list[list[tuple[Church, float]]]:
@@ -72,7 +73,9 @@ def group_same_place(rows: list[tuple[Church, float]]) -> list[list[tuple[Church
     tabots (e.g. Arsema and Abune Gebre Menfes Kidus side by side), or a church
     mapped twice. [rows] are nearest first, and so are the groups (by the
     distance of the church that stands for each). That church is the same from
-    every side: a named one first, then by id, never the nearer one. Otherwise
+    every side: one named in both languages first, then one named in one (Bole
+    Medhane Alem leads, not its second pin "St. Madihanialem" with no Amharic
+    name), then by id, never the nearer one. Otherwise
     the card's name and distance would change with where the user stands."""
     groups: list[list[tuple[Church, float]]] = []
     for church, km in rows:
@@ -90,7 +93,7 @@ def group_same_place(rows: list[tuple[Church, float]]) -> list[list[tuple[Church
             groups.append([(church, km)])
         else:
             place.append((church, km))
-    steady = [sorted(group, key=lambda row: (not _is_named(row[0]), row[0].id)) for group in groups]
+    steady = [sorted(group, key=lambda row: (-_names_count(row[0]), row[0].id)) for group in groups]
     return sorted(steady, key=lambda group: (group[0][1], group[0][0].id))
 
 
@@ -120,7 +123,7 @@ def church_out(
             )
             # unnamed ones are the same church mapped twice: nothing to add
             for other in also_here
-            if _is_named(other)
+            if _names_count(other)
         ],
         distance_km=round(km, 2) if km is not None else None,
         image_url=church.image_url,

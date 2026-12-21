@@ -118,6 +118,23 @@ def test_churches_in_one_place_come_as_one_card(client, churches):
     assert client.get("/churches/osm-n1").json()["also_here"] == []
 
 
+def test_the_church_named_in_both_languages_leads_its_card(client, churches):
+    # Bole Medhane Alem: its second pin has a lower id but only an English name.
+    load_churches(
+        churches,
+        [
+            *CHURCHES,
+            _church("osm-n5", 9.0400, 38.7613, "st-michael", "St. Madihanialem Orthodox Church"),
+            _church("osm-w9", 9.0401, 38.7613, "st-michael", "Medhane Alem Church",
+                    name_am="መድኃኒያለም ቤተ ክርስቲያን"),
+        ],
+        {},
+    )
+    card = client.get("/churches/nearby", params={"lat": 9.0400, "lng": 38.7613}).json()[0]
+    assert card["id"] == "osm-w9"
+    assert [c["id"] for c in card["also_here"]] == ["osm-n5"]
+
+
 # ---------- loading ----------
 
 
