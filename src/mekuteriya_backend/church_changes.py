@@ -11,6 +11,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.models import Church, ChurchEdit, ChurchPhoto
+from mekuteriya_backend.search_cache import forget_search_names
 
 # The fields an admin may change, as on the church's admin page.
 EDITABLE = (
@@ -38,6 +39,7 @@ def photo_url(church_id: str, version: int) -> str:
 def with_admin_changes(db: Session, rows: list[dict]) -> list[dict]:
     """[rows] (one dict per church, as load_content builds them) with the admin's
     edits, hiding and photos put back on top."""
+    forget_search_names()  # churches are being loaded
     edits = {e.church_id: e for e in db.scalars(select(ChurchEdit))}
     photos = {cid: v for cid, v in db.execute(select(ChurchPhoto.church_id, ChurchPhoto.version))}
     for row in rows:
@@ -60,6 +62,7 @@ def _edit(db: Session, church_id: str, by: uuid.UUID) -> ChurchEdit:
 
 def change(db: Session, church: Church, values: dict, by: uuid.UUID) -> dict:
     """Saves the admin's [values] on [church]; returns only what changed."""
+    forget_search_names()
     changed = {f: v for f, v in values.items() if f in EDITABLE and getattr(church, f) != v}
     if changed:
         for field, value in changed.items():
@@ -70,6 +73,7 @@ def change(db: Session, church: Church, values: dict, by: uuid.UUID) -> dict:
 
 
 def set_hidden(db: Session, church: Church, hidden: bool, by: uuid.UUID) -> None:
+    forget_search_names()
     church.hidden = hidden
     _edit(db, church.id, by).hidden = hidden
 
@@ -81,13 +85,13 @@ def make_jpeg(data: bytes) -> tuple[bytes, int, int]:
     if len(data) > PHOTO_MAX_BYTES:
         raise PhotoError("The photo is too big: at most 10 MB.")
     try:
-        with Image.open(io.BytesIO(data)) as picture:
-            if picture.format not in PHOTO_FORMATS:
-                raise PhotoError("Send a JPEG, PNG or WebP photo.")
+        # Only these formats are even opened: another one (TIFF, PSD ...) is never
+        # read, so a fault in its reader can't be reached through an upload.
+        with Image.open(io.BytesIO(data), formats=sorted(PHOTO_FORMATS)) as picture:
             picture.load()
             upright = ImageOps.exif_transpose(picture)
     except (UnidentifiedImageError, Image.DecompressionBombError, OSError, SyntaxError) as error:
-        raise PhotoError("This file isn't a photo we can read.") from error
+        raise PhotoError("Send a JPEG, PNG or WebP photo.") from error
     if min(upright.size) < 300:
         raise PhotoError("The photo is too small: at least 300 px on each side.")
     if upright.mode in ("RGBA", "LA", "P"):
@@ -124,6 +128,7 @@ def remove_photo(db: Session, church: Church) -> None:
 
 def forget(db: Session, church_id: str) -> None:
     """A church taken off for good (a wrong approval): its edits and photo too."""
+    forget_search_names()
     for model in (ChurchEdit, ChurchPhoto):
         if (row := db.get(model, church_id)) is not None:
             db.delete(row)

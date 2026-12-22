@@ -236,3 +236,15 @@ def test_search_finds_churches_at_any_distance(client, churches):
     db.execute(update(Church).where(Church.id == "osm-n9").values(hidden=True))
     assert client.get("/churches/search", params={"q": "nairobi"}).json() == []
     assert client.get("/churches/search", params={"q": "x"}).status_code == 422  # 2 letters at least
+
+
+def test_search_is_limited_per_address(client, churches):
+    codes = [client.get("/churches/search", params={"q": "mary"}).status_code for _ in range(61)]
+    assert codes[:60] == [200] * 60 and codes[60] == 429
+
+
+def test_every_answer_tells_browsers_https_only(client):
+    for url in ("/health", "/churches/nearby", "/privacy"):
+        headers = client.get(url).headers
+        assert headers["strict-transport-security"] == "max-age=31536000"
+        assert headers["x-content-type-options"] == "nosniff"

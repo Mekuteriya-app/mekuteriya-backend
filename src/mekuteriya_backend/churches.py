@@ -2,7 +2,7 @@ import math
 from collections.abc import Sequence
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import ColumnElement, func, select
 from sqlalchemy.orm import Session
 
@@ -23,6 +23,7 @@ from mekuteriya_backend.schemas import (
     GeoPointOut,
     Localized,
 )
+from mekuteriya_backend.search_cache import names_to_search
 from mekuteriya_backend.search_text import matches, query_words
 
 router = APIRouter(prefix="/churches", tags=["churches"])
@@ -176,10 +177,9 @@ def nearby(
 
 
 SEARCH_RESULTS = 50
-
-
 @router.get("/search", dependencies=[Depends(cache_privately_for_one_hour)])
 def search(
+    request: Request,
     q: Annotated[str, Query(min_length=2, max_length=80, description="church, saint, area or city")],
     lat: Annotated[float | None, Query(ge=-90, le=90, description="the phone's position")] = None,
     lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
@@ -193,36 +193,31 @@ def search(
         raise HTTPException(
             status.HTTP_422_UNPROCESSABLE_CONTENT, "Give both lat and lng, or neither."
         )
+    rate_limit.limit(db, f"church-search:{rate_limit.client_ip(request)}", rate_limit.SEARCHES_PER_IP)
+    db.commit()
     words = query_words(q)
     if not words:
         return []
-    saints = {
-        id_: (am, en) for id_, am, en in db.execute(select(Saint.id, Saint.name_am, Saint.name_en))
-    }
     # Only the words are compared here: whole churches are read just for the ones found.
-    candidates = db.execute(
-        select(
-            Church.id, Church.name_am, Church.name_en, Church.area_am, Church.area_en,
-            Church.city, Church.dedicated_to,
-        ).where(Church.hidden.is_(False))
-    )
-    found = [
-        row.id
-        for row in candidates
-        if matches(words, (row.name_am, row.name_en, row.area_am, row.area_en, row.city,
-                           *saints.get(row.dedicated_to, ())))
-    ]
+    found = [church_id for church_id, fields in names_to_search(db) if matches(words, fields)]
     if not found:
         return []
+    found = found[:2000]  # "st" alone matches nearly every church: enough to sort
     if lat is not None and lng is not None:
         km = distance_km(lat, lng).label("km")
         rows = db.execute(
-            select(Church, km).where(Church.id.in_(found)).order_by(km, Church.id).limit(limit)
+            select(Church, km)
+            .where(Church.id.in_(found), Church.hidden.is_(False))  # hidden just now: still out
+            .order_by(km, Church.id)
+            .limit(limit)
         ).all()
     else:
         order = func.coalesce(Church.name_en, Church.name_am).nulls_last()
         rows = [(c, None) for c in db.scalars(
-            select(Church).where(Church.id.in_(found)).order_by(order, Church.id).limit(limit)
+            select(Church)
+            .where(Church.id.in_(found), Church.hidden.is_(False))
+            .order_by(order, Church.id)
+            .limit(limit)
         )]
     names = saint_names(db, [church for church, _ in rows])
     return [church_out(church, distance, names) for church, distance in rows]

@@ -114,8 +114,14 @@ app.mount(
 
 @app.middleware("http")
 async def admin_security_headers(request: Request, call_next):
-    """The admin pages' strict headers (admin/security.py), on all of them."""
+    """The admin pages' strict headers (admin/security.py), on all of them, and
+    the two every answer gets."""
     response = await call_next(request)
+    # Every answer: browsers that once reached us over https never try plain
+    # http again for a year (a network can't quietly downgrade them), and
+    # never guess a file's type from its content.
+    response.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
     if request.url.path == "/admin" or request.url.path.startswith("/admin/"):
         response.headers.update(ADMIN_HEADERS)
     return response

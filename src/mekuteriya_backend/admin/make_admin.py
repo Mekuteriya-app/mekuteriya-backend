@@ -5,10 +5,13 @@
     uv run python -m mekuteriya_backend.admin.make_admin add EMAIL
     uv run python -m mekuteriya_backend.admin.make_admin remove EMAIL
     uv run python -m mekuteriya_backend.admin.make_admin list
+    uv run python -m mekuteriya_backend.admin.make_admin unlock EMAIL
 
 create asks for an email and a password (hidden, twice) and makes an admin
 account: no app, no email code. add makes an existing app account an admin.
 remove takes the admin role away and ends that admin's open sessions at once.
+unlock lets an admin sign in again at once after many wrong passwords (someone
+guessing locks the email for the day); password does that too.
 The admin pages sign in with email and password only.
 """
 
@@ -17,15 +20,14 @@ import getpass
 import sys
 
 from pydantic import EmailStr, TypeAdapter, ValidationError
-from sqlalchemy import delete, select
+from sqlalchemy import delete, or_, select
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend.admin.security import ADMIN_PASSWORD_MIN, admin_password_problem
 from mekuteriya_backend.database import SessionLocal
-from mekuteriya_backend.models import AdminSession, User
+from mekuteriya_backend.models import AdminSession, RateLimitHit, User
 from mekuteriya_backend.security import hash_password
 
-# Longer than the app's 8: this password opens every user's data.
-ADMIN_PASSWORD_MIN = 12
 _EMAIL = TypeAdapter(EmailStr)
 
 
@@ -33,11 +35,21 @@ def _find(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(User.email == email.strip().lower()))
 
 
-def _check_password(password: str) -> None:
-    if len(password) < ADMIN_PASSWORD_MIN:
-        raise SystemExit(f"The password needs at least {ADMIN_PASSWORD_MIN} characters.")
-    if len(password) > 200:
-        raise SystemExit("The password is too long (200 characters at most).")
+def _check_password(password: str, email: str) -> None:
+    problem = admin_password_problem(password, email)
+    if problem is not None:
+        raise SystemExit(f"{problem} Nothing was changed.")
+
+
+def _unlock(db: Session, email: str) -> None:
+    db.execute(
+        delete(RateLimitHit).where(
+            or_(
+                RateLimitHit.key == f"admin-sign-in-fail-email:{email}",
+                RateLimitHit.key.startswith(f"admin-sign-in-fail:{email}:", autoescape=True),
+            )
+        )
+    )
 
 
 def create_admin(db: Session, email: str, password: str) -> str:
@@ -51,7 +63,7 @@ def create_admin(db: Session, email: str, password: str) -> str:
             f"{email} already has an account: make it an admin with `add {email}`, "
             "or choose another email."
         )
-    _check_password(password)
+    _check_password(password, email)
     db.add(User(email=email, password_hash=hash_password(password), is_admin=True))
     db.commit()
     return f"{email} is now an admin. Sign in at /admin."
@@ -62,9 +74,10 @@ def set_password(db: Session, email: str, password: str) -> str:
     user = _find(db, email)
     if user is None or not user.is_admin:
         raise SystemExit(f"No admin with the email {email}.")
-    _check_password(password)
+    _check_password(password, user.email)
     user.password_hash = hash_password(password)
     db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
+    _unlock(db, user.email)
     db.commit()
     return f"New password set for {user.email}; it is signed out everywhere."
 
@@ -80,6 +93,15 @@ def set_admin(db: Session, email: str, admin: bool) -> str:
         db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.commit()
     return f"{user.email} is {'now' if admin else 'no longer'} an admin."
+
+
+def unlock(db: Session, email: str) -> str:
+    user = _find(db, email)
+    if user is None or not user.is_admin:
+        raise SystemExit(f"No admin with the email {email}.")
+    _unlock(db, user.email)
+    db.commit()
+    return f"{user.email} may sign in again now."
 
 
 def admins(db: Session) -> list[str]:
@@ -98,7 +120,7 @@ def main() -> None:
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("create", help="a new admin account (asks for email and password)")
     commands.add_parser("password", help="a new password for an admin")
-    for name in ("add", "remove"):
+    for name in ("add", "remove", "unlock"):
         commands.add_parser(name).add_argument("email")
     commands.add_parser("list")
     args = parser.parse_args()
@@ -111,6 +133,8 @@ def main() -> None:
         elif args.command == "password":
             email = input("Admin email: ")
             print(set_password(db, email, _ask_password()))
+        elif args.command == "unlock":
+            print(unlock(db, args.email))
         else:
             print(set_admin(db, args.email, args.command == "add"))
 

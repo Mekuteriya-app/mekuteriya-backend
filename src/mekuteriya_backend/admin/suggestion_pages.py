@@ -28,6 +28,7 @@ from mekuteriya_backend.admin.security import (
 from mekuteriya_backend.church_changes import change, forget
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.models import Church, ChurchSuggestion, User
+from mekuteriya_backend.search_cache import forget_search_names
 from mekuteriya_backend.suggestions import by_script, churches_near
 
 router = APIRouter(prefix="/admin/suggestions", include_in_schema=False)
@@ -148,6 +149,7 @@ def approve(
     existing = db.get(Church, church_id)
     if existing is None:
         db.add(Church(id=church_id, source="added", **church.values()))
+        forget_search_names()
     else:  # correcting an approved church: kept like any admin edit
         change(db, existing, church.values(), admin.user.id)
     correcting = found.status == "approved"

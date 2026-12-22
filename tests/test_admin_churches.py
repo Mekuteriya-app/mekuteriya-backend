@@ -150,7 +150,8 @@ def test_a_photo_is_cleaned_shown_in_the_app_and_kept(signed_in, churches, clien
 
 
 @pytest.mark.parametrize(("data", "problem"), [
-    (b"not a picture at all", "isn't a photo we can read"),
+    (b"not a picture at all", "JPEG, PNG or WebP"),
+    (_photo(400, 400, "TIFF", gps=False), "JPEG, PNG or WebP"),  # never even opened
     (_photo(200, 200, gps=False), "too small"),
     (b"x" * (10 * 1024 * 1024 + 1), "too big"),
 ])

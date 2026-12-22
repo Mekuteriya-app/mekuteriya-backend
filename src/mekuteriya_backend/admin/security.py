@@ -32,6 +32,10 @@ from mekuteriya_backend.security import DUMMY_HASH, verify_password
 COOKIE = "__Host-mekuteriya-admin"  # __Host-: only over https, only this site
 SESSION_LENGTH = timedelta(days=1)
 CONFIRM_FOR = timedelta(minutes=15)
+# Longer than the app's 8: this password opens every user's data.
+ADMIN_PASSWORD_MIN = 12
+# Parts of the first passwords every guessing list tries.
+_GUESSED_FIRST = ("password", "passw0rd", "admin", "mekuteriya", "qwerty", "123456", "abcdef")
 _CSRF_KEY = hmac.new(settings.jwt_secret.encode(), b"mekuteriya admin csrf", hashlib.sha256).digest()
 
 
@@ -66,6 +70,21 @@ def start_session(db: Session, user: User) -> str:
         )
     )
     return token
+
+
+def admin_password_problem(password: str, email: str) -> str | None:
+    """Why [password] is too weak for an admin (None when it is fine)."""
+    lowered = password.lower()
+    name = email.split("@")[0].lower()
+    if len(password) < ADMIN_PASSWORD_MIN:
+        return f"The password needs at least {ADMIN_PASSWORD_MIN} characters."
+    if len(password) > 200:
+        return "The password is too long (200 characters at most)."
+    if len(set(lowered)) < 6:
+        return "The password repeats too few letters: use more different ones."
+    if any(part in lowered for part in _GUESSED_FIRST) or (len(name) >= 4 and name in lowered):
+        return "The password has a common word or the email in it: guessers try those first."
+    return None
 
 
 def log(db: Session, user: User | None, action: str, detail: str | None = None) -> None:
@@ -141,7 +160,8 @@ def check_csrf(admin: Admin, sent: str) -> None:
 # elsewhere, never kept by caches, never listed by search engines.
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
-        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+        "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; "
+        "img-src 'self'; "
         "form-action 'self'; "
         "frame-ancestors 'none'; base-uri 'none'"
     ),

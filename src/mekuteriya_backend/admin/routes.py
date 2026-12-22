@@ -14,6 +14,7 @@ from mekuteriya_backend.admin.security import (
     COOKIE,
     SESSION_LENGTH,
     Admin,
+    admin_password_problem,
     check_csrf,
     check_origin,
     current_admin,
@@ -71,6 +72,8 @@ def sign_in(
         db,
         (f"admin-sign-in-fail:{email}:{ip}", rate_limit.ADMIN_SIGN_IN_FAILS),
         (f"admin-sign-in-fail-ip:{ip}", rate_limit.ADMIN_SIGN_IN_FAILS_PER_IP),
+        # from every address together: many addresses can't guess on and on
+        (f"admin-sign-in-fail-email:{email}", rate_limit.ADMIN_SIGN_IN_FAILS_PER_EMAIL),
     )
     user = db.scalar(select(User).where(User.email == email))
     stored_hash = user.password_hash if user else None
@@ -83,6 +86,19 @@ def sign_in(
             request, "sign_in.html", {"error": WRONG_SIGN_IN}, status.HTTP_401_UNAUTHORIZED
         )
     rate_limit.release(db, tries)
+    weak = admin_password_problem(password, user.email)
+    if weak is not None:
+        # The right password, too weak to guard every user's data: told only
+        # to whoever typed it, so it gives a guesser nothing.
+        return templates.TemplateResponse(
+            request,
+            "sign_in.html",
+            {
+                "error": f"Your password is right, but too weak for the admin pages. {weak} "
+                "Set a stronger one in the server's terminal: make_admin password"
+            },
+            status.HTTP_403_FORBIDDEN,
+        )
     if upgraded_hash is not None:
         user.password_hash = upgraded_hash
     token = start_session(db, user)

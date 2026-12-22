@@ -45,10 +45,13 @@ FEEDBACK_PER_IP = Rule(30, timedelta(hours=1))  # guests
 # New phones counted (app_installs): a phone counts once, so only a new one is
 # limited, or one address could make the user count grow without end.
 NEW_INSTALLS_PER_IP = Rule(60, timedelta(hours=1))
+# Church search reads every church's names: plenty for typing, not for a flood.
+SEARCHES_PER_IP = Rule(60, timedelta(minutes=1))
 
 # Admin sign-in (wrong passwords): stricter than the app's.
 ADMIN_SIGN_IN_FAILS = Rule(5, timedelta(minutes=15))  # per email from one address
 ADMIN_SIGN_IN_FAILS_PER_IP = Rule(10, timedelta(minutes=15))
+ADMIN_SIGN_IN_FAILS_PER_EMAIL = Rule(30, timedelta(days=1))  # from all addresses
 
 
 def _caller_address(request: Request) -> str:

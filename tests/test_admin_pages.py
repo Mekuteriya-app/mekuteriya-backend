@@ -7,7 +7,13 @@ from conftest import PASSWORD
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
-from mekuteriya_backend.admin.make_admin import admins, create_admin, set_admin, set_password
+from mekuteriya_backend.admin.make_admin import (
+    admins,
+    create_admin,
+    set_admin,
+    set_password,
+    unlock,
+)
 from mekuteriya_backend.admin.security import COOKIE
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.main import app
@@ -77,6 +83,27 @@ def test_wrong_passwords_are_limited(browser, admin_account):
     codes = [_sign_in(browser, password=f"wrong-{i}-pass").status_code for i in range(6)]
     assert codes == [401] * 5 + [429]
     assert _sign_in(browser).status_code == 429  # even the right one waits now
+
+
+def test_a_locked_admin_can_be_unlocked_from_the_terminal(browser, db):
+    create_admin(db, "boss@example.com", "a-long-church-key")
+    for i in range(5):
+        _sign_in(browser, "boss@example.com", f"wrong-{i}-pass")
+    assert _sign_in(browser, "boss@example.com", "a-long-church-key").status_code == 429
+    assert unlock(db, "boss@example.com") == "boss@example.com may sign in again now."
+    assert _sign_in(browser, "boss@example.com", "a-long-church-key").status_code == 303
+
+
+def test_an_admin_with_a_weak_app_password_must_set_a_stronger_one(browser, db, sign_up):
+    sign_up("member@example.com", "short-pass")  # fine for the app (8+)
+    set_admin(db, "member@example.com", True)
+    weak = _sign_in(browser, "member@example.com", "short-pass")
+    assert weak.status_code == 403 and "too weak" in weak.text
+    assert COOKIE not in weak.headers.get("set-cookie", "")  # not signed in
+    # A wrong password still gets the plain answer: nothing told to a guesser.
+    assert "too weak" not in _sign_in(browser, "member@example.com", "short-pasz").text
+    set_password(db, "member@example.com", "a-long-church-key")
+    assert _sign_in(browser, "member@example.com", "a-long-church-key").status_code == 303
 
 
 def test_a_form_from_our_own_pages_is_accepted_as_browsers_send_it(browser, admin_account):
@@ -222,9 +249,9 @@ def test_the_pages_need_an_admin(browser):
 
 
 def test_an_admin_made_from_the_terminal_signs_in_without_the_app(browser, db):
-    create_admin(db, "  Boss@Example.com ", "a-long-admin-pass")
+    create_admin(db, "  Boss@Example.com ", "a-long-church-key")
     assert admins(db) == ["boss@example.com"]
-    response = _sign_in(browser, "boss@example.com", "a-long-admin-pass")
+    response = _sign_in(browser, "boss@example.com", "a-long-church-key")
     assert response.status_code == 303
     assert browser.get("/admin").status_code == 200
 
@@ -232,9 +259,12 @@ def test_an_admin_made_from_the_terminal_signs_in_without_the_app(browser, db):
 def test_creating_an_admin_is_checked(db, sign_up):
     sign_up("member@example.com")
     for email, password in [
-        ("not-an-email", "a-long-admin-pass"),
-        ("member@example.com", "a-long-admin-pass"),  # an app account: use add
+        ("not-an-email", "a-long-church-key"),
+        ("member@example.com", "a-long-church-key"),  # an app account: use add
         ("new@example.com", "short-pass"),  # under 12 characters
+        ("new@example.com", "aaaaaaaaaaaaaaaa"),  # too few different letters
+        ("new@example.com", "Password2026!"),  # a word guessers try first
+        ("abebe.k@example.com", "Abebe.K-church-2026"),  # the email in it
     ]:
         with pytest.raises(SystemExit):
             create_admin(db, email, password)
@@ -242,11 +272,11 @@ def test_creating_an_admin_is_checked(db, sign_up):
 
 
 def test_a_new_admin_password_signs_the_admin_out(browser, db):
-    create_admin(db, "boss@example.com", "a-long-admin-pass")
-    _sign_in(browser, "boss@example.com", "a-long-admin-pass")
+    create_admin(db, "boss@example.com", "a-long-church-key")
+    _sign_in(browser, "boss@example.com", "a-long-church-key")
     set_password(db, "boss@example.com", "another-long-pass")
     assert browser.get("/admin").status_code == 303
-    assert _sign_in(browser, "boss@example.com", "a-long-admin-pass").status_code == 401
+    assert _sign_in(browser, "boss@example.com", "a-long-church-key").status_code == 401
     assert _sign_in(browser, "boss@example.com", "another-long-pass").status_code == 303
     with pytest.raises(SystemExit):
         set_password(db, "nobody@example.com", "another-long-pass")

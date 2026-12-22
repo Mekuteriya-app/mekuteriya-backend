@@ -224,3 +224,13 @@ def test_an_unknown_suggestion_is_404(signed_in):
 ])
 def test_text_is_split_into_amharic_and_english_by_its_letters(text, split):
     assert by_script(text) == split
+
+
+def test_what_a_user_wrote_is_shown_as_text_never_run(signed_in, suggestion, db):
+    suggestion.name = '<script>alert(1)</script><img src=x onerror=alert(2)>'
+    suggestion.note = '"><script>alert(3)</script>'
+    db.flush()
+    for url in ("/admin/suggestions", f"/admin/suggestions/{suggestion.id}"):
+        page = signed_in.get(url).text
+        assert "<script>alert" not in page and "<img src=x" not in page
+        assert "&lt;script&gt;alert(1)&lt;/script&gt;" in page

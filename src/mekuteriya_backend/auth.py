@@ -21,7 +21,7 @@ from mekuteriya_backend.mailer import (
     send_password_reset_code,
     send_sign_up_code,
 )
-from mekuteriya_backend.models import PasswordReset, PendingSignUp, User, UserSession
+from mekuteriya_backend.models import AdminSession, PasswordReset, PendingSignUp, User, UserSession
 from mekuteriya_backend.rate_limit import client_ip
 from mekuteriya_backend.schemas import (
     AuthResponse,
@@ -347,6 +347,7 @@ def sign_out_everywhere(
     db: Session = Depends(get_db),
 ) -> None:
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))  # the admin pages too
     db.commit()
 
 
@@ -419,6 +420,8 @@ def reset_password(
     user = db.get_one(User, reset.user_id)
     user.password_hash = hash_password(body.password)
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    # An admin's pages too: a reset may be the answer to a stolen password.
+    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.delete(reset)
     db.commit()
 
@@ -446,6 +449,7 @@ def change_password(
             UserSession.user_id == user.id, UserSession.id != session.id
         )
     )
+    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.commit()
 
     background_tasks.add_task(send_password_changed, user.email)

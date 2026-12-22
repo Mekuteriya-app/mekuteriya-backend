@@ -1,0 +1,46 @@
+"""The words church search looks through (names, area, city, the saint's
+names), kept a few minutes in memory: each search would otherwise read all
+~5,400 churches from the database. Any change to churches forgets them at once
+(an admin's edit, hiding, a load), so a search never finds a church that was
+just hidden (the results are checked again in the database anyway)."""
+
+import time
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from mekuteriya_backend.models import Church, Saint
+
+KEEP_FOR = 300.0  # seconds
+
+Words = tuple[str | None, ...]
+_kept: tuple[float, list[tuple[str, Words]]] | None = None
+
+
+def forget_search_names() -> None:
+    global _kept
+    _kept = None
+
+
+def names_to_search(db: Session) -> list[tuple[str, Words]]:
+    """(church id, its words), for each church the app shows."""
+    global _kept
+    now = time.monotonic()
+    if _kept is not None and now - _kept[0] < KEEP_FOR:
+        return _kept[1]
+    saints = {
+        id_: (am, en) for id_, am, en in db.execute(select(Saint.id, Saint.name_am, Saint.name_en))
+    }
+    rows = db.execute(
+        select(
+            Church.id, Church.name_am, Church.name_en, Church.area_am, Church.area_en,
+            Church.city, Church.dedicated_to,
+        ).where(Church.hidden.is_(False))
+    )
+    names = [
+        (row.id, (row.name_am, row.name_en, row.area_am, row.area_en, row.city,
+                  *saints.get(row.dedicated_to, ())))
+        for row in rows
+    ]
+    _kept = (now, names)
+    return names
