@@ -34,3 +34,41 @@ for (const button of document.querySelectorAll("[data-locate]")) {
     );
   });
 }
+
+// "Amharic → English" / "English → Amharic": fills the other language's name
+// and area from the server's suggestion (usual church words and saints'
+// names, other words letter by letter), for the admin to check before saving.
+for (const button of document.querySelectorAll("[data-convert]")) {
+  const form = button.closest("form");
+  const box = button.closest("[data-convert-box]");
+  const field = box.dataset.convertBox;
+  const status = box.querySelector("[data-convert-status]");
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    const to = button.dataset.convert;
+    const from = to === "en" ? "am" : "en";
+    const source = form.elements[`${field}_${from}`];
+    const target = form.elements[`${field}_${to}`];
+    status.classList.remove("warn");
+    if (!source.value.trim()) {
+      status.textContent = `Type the ${from === "am" ? "Amharic" : "English"} ${field} first.`;
+      return;
+    }
+    if (target.value.trim() &&
+        !window.confirm("Replace what is already typed in the other language?")) return;
+    status.textContent = "Writing…";
+    try {
+      const query = new URLSearchParams({ text: source.value, to });
+      const answer = await fetch(`/admin/churches/transliterate?${query}`, {
+        headers: { Accept: "application/json" }, credentials: "same-origin",
+      });
+      if (!answer.ok) throw new Error(String(answer.status));
+      target.value = (await answer.json()).text;
+      status.textContent = "Filled in: a first draft. Check every word (and the spelling of places) before saving.";
+      status.classList.add("warn");
+    } catch {
+      status.textContent = "It didn't work: sign in again, or type it yourself.";
+      status.classList.add("warn");
+    }
+  });
+}

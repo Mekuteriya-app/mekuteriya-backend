@@ -42,7 +42,9 @@ from mekuteriya_backend.church_changes import (
 )
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.models import Church, ChurchEdit, ChurchPhoto
+from mekuteriya_backend.search_cache import forget_search_names
 from mekuteriya_backend.suggestions import churches_near
+from mekuteriya_backend.transliterate import to_amharic, to_english
 
 router = APIRouter(prefix="/admin/churches", include_in_schema=False)
 
@@ -144,9 +146,21 @@ def add_church(
         return _new_page(request, db, admin, form, problem, status.HTTP_403_FORBIDDEN)
     church_id = f"added-{uuid.uuid4().hex[:12]}"
     db.add(Church(id=church_id, source="added", **church.values()))
+    forget_search_names()
     log(db, admin.user, "add-church", f"{church_id} {church.name_am or church.name_en}")
     db.commit()
     return _back(church_id, "added")
+
+
+@router.get("/transliterate")
+def transliterate(
+    text: Annotated[str, Query(max_length=300)],
+    to: Literal["en", "am"],
+    admin: Admin = Depends(current_admin),
+) -> dict[str, str]:
+    """The church form's "Amharic → English" and "English → Amharic" buttons:
+    a first draft the admin checks before saving (see transliterate.py)."""
+    return {"text": to_english(text) if to == "en" else to_amharic(text)}
 
 
 def _page(request: Request, db: Session, admin: Admin, church: Church, form: dict | None = None,

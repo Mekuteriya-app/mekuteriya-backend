@@ -1,7 +1,17 @@
     <label>Amharic name <input name="name_am" value="{{ form.name_am }}" maxlength="200" lang="am"></label>
     <label>English name <input name="name_en" value="{{ form.name_en }}" maxlength="200"></label>
+    <div class="wide locate" data-convert-box="name">
+      <button type="button" class="ghost" data-convert="en" hidden>Name: Amharic → English</button>
+      <button type="button" class="ghost" data-convert="am" hidden>Name: English → Amharic</button>
+      <span class="muted" data-convert-status role="status"></span>
+    </div>
     <label>Amharic area <input name="area_am" value="{{ form.area_am }}" maxlength="200" lang="am"></label>
     <label>English area <input name="area_en" value="{{ form.area_en }}" maxlength="200"></label>
+    <div class="wide locate" data-convert-box="area">
+      <button type="button" class="ghost" data-convert="en" hidden>Area: Amharic → English</button>
+      <button type="button" class="ghost" data-convert="am" hidden>Area: English → Amharic</button>
+      <span class="muted" data-convert-status role="status"></span>
+    </div>
     <label>City <input name="city" value="{{ form.city }}" maxlength="100"></label>
     <label>Country (2 letters) <input name="country" value="{{ form.country }}" maxlength="2" required></label>
     <div class="wide locate">
