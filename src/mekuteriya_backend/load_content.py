@@ -35,6 +35,7 @@ from mekuteriya_backend.models import (
     SaintStory,
     SynaxariumDay,
 )
+from mekuteriya_backend.saint_changes import put_back
 from mekuteriya_backend.synaxarium_am import (
     AmDay,
     checked_days,
@@ -71,6 +72,7 @@ def load_saints(db: Session, saints: list[dict]) -> int:
                 set_={f: statement.excluded[f] for f in SAINT_FIELDS},
             )
         )
+    put_back(db)  # the admin's changes win over the file
     db.commit()
     return len(saints)
 
@@ -200,6 +202,8 @@ def load_stories(db: Session, stories: list[dict]) -> int:
                        Commemoration.position == story["position"])
                 .values(saint_id=story["saint_id"])
             )
+    db.flush()
+    put_back(db)  # the admin's changes win over the file
     db.commit()
     return len(stories)
 

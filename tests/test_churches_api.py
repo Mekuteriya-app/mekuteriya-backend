@@ -1,6 +1,6 @@
 import pytest
 from conftest import bearer
-from sqlalchemy import delete, func, select
+from sqlalchemy import delete, func, select, update
 from test_saints_api import MICHAEL
 
 from mekuteriya_backend.load_content import load_churches, load_saints
@@ -219,3 +219,20 @@ def test_suggestions_are_limited(client, sign_up):
         for _ in range(11)
     ]
     assert codes == [201] * 10 + [429]
+
+
+def test_search_finds_churches_at_any_distance(client, churches):
+    # Nairobi, 1,165 km away: never in the nearby list (100 km), found by its name
+    load_churches(db := churches, [*CHURCHES, _church("osm-n9", -1.29, 36.82, None, "St. Mary Nairobi",
+                                                      name_am="ቅድስት ማርያም", country="KE")], {})
+    far = client.get("/churches/search", params={"q": "mariam nairobi", **CENTRE}).json()
+    assert [c["id"] for c in far] == ["osm-n9"]
+    assert far[0]["distance_km"] > 1000
+    assert [c["id"] for c in client.get("/churches/search", params={"q": "ማሪያም"}).json()] == ["osm-n4", "osm-n9"]
+    # by the saint's name, nearest first
+    found = client.get("/churches/search", params={"q": "mikael", **CENTRE}).json()
+    assert [c["id"] for c in found] == ["osm-n1", "osm-n2"]
+    assert client.get("/churches/search", params={"q": "piaz"}).json()[0]["id"] == "osm-n4"  # its area
+    db.execute(update(Church).where(Church.id == "osm-n9").values(hidden=True))
+    assert client.get("/churches/search", params={"q": "nairobi"}).json() == []
+    assert client.get("/churches/search", params={"q": "x"}).status_code == 422  # 2 letters at least

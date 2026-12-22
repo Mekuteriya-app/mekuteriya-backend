@@ -358,6 +358,41 @@ class ChurchPhoto(Base):
     )
 
 
+class TextEdit(Base):
+    """One change an admin made to a saint's text or a day story: what it was and
+    what it became. All of them together are the history; the newest of each
+    field is put back on top of every new load from the files (load_content)."""
+
+    __tablename__ = "text_edits"
+    __table_args__ = (
+        CheckConstraint("target IN ('saint', 'story')", name="text_edits_target"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    target: Mapped[str] = mapped_column(String(10))  # "saint" or "story"
+    key: Mapped[str] = mapped_column(String(120), index=True)  # st-michael, st-michael/4/12
+    field: Mapped[str] = mapped_column(String(20))  # e.g. about_am
+    before: Mapped[str | None] = mapped_column(Text)
+    after: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+
+
+class SaintPhoto(Base):
+    """A saint's picture, added by an admin (like ChurchPhoto)."""
+
+    __tablename__ = "saint_photos"
+
+    saint_id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    jpeg: Mapped[bytes] = mapped_column(LargeBinary)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+
+
 class ChurchSuggestion(Base):
     """A church a signed-in user says is missing. An admin checks it before it is shown."""
 

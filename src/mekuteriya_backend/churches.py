@@ -23,6 +23,7 @@ from mekuteriya_backend.schemas import (
     GeoPointOut,
     Localized,
 )
+from mekuteriya_backend.search_text import matches, query_words
 
 router = APIRouter(prefix="/churches", tags=["churches"])
 
@@ -172,6 +173,59 @@ def nearby(
         )
         for group in groups
     ]
+
+
+SEARCH_RESULTS = 50
+
+
+@router.get("/search", dependencies=[Depends(cache_privately_for_one_hour)])
+def search(
+    q: Annotated[str, Query(min_length=2, max_length=80, description="church, saint, area or city")],
+    lat: Annotated[float | None, Query(ge=-90, le=90, description="the phone's position")] = None,
+    lng: Annotated[float | None, Query(ge=-180, le=180)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = SEARCH_RESULTS,
+    db: Session = Depends(get_db),
+) -> list[ChurchOut]:
+    """Every church in the app, at any distance (the nearby list stops at 100 km),
+    whose name, saint, area or city has the words of [q], as the app's own search
+    finds them. Nearest first when the position is given, else by name."""
+    if (lat is None) != (lng is None):
+        raise HTTPException(
+            status.HTTP_422_UNPROCESSABLE_CONTENT, "Give both lat and lng, or neither."
+        )
+    words = query_words(q)
+    if not words:
+        return []
+    saints = {
+        id_: (am, en) for id_, am, en in db.execute(select(Saint.id, Saint.name_am, Saint.name_en))
+    }
+    # Only the words are compared here: whole churches are read just for the ones found.
+    candidates = db.execute(
+        select(
+            Church.id, Church.name_am, Church.name_en, Church.area_am, Church.area_en,
+            Church.city, Church.dedicated_to,
+        ).where(Church.hidden.is_(False))
+    )
+    found = [
+        row.id
+        for row in candidates
+        if matches(words, (row.name_am, row.name_en, row.area_am, row.area_en, row.city,
+                           *saints.get(row.dedicated_to, ())))
+    ]
+    if not found:
+        return []
+    if lat is not None and lng is not None:
+        km = distance_km(lat, lng).label("km")
+        rows = db.execute(
+            select(Church, km).where(Church.id.in_(found)).order_by(km, Church.id).limit(limit)
+        ).all()
+    else:
+        order = func.coalesce(Church.name_en, Church.name_am).nulls_last()
+        rows = [(c, None) for c in db.scalars(
+            select(Church).where(Church.id.in_(found)).order_by(order, Church.id).limit(limit)
+        )]
+    names = saint_names(db, [church for church, _ in rows])
+    return [church_out(church, distance, names) for church, distance in rows]
 
 
 @router.get("/{church_id}", dependencies=[Depends(cache_for_one_hour)])

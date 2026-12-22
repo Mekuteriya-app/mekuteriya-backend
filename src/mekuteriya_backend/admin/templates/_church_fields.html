@@ -4,6 +4,10 @@
     <label>English area <input name="area_en" value="{{ form.area_en }}" maxlength="200"></label>
     <label>City <input name="city" value="{{ form.city }}" maxlength="100"></label>
     <label>Country (2 letters) <input name="country" value="{{ form.country }}" maxlength="2" required></label>
+    <div class="wide locate">
+      <button type="button" class="ghost" data-locate hidden>📍 Use where I am now</button>
+      <span class="muted" data-locate-status role="status"></span>
+    </div>
     <label>Latitude <input name="latitude" value="{{ form.latitude }}" inputmode="decimal" required></label>
     <label>Longitude <input name="longitude" value="{{ form.longitude }}" inputmode="decimal" required></label>
     <label class="wide">Saint (tabot)

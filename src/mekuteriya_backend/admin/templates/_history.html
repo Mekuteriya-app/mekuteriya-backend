@@ -1,0 +1,27 @@
+<section class="card">
+  <h2>Changes</h2>
+  {% if changes %}
+  <p class="muted">Newest first. “Bring back” puts that field as it was before the change (and keeps that as a new change).</p>
+  <ul class="history">
+  {% for edit, email in changes %}
+    <li>
+      <details>
+        <summary><strong>{{ labels.get(edit.field, edit.field) }}</strong>
+          <span class="muted">· {{ edit.created_at | local }}{% if email %} · {{ email }}{% endif %}</span></summary>
+        <div class="versions">
+          <div><p class="label">Before</p><p class="text">{{ edit.before or "(empty)" }}</p></div>
+          <div><p class="label">After</p><p class="text">{{ edit.after or "(empty)" }}</p></div>
+        </div>
+        <form method="post" action="/admin/saints/changes/{{ edit.id }}/undo">
+          <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+          {% include "_password.html" %}
+          <button type="submit" class="ghost">Bring back the text before this change</button>
+        </form>
+      </details>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">No changes yet: the text is as loaded from the book.</p>
+  {% endif %}
+</section>

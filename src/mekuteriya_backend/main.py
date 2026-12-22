@@ -15,16 +15,17 @@ from sqlalchemy.orm import Session
 
 from mekuteriya_backend import (
     auth,
-    church_photos,
     churches,
     feedback,
     installs,
     pages,
+    photos,
     reminders,
     saints,
 )
 from mekuteriya_backend.admin import church_pages as admin_churches
 from mekuteriya_backend.admin import routes as admin_pages
+from mekuteriya_backend.admin import saint_pages as admin_saints
 from mekuteriya_backend.admin import suggestion_pages as admin_suggestions
 from mekuteriya_backend.admin.security import SECURITY_HEADERS as ADMIN_HEADERS
 from mekuteriya_backend.body_limit import LimitBodySize
@@ -98,7 +99,8 @@ app.include_router(pages.router)
 app.include_router(admin_pages.router)
 app.include_router(admin_suggestions.router)
 app.include_router(admin_churches.router)
-app.include_router(church_photos.router)
+app.include_router(admin_saints.router)
+app.include_router(photos.router)
 app.mount(
     "/admin/static",
     StaticFiles(directory=Path(admin_pages.__file__).parent / "static"),

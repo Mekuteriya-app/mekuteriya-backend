@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Saints{% endblock %}
+{% block content %}
+<div class="heading"><h1>Saints</h1></div>
+<p class="muted intro">Fix a spelling mistake or a sentence the reading missed, and add a picture.
+  Keep the book's own words: never translate or shorten them. Every change is kept, and an earlier text can be brought back.</p>
+<ul class="list rows">
+{% for s in rows %}
+  <li>
+    <a class="row" href="/admin/saints/{{ s.id }}">
+      <span class="day">{{ s.monthly_day or "–" }}</span>
+      <span class="row-main">
+        <strong>{{ s.name_am or s.name_en }}</strong>
+        {% if s.name_am and s.name_en %}<span class="muted">{{ s.name_en }}</span>{% endif %}
+      </span>
+      <span class="row-side muted">{{ stories.get(s.id, 0) }} day {{ "story" if stories.get(s.id, 0) == 1 else "stories" }}</span>
+      <span class="chips">
+        {% if s.image_url %}<span class="chip">Picture</span>{% endif %}
+        {% if s.id in changed %}<span class="chip">Changed</span>{% endif %}
+      </span>
+    </a>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

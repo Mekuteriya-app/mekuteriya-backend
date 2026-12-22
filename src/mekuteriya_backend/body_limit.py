@@ -15,11 +15,12 @@ from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 MAX_BODY_BYTES = 64 * 1024
-# The one place a big body is fine: an admin uploading a church photo (10 MB,
-# plus the form around it), and only with the admin's cookie: FastAPI reads a
-# body before it checks who sent it.
-PHOTO_UPLOAD = re.compile(r"^/admin/churches/[a-z]+-[A-Za-z0-9]+/photo$")
+# Bigger bodies only with the admin's cookie (FastAPI reads a body before it
+# checks who sent it): a saint's story typed in Amharic is up to about 200 KB
+# once a form sends it, and a church or saint photo is up to 10 MB.
+PHOTO_UPLOAD = re.compile(r"^/admin/(churches|saints)/[a-z0-9]+(-[A-Za-z0-9]+)*/photo$")
 MAX_PHOTO_BODY_BYTES = 11 * 1024 * 1024
+MAX_ADMIN_BODY_BYTES = 1024 * 1024
 ADMIN_COOKIE = b"__Host-mekuteriya-admin="
 
 
@@ -38,7 +39,9 @@ class LimitBodySize:
             return
         headers = dict(scope["headers"])
         admin = ADMIN_COOKIE in headers.get(b"cookie", b"")
-        limit = MAX_PHOTO_BODY_BYTES if admin and PHOTO_UPLOAD.match(scope["path"]) else self.max_bytes
+        limit = self.max_bytes
+        if admin and scope["path"].startswith("/admin/"):
+            limit = MAX_PHOTO_BODY_BYTES if PHOTO_UPLOAD.match(scope["path"]) else MAX_ADMIN_BODY_BYTES
         declared = headers.get(b"content-length")
         if declared is not None and (not declared.isdigit() or int(declared) > limit):
             await _too_large()(scope, receive, send)

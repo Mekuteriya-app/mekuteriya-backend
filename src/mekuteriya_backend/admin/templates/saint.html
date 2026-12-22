@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ saint.name_en or saint.name_am }}{% endblock %}
+{% block content %}
+<p><a class="back" href="/admin/saints">← Saints</a></p>
+<div class="heading">
+  <div>
+    <h1>{{ saint.name_am or saint.name_en }}</h1>
+    {% if saint.name_am and saint.name_en %}<p class="muted subtitle">{{ saint.name_en }}</p>{% endif %}
+  </div>
+  {% if saint.monthly_day %}<span class="chip">Every month on day {{ saint.monthly_day }}</span>{% endif %}
+</div>
+{% if done %}<p class="notice" role="status">{{ done }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <h2>Picture</h2>
+  {% if photo %}
+  <img class="photo portrait" src="{{ saint.image_url }}" alt="Picture of the saint" width="{{ photo.width }}" height="{{ photo.height }}">
+  {% else %}
+  <p class="muted">No picture: the app shows the cross.</p>
+  {% endif %}
+  <form method="post" action="/admin/saints/{{ saint.id }}/photo" enctype="multipart/form-data" class="photo-form">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    <label>{{ "A new picture" if photo else "Add a picture" }} <span class="muted">(JPEG, PNG or WebP, up to {{ max_mb }} MB. Only pictures you may use.)</span>
+      <input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label>
+    {% include "_password.html" %}
+    <button type="submit">{{ "Replace picture" if photo else "Save picture" }}</button>
+  </form>
+  {% if photo %}
+  <form method="post" action="/admin/saints/{{ saint.id }}/photo/remove" class="inline">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    {% include "_password.html" %}
+    <button type="submit" class="ghost">Remove picture</button>
+  </form>
+  {% endif %}
+</section>
+
+<section class="card">
+  <h2>Name and general text</h2>
+  <p class="muted">The general text shows on the saint's page and on days without a day story.</p>
+  <form method="post" action="/admin/saints/{{ saint.id }}" class="form-grid">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    <label>Amharic name <input name="name_am" value="{{ form.name_am }}" maxlength="200" lang="am"></label>
+    <label>English name <input name="name_en" value="{{ form.name_en }}" maxlength="200"></label>
+    <label>Amharic title <input name="title_am" value="{{ form.title_am }}" maxlength="300" lang="am"></label>
+    <label>English title <input name="title_en" value="{{ form.title_en }}" maxlength="300"></label>
+    <label class="wide">Amharic text <textarea name="about_am" rows="10" maxlength="60000" lang="am">{{ form.about_am }}</textarea></label>
+    <label class="wide">English text <textarea name="about_en" rows="10" maxlength="60000">{{ form.about_en }}</textarea></label>
+    {% include "_password.html" %}
+    <div class="wide"><button type="submit">Save changes</button></div>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Day stories</h2>
+  {% if stories %}
+  <p class="muted">What the Synaxarium tells on the saint's feast days.</p>
+  <ul class="list rows">
+  {% for story, when, changed in stories %}
+    <li>
+      <a class="row" href="/admin/saints/{{ saint.id }}/stories/{{ story.month }}/{{ story.day }}">
+        <span class="row-main"><strong>{{ when }}</strong>
+          <span class="muted">{{ ((story.about_am or story.about_en or "(no text: only marks the day)") | truncate(110)) }}</span></span>
+        <span class="chips">
+          {% if not story.about_am %}<span class="chip chip-muted">No Amharic</span>{% endif %}
+          {% if not story.about_en %}<span class="chip chip-muted">No English</span>{% endif %}
+          {% if changed %}<span class="chip">Changed</span>{% endif %}
+        </span>
+      </a>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">None.</p>
+  {% endif %}
+</section>
+
+{% include "_history.html" %}
+{% endblock %}

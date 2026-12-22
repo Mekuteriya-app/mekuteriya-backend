@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}{{ when }} · {{ saint.name_en or saint.name_am }}{% endblock %}
+{% block content %}
+<p><a class="back" href="/admin/saints/{{ saint.id }}">← {{ saint.name_am or saint.name_en }}</a></p>
+<div class="heading">
+  <div>
+    <h1>{{ when }}</h1>
+    <p class="muted subtitle">{{ saint.name_am or saint.name_en }}{% if story.source %} · {{ story.source }}{% endif %}</p>
+  </div>
+</div>
+{% if done %}<p class="notice" role="status">{{ done }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<section class="card">
+  <h2>Story</h2>
+  <p class="muted">Fix what the book says, sentence by sentence. Leave a language empty if its book doesn't tell this story.</p>
+  <form method="post" action="/admin/saints/{{ saint.id }}/stories/{{ story.month }}/{{ story.day }}" class="form-grid">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    <label class="wide">Amharic <textarea name="about_am" rows="18" maxlength="60000" lang="am">{{ form.about_am }}</textarea></label>
+    <label class="wide">English <textarea name="about_en" rows="18" maxlength="60000">{{ form.about_en }}</textarea></label>
+    {% include "_password.html" %}
+    <div class="wide"><button type="submit">Save changes</button></div>
+  </form>
+</section>
+{% include "_history.html" %}
+{% endblock %}

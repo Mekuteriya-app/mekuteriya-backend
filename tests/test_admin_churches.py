@@ -199,10 +199,12 @@ def test_an_unknown_church_is_404(signed_in):
     assert signed_in.get("/admin/churches/bad id").status_code == 422
 
 
-def test_only_the_photo_upload_takes_a_big_body(signed_in, churches):
-    big = b"x" * (200 * 1024)
-    assert signed_in.post("/admin/churches/osm-n1", content=big, headers=FORM).status_code == 413
-    assert signed_in.post("/auth/sign-in", content=big).status_code == 413
+def test_only_admin_pages_take_bigger_bodies(signed_in, churches):
+    big = b"x" * (200 * 1024)  # a long Amharic story, as a form sends it
+    assert signed_in.post("/admin/churches/osm-n1", content=big, headers=FORM).status_code != 413
+    assert signed_in.post("/admin/churches/osm-n1", content=b"x" * (2 * 1024 * 1024),
+                          headers=FORM).status_code == 413
+    assert signed_in.post("/auth/sign-in", content=big).status_code == 413  # the app's API stays small
     huge = b"x" * (12 * 1024 * 1024)
     assert signed_in.post("/admin/churches/osm-n1/photo", content=huge, headers=FORM).status_code == 413
 
@@ -210,3 +212,12 @@ def test_only_the_photo_upload_takes_a_big_body(signed_in, churches):
 def test_without_the_admin_cookie_a_photo_upload_is_small_only(browser, churches):  # noqa: F811
     big = b"x" * (200 * 1024)
     assert browser.post("/admin/churches/osm-n1/photo", content=big, headers=FORM).status_code == 413
+
+
+def test_the_church_form_can_fill_in_where_the_admin_is(signed_in):
+    page = signed_in.get("/admin/churches/new")
+    assert "data-locate" in page.text and '<script src="/admin/static/admin.js"' in page.text
+    csp = page.headers["content-security-policy"]
+    assert "script-src 'self'" in csp and "unsafe-inline" not in csp
+    assert page.headers["permissions-policy"].startswith("geolocation=(self)")
+    assert signed_in.get("/admin/static/admin.js").status_code == 200

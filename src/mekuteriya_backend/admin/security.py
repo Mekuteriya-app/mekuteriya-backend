@@ -141,7 +141,8 @@ def check_csrf(admin: Admin, sent: str) -> None:
 # elsewhere, never kept by caches, never listed by search engines.
 SECURITY_HEADERS = {
     "Content-Security-Policy": (
-        "default-src 'none'; style-src 'self'; img-src 'self'; form-action 'self'; "
+        "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; "
+        "form-action 'self'; "
         "frame-ancestors 'none'; base-uri 'none'"
     ),
     "X-Frame-Options": "DENY",
@@ -152,4 +153,6 @@ SECURITY_HEADERS = {
     "Referrer-Policy": "same-origin",
     "Cache-Control": "no-store",
     "X-Robots-Tag": "noindex, nofollow",
+    # "Use where I am now" on the church form; nothing else may ask
+    "Permissions-Policy": "geolocation=(self), camera=(), microphone=()",
 }
