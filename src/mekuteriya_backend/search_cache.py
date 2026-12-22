@@ -11,7 +11,7 @@ up to KEEP_FOR to be found by search (a hidden one is still never shown)."""
 
 import time
 
-from sqlalchemy import select
+from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.models import Church, Saint
@@ -22,9 +22,18 @@ Words = tuple[str | None, ...]
 _kept: tuple[float, list[tuple[str, Words]]] | None = None
 
 
-def forget_search_names() -> None:
+def _forget(*_: object) -> None:
     global _kept
     _kept = None
+
+
+def forget_search_names(db: Session) -> None:
+    """Forgets the names now, and again once [db]'s change is saved: a search
+    in between still reads the old churches and would keep them KEEP_FOR."""
+    _forget()
+    # Not once=True: a used once-listener stays registered and blocks a new one.
+    if not event.contains(db, "after_commit", _forget):
+        event.listen(db, "after_commit", _forget)
 
 
 def names_to_search(db: Session) -> list[tuple[str, Words]]:

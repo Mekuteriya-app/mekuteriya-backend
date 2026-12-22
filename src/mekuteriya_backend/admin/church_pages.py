@@ -146,7 +146,7 @@ def add_church(
         return _new_page(request, db, admin, form, problem, status.HTTP_403_FORBIDDEN)
     church_id = f"added-{uuid.uuid4().hex[:12]}"
     db.add(Church(id=church_id, source="added", **church.values()))
-    forget_search_names()
+    forget_search_names(db)
     log(db, admin.user, "add-church", f"{church_id} {church.name_am or church.name_en}")
     db.commit()
     return _back(church_id, "added")

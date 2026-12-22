@@ -3,7 +3,7 @@ from collections.abc import Sequence
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import ColumnElement, func, select
+from sqlalchemy import ColumnElement, Select, func, select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import rate_limit
@@ -135,6 +135,27 @@ def church_out(
     )
 
 
+# Never more rows than this for one list (there are ~5,400 churches in all).
+NEARBY_MAX_ROWS = 8000
+
+
+def _nearest_groups(db: Session, query: Select, limit: int) -> list[list[tuple[Church, float]]]:
+    """The [limit] nearest cards, each with all its churches. Extra rows are read
+    (some join a nearer church's card), and more again while a row not read yet
+    could still join one of the cards: many pins in one compound."""
+    fetch = limit * 3
+    while True:
+        rows = [(church, distance) for church, distance in db.execute(query.limit(fetch))]
+        groups = group_same_place(rows)[:limit]
+        if len(rows) < fetch or fetch >= NEARBY_MAX_ROWS:
+            return groups
+        # A church not read yet is at least as far as the last row read: it can
+        # only join a card whose churches start within 150 m of it.
+        if len(groups) == limit and rows[-1][1] > max(g[0][1] for g in groups) + SAME_PLACE_KM:
+            return groups
+        fetch *= 4
+
+
 @router.get("/nearby", dependencies=[Depends(cache_privately_for_one_hour)])
 def nearby(
     lat: Annotated[float | None, Query(ge=-90, le=90, description="the phone's position")] = None,
@@ -154,16 +175,12 @@ def nearby(
         )
     origin = (lat, lng) if lat is not None and lng is not None else ADDIS_ABABA
     km = distance_km(*origin).label("km")
-    # Extra rows: some of them join a nearer church's card.
-    query = (
-        select(Church, km).where(Church.hidden.is_(False)).order_by(km, Church.id).limit(limit * 3)
-    )
+    query = select(Church, km).where(Church.hidden.is_(False)).order_by(km, Church.id)
     if saint is not None:
         query = query.where(Church.dedicated_to == saint)
     if lat is not None:
         query = query.where(km <= MAX_DISTANCE_KM)
-    groups = group_same_place([(church, distance) for church, distance in db.execute(query)])
-    groups = groups[:limit]
+    groups = _nearest_groups(db, query, limit)
     saints = saint_names(db, [church for group in groups for church, _ in group])
     return [
         church_out(
@@ -177,6 +194,8 @@ def nearby(
 
 
 SEARCH_RESULTS = 50
+
+
 @router.get("/search", dependencies=[Depends(cache_privately_for_one_hour)])
 def search(
     request: Request,

@@ -149,7 +149,7 @@ def approve(
     existing = db.get(Church, church_id)
     if existing is None:
         db.add(Church(id=church_id, source="added", **church.values()))
-        forget_search_names()
+        forget_search_names(db)
     else:  # correcting an approved church: kept like any admin edit
         change(db, existing, church.values(), admin.user.id)
     correcting = found.status == "approved"

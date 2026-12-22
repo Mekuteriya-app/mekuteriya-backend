@@ -3,8 +3,10 @@ from conftest import bearer
 from sqlalchemy import delete, func, select, update
 from test_saints_api import MICHAEL
 
+from mekuteriya_backend import search_cache
 from mekuteriya_backend.load_content import load_churches, load_saints
 from mekuteriya_backend.models import Church, ChurchSuggestion
+from mekuteriya_backend.search_cache import forget_search_names, names_to_search
 
 CENTRE = {"lat": 9.0108, "lng": 38.7613}  # the app's Addis Ababa point
 
@@ -236,6 +238,25 @@ def test_search_finds_churches_at_any_distance(client, churches):
     db.execute(update(Church).where(Church.id == "osm-n9").values(hidden=True))
     assert client.get("/churches/search", params={"q": "nairobi"}).json() == []
     assert client.get("/churches/search", params={"q": "x"}).status_code == 422  # 2 letters at least
+
+
+def test_many_pins_in_one_compound_still_give_full_cards(client, churches):
+    # 40 named pins within ~100 m, then the four test churches: every pin is
+    # read, so the first card has all of them and the second card is there.
+    pins = [_church(f"osm-p{i:02}", 9.0600 + i * 0.00002, 38.7613, None, f"Pin {i}") for i in range(40)]
+    load_churches(churches, [*CHURCHES, *pins], {})
+    body = client.get("/churches/nearby", params={"lat": 9.0610, "lng": 38.7613, "limit": 2}).json()
+    assert len(body) == 2
+    assert len(body[0]["also_here"]) == 39
+    assert body[1]["id"] == "osm-n4"
+
+
+def test_search_names_are_forgotten_again_once_a_change_is_saved(churches):
+    forget_search_names(churches)  # an admin starts a change...
+    names_to_search(churches)  # ...a search reads the churches before it is saved...
+    assert search_cache._kept is not None
+    churches.commit()  # ...and saving it forgets those old names
+    assert search_cache._kept is None
 
 
 def test_search_is_limited_per_address(client, churches):

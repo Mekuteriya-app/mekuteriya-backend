@@ -39,7 +39,7 @@ def photo_url(church_id: str, version: int) -> str:
 def with_admin_changes(db: Session, rows: list[dict]) -> list[dict]:
     """[rows] (one dict per church, as load_content builds them) with the admin's
     edits, hiding and photos put back on top."""
-    forget_search_names()  # churches are being loaded
+    forget_search_names(db)  # churches are being loaded
     edits = {e.church_id: e for e in db.scalars(select(ChurchEdit))}
     photos = {cid: v for cid, v in db.execute(select(ChurchPhoto.church_id, ChurchPhoto.version))}
     for row in rows:
@@ -62,7 +62,7 @@ def _edit(db: Session, church_id: str, by: uuid.UUID) -> ChurchEdit:
 
 def change(db: Session, church: Church, values: dict, by: uuid.UUID) -> dict:
     """Saves the admin's [values] on [church]; returns only what changed."""
-    forget_search_names()
+    forget_search_names(db)
     changed = {f: v for f, v in values.items() if f in EDITABLE and getattr(church, f) != v}
     if changed:
         for field, value in changed.items():
@@ -73,7 +73,7 @@ def change(db: Session, church: Church, values: dict, by: uuid.UUID) -> dict:
 
 
 def set_hidden(db: Session, church: Church, hidden: bool, by: uuid.UUID) -> None:
-    forget_search_names()
+    forget_search_names(db)
     church.hidden = hidden
     _edit(db, church.id, by).hidden = hidden
 
@@ -128,7 +128,7 @@ def remove_photo(db: Session, church: Church) -> None:
 
 def forget(db: Session, church_id: str) -> None:
     """A church taken off for good (a wrong approval): its edits and photo too."""
-    forget_search_names()
+    forget_search_names(db)
     for model in (ChurchEdit, ChurchPhoto):
         if (row := db.get(model, church_id)) is not None:
             db.delete(row)
