@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Feedback{% endblock %}
+{% block content %}
+<h1>Feedback</h1>
+{% if not items %}
+<p class="muted">No feedback yet.</p>
+{% endif %}
+<ul class="list">
+{% for item, account_email in items %}
+  <li class="card">
+    <p class="meta">
+      <span class="tag tag-{{ item.kind }}">{{ item.kind }}</span>
+      <span>{{ item.created_at | local }}</span>
+      <span>{{ "Amharic" if item.language == "am" else "English" }}</span>
+      {% if item.app_version or item.platform %}<span>{{ item.platform or "" }} {{ item.app_version or "" }}</span>{% endif %}
+    </p>
+    <p class="message">{{ item.message }}</p>
+    <p class="muted">
+      {% if account_email %}From an account: {{ account_email }}
+      {% elif item.email %}Guest, wants an answer at: {{ item.email }}
+      {% else %}Guest, no email{% endif %}
+    </p>
+  </li>
+{% endfor %}
+</ul>
+<nav class="pages">
+  {% if number > 1 %}<a href="/admin/feedback?page={{ number - 1 }}">← Newer</a>{% endif %}
+  {% if older %}<a href="/admin/feedback?page={{ number + 1 }}">Older →</a>{% endif %}
+</nav>
+{% endblock %}

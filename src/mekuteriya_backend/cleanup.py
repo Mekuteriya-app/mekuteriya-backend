@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 
 from mekuteriya_backend.database import SessionLocal
 from mekuteriya_backend.models import (
+    AdminSession,
     PasswordReset,
     PendingSignUp,
     RateLimitHit,
@@ -24,6 +25,7 @@ def delete_expired_rows(db: Session) -> None:
     db.execute(delete(PendingSignUp).where(PendingSignUp.expires_at < old))
     db.execute(delete(PasswordReset).where(PasswordReset.expires_at < old))
     db.execute(delete(UserSession).where(UserSession.expires_at < now))
+    db.execute(delete(AdminSession).where(AdminSession.expires_at < now))
     db.execute(delete(RateLimitHit).where(RateLimitHit.created_at < old))
     db.commit()
 

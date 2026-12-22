@@ -329,6 +329,18 @@ class FeedbackOut(BaseModel):
     id: uuid.UUID
 
 
+# ---------- app opens (counting phones) ----------
+
+
+class AppOpenIn(BaseModel):
+    """Sent by the app when it opens: its install id, a random UUID it made at
+    its first start and keeps (no name, email or position)."""
+
+    install_id: uuid.UUID
+    app_version: str | None = Field(None, max_length=32, pattern=r"^[0-9A-Za-z.+\-]+$")
+    platform: str | None = Field(None, max_length=20, pattern=r"^[a-z]+$")
+
+
 # ---------- reminders ----------
 
 ReminderKind = Literal["saint", "feast", "fast", "custom"]

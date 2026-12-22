@@ -2,16 +2,20 @@ import asyncio
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import Depends, FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from mekuteriya_backend import auth, churches, feedback, pages, reminders, saints
+from mekuteriya_backend import auth, churches, feedback, installs, pages, reminders, saints
+from mekuteriya_backend.admin import routes as admin_pages
+from mekuteriya_backend.admin.security import SECURITY_HEADERS as ADMIN_HEADERS
 from mekuteriya_backend.body_limit import LimitBodySize
 from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 from mekuteriya_backend.config import settings
@@ -78,7 +82,23 @@ app.include_router(auth.router)
 app.include_router(saints.router)
 app.include_router(reminders.router)
 app.include_router(feedback.router)
+app.include_router(installs.router)
 app.include_router(pages.router)
+app.include_router(admin_pages.router)
+app.mount(
+    "/admin/static",
+    StaticFiles(directory=Path(admin_pages.__file__).parent / "static"),
+    name="admin-static",
+)
+
+
+@app.middleware("http")
+async def admin_security_headers(request: Request, call_next):
+    """The admin pages' strict headers (admin/security.py), on all of them."""
+    response = await call_next(request)
+    if request.url.path == "/admin" or request.url.path.startswith("/admin/"):
+        response.headers.update(ADMIN_HEADERS)
+    return response
 
 
 @app.exception_handler(ServerBusy)

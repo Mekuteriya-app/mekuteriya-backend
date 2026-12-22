@@ -42,6 +42,14 @@ CHURCH_SUGGESTIONS = Rule(10, timedelta(days=1))  # per signed-in user
 FEEDBACK = Rule(10, timedelta(days=1))  # per signed-in user
 FEEDBACK_PER_IP = Rule(30, timedelta(hours=1))  # guests
 
+# New phones counted (app_installs): a phone counts once, so only a new one is
+# limited, or one address could make the user count grow without end.
+NEW_INSTALLS_PER_IP = Rule(60, timedelta(hours=1))
+
+# Admin sign-in (wrong passwords): stricter than the app's.
+ADMIN_SIGN_IN_FAILS = Rule(5, timedelta(minutes=15))  # per email from one address
+ADMIN_SIGN_IN_FAILS_PER_IP = Rule(10, timedelta(minutes=15))
+
 
 def _caller_address(request: Request) -> str:
     """The caller's address. Behind proxies (settings.proxy_hops), it is the

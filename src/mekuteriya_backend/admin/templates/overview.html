@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Overview{% endblock %}
+{% block content %}
+<h1>Overview</h1>
+<div class="grid">
+  <section class="card big">
+    <p class="label">People using the app</p>
+    <p class="number">{{ "{:,}".format(n.people) }}</p>
+    <p class="muted">each phone counted once</p>
+    <dl class="split">
+      <div><dt>With an account</dt><dd>{{ "{:,}".format(n.with_account) }}</dd></div>
+      <div><dt>Without an account</dt><dd>{{ "{:,}".format(n.without_account) }}</dd></div>
+    </dl>
+  </section>
+  <section class="card">
+    <p class="label">Active today</p>
+    <p class="number">{{ "{:,}".format(n.active_today) }}</p>
+    <p class="muted">opened the app today (Ethiopian time)</p>
+  </section>
+  <section class="card">
+    <p class="label">New today</p>
+    <p class="number">{{ "{:,}".format(n.new_today) }}</p>
+    <p class="muted">first opened the app today</p>
+  </section>
+  <section class="card">
+    <p class="label">Accounts</p>
+    <p class="number">{{ "{:,}".format(n.accounts) }}</p>
+    <p class="muted">signed up in total</p>
+  </section>
+  <section class="card">
+    <p class="label">Feedback</p>
+    <p class="number">{{ "{:,}".format(n.feedback) }}</p>
+    <p class="muted">{{ n.feedback_today }} today</p>
+    <a class="more" href="/admin/feedback">Read feedback →</a>
+  </section>
+  <section class="card">
+    <p class="label">Church suggestions waiting</p>
+    <p class="number">{{ "{:,}".format(n.suggestions_waiting) }}</p>
+  </section>
+</div>
+{% endblock %}
