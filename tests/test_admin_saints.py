@@ -68,7 +68,7 @@ def test_a_fix_to_the_general_text_is_kept_with_its_history(signed_in, saints, c
     page = signed_in.get("/admin/saints/st-michael")
     assert "Amharic text" in page.text and "Bring back" in page.text
     # bring the book's text back
-    undo = signed_in.post(f"/admin/saints/changes/{edit.id}/undo", data={"csrf": _csrf(page.text)}, headers=FORM)
+    undo = signed_in.post(f"/admin/changes/{edit.id}/undo", data={"csrf": _csrf(page.text)}, headers=FORM)
     assert undo.headers["location"] == "/admin/saints/st-michael?done=undone"
     assert client.get("/saints/st-michael").json()["about"]["am"] == ABOUT
     _reload(saints)

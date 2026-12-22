@@ -365,12 +365,13 @@ class TextEdit(Base):
 
     __tablename__ = "text_edits"
     __table_args__ = (
-        CheckConstraint("target IN ('saint', 'story')", name="text_edits_target"),
+        CheckConstraint("target IN ('saint', 'story', 'feast', 'fast')", name="text_edits_target"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    target: Mapped[str] = mapped_column(String(10))  # "saint" or "story"
-    key: Mapped[str] = mapped_column(String(120), index=True)  # st-michael, st-michael/4/12
+    target: Mapped[str] = mapped_column(String(10))  # saint, story, feast or fast
+    # st-michael; st-michael/4/12 (a story); meskel (a feast); abiy-tsom (a fast)
+    key: Mapped[str] = mapped_column(String(120), index=True)
     field: Mapped[str] = mapped_column(String(20))  # e.g. about_am
     before: Mapped[str | None] = mapped_column(Text)
     after: Mapped[str | None] = mapped_column(Text)

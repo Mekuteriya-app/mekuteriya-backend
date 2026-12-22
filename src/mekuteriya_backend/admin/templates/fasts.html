@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Fasts{% endblock %}
+{% block content %}
+<div class="heading"><h1>Calendar</h1></div>
+{% include "_calendar_nav.html" %}
+<p class="muted intro">The fasting seasons follow the church's rules (most are counted from Fasika), so their days are worked out each year.
+  You can correct their names and the book's text. Every Wednesday and Friday is a fast too, except in the 50 days after Fasika and on ገና or ጥምቀት.</p>
+<ul class="list rows">
+{% for f, text, start, end, changed in rows %}
+  <li>
+    <a class="row" href="/admin/fasts/{{ f.id }}">
+      <span class="row-main"><strong>{{ text.name_am }}</strong><span class="muted">{{ text.name_en }}</span></span>
+      <span class="row-side muted">{{ year }}: {{ start }}{% if end != start %} – {{ end }}{% endif %}</span>
+      <span class="chips">
+        {% if not text.about_am and not text.about_en %}<span class="chip chip-muted">No text</span>{% endif %}
+        {% if changed %}<span class="chip">Changed</span>{% endif %}
+      </span>
+    </a>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

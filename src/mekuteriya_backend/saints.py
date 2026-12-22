@@ -1,7 +1,5 @@
-import json
 import re
 from datetime import date, datetime, timedelta
-from importlib.resources import files
 from typing import Annotated, NamedTuple
 from zoneinfo import ZoneInfo
 
@@ -10,6 +8,7 @@ from sqlalchemy import select, tuple_
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import ethiopian_calendar as ec
+from mekuteriya_backend.calendar_changes import fast_texts
 from mekuteriya_backend.churches_osm import latin_letters, skeleton
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import cache_for_one_hour
@@ -250,21 +249,14 @@ def year_feasts(db: Session, year: int) -> list[YearFeastOut]:
     return sorted(out, key=lambda f: (f.date.gregorian, f.id))
 
 
-# What the Synaxarium says about each fast. The file lives inside the package
-# (src/mekuteriya_backend/fasts.json), so it ships with the code in any install.
-FAST_TEXTS: dict[str, dict] = json.loads(
-    files("mekuteriya_backend").joinpath("fasts.json").read_text(encoding="utf-8")
-)
-
-
-def year_fasts(year: int) -> list[FastOut]:
+def year_fasts(db: Session, year: int) -> list[FastOut]:
+    texts = fast_texts(db)  # the book's, with the admin's changes
     return [
         FastOut(
-            id=f.id, name=Localized(am=f.name_am, en=f.name_en), start=date_out(f.start),
-            end=date_out(f.end), days=(f.end.to_gregorian() - f.start.to_gregorian()).days + 1,
-            about=Localized(
-                am=FAST_TEXTS.get(f.id, {}).get("about_am"), en=FAST_TEXTS.get(f.id, {}).get("about_en")
-            ),
+            id=f.id, name=Localized(am=texts[f.id]["name_am"], en=texts[f.id]["name_en"]),
+            start=date_out(f.start), end=date_out(f.end),
+            days=(f.end.to_gregorian() - f.start.to_gregorian()).days + 1,
+            about=Localized(am=texts[f.id]["about_am"], en=texts[f.id]["about_en"]),
         )
         for f in ec.fasts(year)
     ]
@@ -359,7 +351,7 @@ def observances(year: Year, db: Session = Depends(get_db)) -> ObservancesOut:
         evangelist=ec.evangelist(year),
         fasika=date_out(ec.fasika(year)),
         feasts=year_feasts(db, year),
-        fasts=year_fasts(year),
+        fasts=year_fasts(db, year),
     )
 
 
@@ -371,7 +363,7 @@ def calendar_month(
     year = year or this_year()
     saints = _monthly_saints(db)
     feasts_on = _feasts_by_day(year_feasts(db, year), month)
-    fasts = year_fasts(year)
+    fasts = year_fasts(db, year)
     stories = {
         (s.saint_id, s.day): s
         for s in db.scalars(select(SaintStory).where(SaintStory.month == month))
@@ -407,7 +399,7 @@ def synaxarium_day(
         .where(Commemoration.month == month, Commemoration.day == day)
         .order_by(Commemoration.position)
     ).all()
-    fast = _fast_on(year_fasts(year), ec.EthiopianDate(year, month, day))
+    fast = _fast_on(year_fasts(db, year), ec.EthiopianDate(year, month, day))
     base = _day_base(
         year, month, day, story, _feasts_by_day(year_feasts(db, year), month).get(day, []), fast
     )

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}{{ (feast.name_en or feast.name_am) if feast else "Add a feast" }}{% endblock %}
+{% block content %}
+<p><a class="back" href="/admin/feasts">← Calendar · Feasts</a></p>
+<div class="heading">
+  <div>
+    <h1>{{ (feast.name_am or feast.name_en) if feast else "Add a feast" }}</h1>
+    {% if feast %}<p class="muted subtitle">{{ when }}{% if feast.name_am and feast.name_en %} · {{ feast.name_en }}{% endif %}</p>{% endif %}
+  </div>
+</div>
+{% if done %}<p class="notice" role="status">{{ done }}</p>{% endif %}
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<section class="card">
+  <form method="post" action="{{ '/admin/feasts/' ~ feast.id if feast else '/admin/feasts/new' }}" class="form-grid">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    <label>Amharic name <input name="name_am" value="{{ form.name_am }}" maxlength="200" lang="am"></label>
+    <label>English name <input name="name_en" value="{{ form.name_en }}" maxlength="200"></label>
+    {% if date_fixed %}
+    <p class="wide muted">ገና is on ታኅሣሥ 29, or 28 in the year before a leap year: its day is worked out, not typed.</p>
+    {% else %}
+    <label>Month
+      <select name="month" required>
+        <option value="">Choose</option>
+        {% for name in month_names %}
+        <option value="{{ loop.index }}" {% if form.month == loop.index | string %}selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Day <input name="day" value="{{ form.day }}" inputmode="numeric" maxlength="2" required></label>
+    {% endif %}
+    <label class="wide">Saint
+      <select name="saint_id">
+        <option value="">None</option>
+        {% for saint in saints %}
+        <option value="{{ saint.id }}" {% if saint.id == form.saint_id %}selected{% endif %}>{{ saint.name_en or saint.id }}{% if saint.name_am %} · {{ saint.name_am }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label class="check wide"><input type="checkbox" name="major" {% if form.major %}checked{% endif %}> Shown on the app's calendar</label>
+    <label class="check wide"><input type="checkbox" name="annual" {% if form.annual %}checked{% endif %}> A saint's yearly feast (ዓመታዊ ክብረ በዓል): the calendar's ★</label>
+    {% include "_password.html" %}
+    <div class="wide"><button type="submit">{{ "Save changes" if feast else "Add to the app" }}</button></div>
+  </form>
+</section>
+{% if feast %}
+{% if feast.id.startswith("added-") %}
+<section class="card">
+  <h2>Delete</h2>
+  <p class="muted">You added this feast. Deleting takes it off the app.</p>
+  <form method="post" action="/admin/feasts/{{ feast.id }}/delete">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    {% include "_password.html" %}
+    <button type="submit" class="danger">Delete this feast</button>
+  </form>
+</section>
+{% endif %}
+{% include "_history.html" %}
+{% endif %}
+{% endblock %}

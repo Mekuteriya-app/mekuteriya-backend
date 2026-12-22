@@ -12,6 +12,7 @@ from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend.admin.history import FIELD_LABELS, changes
 from mekuteriya_backend.admin.routes import templates
 from mekuteriya_backend.admin.security import (
     Admin,
@@ -22,18 +23,18 @@ from mekuteriya_backend.admin.security import (
     log,
     needs_password,
 )
-from mekuteriya_backend.church_changes import PHOTO_MAX_BYTES, PhotoError
-from mekuteriya_backend.database import get_db
-from mekuteriya_backend.models import Saint, SaintPhoto, SaintStory, TextEdit, User
-from mekuteriya_backend.saint_changes import (
+from mekuteriya_backend.calendar_changes import (
     SAINT_FIELDS,
     STORY_FIELDS,
     change,
-    history,
     remove_photo,
     set_photo,
     story_key,
+    target_of,
 )
+from mekuteriya_backend.church_changes import PHOTO_MAX_BYTES, PhotoError
+from mekuteriya_backend.database import get_db
+from mekuteriya_backend.models import Saint, SaintPhoto, SaintStory, TextEdit
 from mekuteriya_backend.synaxarium_am import MONTH_NAMES
 
 router = APIRouter(prefix="/admin/saints", include_in_schema=False)
@@ -44,11 +45,6 @@ Day = Annotated[int, Path(ge=1, le=30)]
 NAME_MAX = 200
 TITLE_MAX = 300
 TEXT_MAX = 60_000  # the longest story in the book is about 22,000 letters
-FIELD_LABELS = {
-    "name_am": "Amharic name", "name_en": "English name",
-    "title_am": "Amharic title", "title_en": "English title",
-    "about_am": "Amharic text", "about_en": "English text",
-}
 DONE = {
     "saved": "Saved. The app shows the change.",
     "nothing": "Nothing was different, so nothing changed.",
@@ -82,9 +78,8 @@ def _when(month: int, day: int) -> str:
 
 
 def _changes(db: Session, row: Saint | SaintStory) -> list[tuple[TextEdit, str | None]]:
-    edits = history(db, row)
-    emails = dict(db.execute(select(User.id, User.email).where(User.id.in_({e.user_id for e in edits}))).all())
-    return [(edit, emails.get(edit.user_id)) for edit in edits]
+    target, key, _ = target_of(row)
+    return changes(db, target, key)
 
 
 @router.get("", response_class=HTMLResponse)
@@ -121,7 +116,6 @@ def _saint_page(request: Request, db: Session, admin: Admin, saint: Saint, form:
             "photo": db.get(SaintPhoto, saint.id), "changes": _changes(db, saint),
             "labels": FIELD_LABELS, "error": error, "done": DONE.get(done or ""),
             "needs_password": needs_password(admin), "max_mb": PHOTO_MAX_BYTES // (1024 * 1024),
-            "undo_to": f"/admin/saints/{saint.id}",
         },
         code,
     )
@@ -185,7 +179,6 @@ def _story_page(request: Request, db: Session, admin: Admin, story: SaintStory, 
             "form": form or {f: getattr(story, f) or "" for f in STORY_FIELDS},
             "changes": _changes(db, story), "labels": FIELD_LABELS, "error": error,
             "done": DONE.get(done or ""), "needs_password": needs_password(admin),
-            "undo_to": f"/admin/saints/{story.saint_id}/stories/{story.month}/{story.day}",
         },
         code,
     )
@@ -228,44 +221,6 @@ def save_story(
     db.commit()
     url = f"/admin/saints/{saint_id}/stories/{month}/{day}"
     return RedirectResponse(f"{url}?done={'saved' if changed else 'nothing'}", status.HTTP_303_SEE_OTHER)
-
-
-@router.post("/changes/{edit_id}/undo", response_class=HTMLResponse)
-def bring_back(
-    request: Request,
-    edit_id: Annotated[int, Path(ge=1)],
-    csrf: str = Form(),
-    password: str | None = Form(None),
-    admin: Admin = Depends(current_admin),
-    db: Session = Depends(get_db),
-) -> Response:
-    """The text as it was before this change (itself kept as a new change)."""
-    check_origin(request)
-    check_csrf(admin, csrf)
-    edit = db.get(TextEdit, edit_id)
-    if edit is None:
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such change.")
-    if edit.target == "saint":
-        row: Saint | SaintStory = _saint(db, edit.key)
-        url = f"/admin/saints/{edit.key}"
-    else:
-        saint_id, month, day = edit.key.rsplit("/", 2)
-        row = _story(db, saint_id, int(month), int(day))
-        url = f"/admin/saints/{saint_id}/stories/{month}/{day}"
-    if problem := confirm_change(db, admin, password):
-        if isinstance(row, Saint):
-            return _saint_page(request, db, admin, row, None, problem, status.HTTP_403_FORBIDDEN)
-        return _story_page(request, db, admin, row, None, problem, status.HTTP_403_FORBIDDEN)
-    if isinstance(row, Saint) and edit.field in ("name_am", "name_en"):
-        other = "name_en" if edit.field == "name_am" else "name_am"
-        if not edit.before and not getattr(row, other):
-            return _saint_page(request, db, admin, row, None, "The saint would have no name left.",
-                               status.HTTP_409_CONFLICT)
-    changed = change(db, row, {edit.field: edit.before}, admin.user.id)
-    if changed:
-        log(db, admin.user, "undo-text-edit", f"{edit.key}: {edit.field} as before change {edit.id}")
-    db.commit()
-    return RedirectResponse(f"{url}?done={'undone' if changed else 'nothing'}", status.HTTP_303_SEE_OTHER)
 
 
 @router.post("/{saint_id}/photo", response_class=HTMLResponse)

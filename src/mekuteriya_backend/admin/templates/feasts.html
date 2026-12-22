@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Feasts{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Calendar</h1>
+  <a class="button" href="/admin/feasts/new">+ Add a feast</a>
+</div>
+{% include "_calendar_nav.html" %}
+{% if done %}<p class="notice" role="status">{{ done }}</p>{% endif %}
+<p class="muted intro">Feasts on a fixed day of the year. “On the calendar” ones show on the app's calendar; the others on the saint's page and in the day's list.</p>
+<ul class="list rows">
+{% for f, when, changed in rows %}
+  <li>
+    <a class="row" href="/admin/feasts/{{ f.id }}">
+      <span class="date-chip">{{ when }}</span>
+      <span class="row-main">
+        <strong>{{ f.name_am or f.name_en }}</strong>
+        {% if f.name_am and f.name_en %}<span class="muted">{{ f.name_en }}</span>{% endif %}
+      </span>
+      <span class="chips">
+        {% if f.major %}<span class="chip">On the calendar</span>{% else %}<span class="chip chip-muted">Not on the calendar</span>{% endif %}
+        {% if f.annual %}<span class="chip">★ Yearly feast</span>{% endif %}
+        {% if f.id.startswith("added-") %}<span class="chip">Added by you</span>{% endif %}
+        {% if changed %}<span class="chip">Changed</span>{% endif %}
+      </span>
+    </a>
+  </li>
+{% endfor %}
+</ul>
+
+<section class="card spaced">
+  <h2>Counted from Fasika</h2>
+  <p class="muted">These move every year with Fasika (ባሕረ ሐሳብ), so their days are worked out, not typed. In {{ year }}:</p>
+  <ul class="plain">
+  {% for m, when in movable %}
+    <li><strong>{{ m.name_am }}</strong> <span class="muted">· {{ m.name_en }} · {{ month_names[when.month - 1] }} {{ when.day }}</span></li>
+  {% endfor %}
+  </ul>
+</section>
+{% endblock %}

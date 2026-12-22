@@ -23,7 +23,9 @@ from mekuteriya_backend import (
     reminders,
     saints,
 )
+from mekuteriya_backend.admin import calendar_pages as admin_calendar
 from mekuteriya_backend.admin import church_pages as admin_churches
+from mekuteriya_backend.admin import history as admin_history
 from mekuteriya_backend.admin import routes as admin_pages
 from mekuteriya_backend.admin import saint_pages as admin_saints
 from mekuteriya_backend.admin import suggestion_pages as admin_suggestions
@@ -100,6 +102,8 @@ app.include_router(admin_pages.router)
 app.include_router(admin_suggestions.router)
 app.include_router(admin_churches.router)
 app.include_router(admin_saints.router)
+app.include_router(admin_calendar.router)
+app.include_router(admin_history.router)
 app.include_router(photos.router)
 app.mount(
     "/admin/static",

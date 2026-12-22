@@ -23,6 +23,7 @@ from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend import ethiopian_calendar as ec
+from mekuteriya_backend.calendar_changes import fast_texts
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.dependencies import get_current_user, never_cache
 from mekuteriya_backend.models import Feast, Reminder, Saint, User
@@ -122,7 +123,8 @@ def _subject(db: Session, kind: str, subject_id: str, title: str | None) -> Subj
     fast = next((f for f in ec.fasts(YEARS["ge"]) if f.id == subject_id), None)
     if fast is None:
         return None
-    return Subject(Localized(am=fast.name_am, en=fast.name_en), on=_fast_on(fast.id))
+    names = fast_texts(db)[fast.id]  # with the admin's changes
+    return Subject(Localized(am=names["name_am"], en=names["name_en"]), on=_fast_on(fast.id))
 
 
 def _days(

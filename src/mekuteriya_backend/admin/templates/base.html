@@ -16,7 +16,7 @@
   <nav class="tabs" aria-label="Admin pages">
     <a href="/admin" {% if page == "overview" %}aria-current="page"{% endif %}>Overview</a>
     <a href="/admin/churches" {% if page == "churches" %}aria-current="page"{% endif %}>Churches</a>
-    <a href="/admin/saints" {% if page == "saints" %}aria-current="page"{% endif %}>Saints</a>
+    <a href="/admin/saints" {% if page in ("saints", "feasts", "fasts") %}aria-current="page"{% endif %}>Calendar</a>
     <a href="/admin/suggestions" {% if page == "suggestions" %}aria-current="page"{% endif %}>Suggestions</a>
     <a href="/admin/feedback" {% if page == "feedback" %}aria-current="page"{% endif %}>Feedback</a>
   </nav>

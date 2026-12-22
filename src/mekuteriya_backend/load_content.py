@@ -25,6 +25,7 @@ from sqlalchemy import and_, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend.calendar_changes import put_back
 from mekuteriya_backend.church_changes import with_admin_changes
 from mekuteriya_backend.database import SessionLocal
 from mekuteriya_backend.models import (
@@ -35,7 +36,6 @@ from mekuteriya_backend.models import (
     SaintStory,
     SynaxariumDay,
 )
-from mekuteriya_backend.saint_changes import put_back
 from mekuteriya_backend.synaxarium_am import (
     AmDay,
     checked_days,
@@ -93,7 +93,10 @@ def load_feasts(db: Session, feasts: list[dict]) -> int:
                 set_={f: statement.excluded[f] for f in FEAST_FIELDS},
             )
         )
-    db.execute(delete(Feast).where(Feast.id.not_in([f["id"] for f in feasts])))
+    # The admin's own feasts (added-...) are not in the file: they stay.
+    db.execute(delete(Feast).where(Feast.id.not_in([f["id"] for f in feasts]),
+                                   Feast.id.not_like("added-%")))
+    put_back(db)  # the admin's changes win over the file
     db.commit()
     return len(feasts)
 

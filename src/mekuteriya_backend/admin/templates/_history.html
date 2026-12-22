@@ -12,7 +12,7 @@
           <div><p class="label">Before</p><p class="text">{{ edit.before or "(empty)" }}</p></div>
           <div><p class="label">After</p><p class="text">{{ edit.after or "(empty)" }}</p></div>
         </div>
-        <form method="post" action="/admin/saints/changes/{{ edit.id }}/undo">
+        <form method="post" action="/admin/changes/{{ edit.id }}/undo">
           <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
           {% include "_password.html" %}
           <button type="submit" class="ghost">Bring back the text before this change</button>
