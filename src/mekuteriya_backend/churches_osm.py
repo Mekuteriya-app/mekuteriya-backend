@@ -38,14 +38,17 @@ OTHER_CHURCH_WORDS = re.compile(
     r"|ቃለ ?ሕይወት|ቃለ ?ህይወት|ቃለ ?ሂወት|መካ[ነና] ?[ኢእ]የሱስ|[ኣአ]ማኑኤል [ሕህኅ]ብረት|ሕይወት ብርሃን"
     r"|ህይወት ብርሀን|ወንጌል|ካቶሊ|ሐዋርያዊ|ሓዋርያዊ|መሠረተ ?ክርስቶስ|መሰረተ ?ክርስቶስ|ቤቴል|አድቬንቲስት"
     r"|ዘፀዓት|አዲስ ኪዳን|አገልግሎት|ሚኒስትሪ|ኢንተርናሽናል|ሃሌሉያ|ሀሌሉያ|ኤልሻዳይ|ሚሽን|ቸርች"
+    r"|ሉተራን|ሉተረን|ፕሮቴስታን|ፕሮቴስተን|ኢቫን[ጀጄ]ሊ|ኤቫን[ጀጄ]ሊ|[ጴጰፔ]ን[ጤቴ]|ባፕቲስ|ባብቲስ|የኋለኛው ቀን"
     r"|መስጊድ|መስጅድ|ኢስላም",
     re.IGNORECASE,
 )
 # Names only another church has, even when a tag says ours ("Baptist" and "Parish"
-# are not here: St. John the Baptist and Medhane Alem Parish are ours).
+# are not here: St. John the Baptist and Medhane Alem Parish are ours; in Amharic
+# he is መጥምቁ ዮሐንስ, so ባፕቲስት is only in OTHER_CHURCH_WORDS to be careful).
 CLEARLY_ANOTHER_CHURCH = re.compile(
     r"catholic|katolik|ካቶሊ|protestant|evangel|lutheran|m[ae]kan[aei]*\W*(?:[ie]*y*[ie]*sus|jesus)"
     r"|መካ[ነና] ?[ኢእ]የሱስ|kale.?h[iey]*w[eoa]t|ቃለ ?ሕይወት|ቃለ ?ህይወት|pentecost|adventist|misiyon"
+    r"|ሉተራን|ሉተረን|ፕሮቴስታን|ፕሮቴስተን|ኢቫን[ጀጄ]ሊ|ኤቫን[ጀጄ]ሊ|[ጴጰፔ]ን[ጤቴ]|latter.?day saints|የኋለኛው ቀን ቅዱሳን"
     r"|mosque|masjid|መስጊድ|መስጅድ",
     re.IGNORECASE,
 )
@@ -391,6 +394,28 @@ def church_from_osm(
 
 SAME_PLACE_KM = 0.15
 SAME_NAME_KM = 0.5  # the same name this close: one church mapped twice
+
+
+# (south, north, west, east), a little wider than each country.
+COUNTRY_BOXES = {"ET": (3.3, 15.0, 32.9, 48.1), "ER": (12.3, 18.1, 36.4, 43.2)}
+
+
+def position_problem(country: str, lat: float, lng: float) -> str | None:
+    """Why a typed position can't be right for a church in [country], or None.
+    Catches latitude and longitude typed the wrong way round (38.7, 9.0 is in
+    the Mediterranean, nowhere near Addis Ababa's 9.0, 38.7)."""
+    box = COUNTRY_BOXES.get(country)
+    if box is None:
+        return None
+
+    def inside(la: float, ln: float) -> bool:
+        return box[0] <= la <= box[1] and box[2] <= ln <= box[3]
+
+    if inside(lat, lng):
+        return None
+    if inside(lng, lat):
+        return "Latitude and longitude look swapped (Addis Ababa is about 9.0, 38.7)."
+    return f"That position is not in {'Ethiopia' if country == 'ET' else 'Eritrea'}: check it on a map."
 
 
 def km_between(a: dict, b: dict) -> float:

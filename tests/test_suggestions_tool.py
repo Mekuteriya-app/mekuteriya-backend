@@ -102,6 +102,26 @@ def test_the_list_shows_a_church_already_on_the_map_nearby(db, capsys):
     assert "already on the map 56 m away: osm-n1" in out
 
 
+def test_a_position_typed_the_wrong_way_round_is_refused(db, added_file):
+    suggestion = suggest(db, latitude=38.7, longitude=9.0)
+    with pytest.raises(SystemExit, match="look swapped"):
+        suggestions.approve(db, approve_args(str(suggestion.id)))
+    assert not added_file.exists()
+    db.refresh(suggestion)
+    assert suggestion.status == "pending"
+
+
+def test_a_church_nearby_is_found_far_from_the_equator(db):
+    # At 60° N a degree east is half as long: 290 m east is 0.0052°, outside
+    # a plain ±0.005° box.
+    db.add(Church(id="osm-n2", source="osm", name_en="St. Mary", country="SE",
+                  latitude=60.0, longitude=18.0052))
+    db.flush()
+    near = suggestions.churches_near(db, 60.0, 18.0)
+    assert [church.id for _, church in near] == ["osm-n2"]
+    assert near[0][0] == pytest.approx(0.29, abs=0.01)
+
+
 def test_loading_added_churches_never_removes_one(db):
     church = {"id": "added-1", "name_am": "ቅድስት ማርያም", "country": "ET",
               "latitude": 9.0, "longitude": 38.7}

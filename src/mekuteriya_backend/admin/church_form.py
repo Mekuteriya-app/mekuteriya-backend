@@ -7,6 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.church_changes import EDITABLE
+from mekuteriya_backend.churches_osm import position_problem
 from mekuteriya_backend.models import Church, Saint
 
 
@@ -34,6 +35,8 @@ class ChurchForm(BaseModel):
     def _named(self) -> ChurchForm:
         if not (self.name_am or self.name_en):
             raise ValueError("Give the church a name, in Amharic or English.")
+        if problem := position_problem(self.country, self.latitude, self.longitude):
+            raise ValueError(problem)
         return self
 
     def values(self) -> dict:

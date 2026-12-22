@@ -119,6 +119,17 @@ def test_a_wrong_form_is_refused(signed_in, churches):
     assert churches.get(ChurchEdit, "osm-n1") is None
 
 
+def test_a_position_outside_the_country_is_refused(signed_in, churches):
+    page = signed_in.get("/admin/churches/osm-n1")
+    swapped = _form(page.text, latitude="38.77", longitude="9.0108")  # the Mediterranean
+    response = signed_in.post("/admin/churches/osm-n1", data=swapped, headers=FORM)
+    assert response.status_code == 422 and "Latitude and longitude look swapped" in response.text
+    nowhere = _form(page.text, latitude="0", longitude="0")
+    response = signed_in.post("/admin/churches/osm-n1", data=nowhere, headers=FORM)
+    assert response.status_code == 422 and "That position is not in Ethiopia" in response.text
+    assert churches.get(ChurchEdit, "osm-n1") is None
+
+
 def test_a_photo_is_cleaned_shown_in_the_app_and_kept(signed_in, churches, client):
     page = signed_in.get("/admin/churches/osm-n4")
     response = signed_in.post("/admin/churches/osm-n4/photo", data={"csrf": _csrf(page.text)},

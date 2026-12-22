@@ -12,6 +12,7 @@ from mekuteriya_backend.churches_osm import (
     is_our_church,
     merge_duplicates,
     place_from_osm,
+    position_problem,
     skeleton,
     split_name,
 )
@@ -167,6 +168,51 @@ def test_churches_mapped_carelessly_are_still_found(tags, ours):
 def test_a_mosque_is_never_ours():
     tags = {"amenity": "place_of_worship", "religion": "muslim", "name": "ሚካኤል"}
     assert not is_our_church(tags, "ET")
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "ቅዱስ ዮሐንስ ሉተራን ቤተ ክርስቲያን",  # Lutheran
+        "ቅዱስ ጳውሎስ ፕሮቴስታንት",  # Protestant
+        "ቅዱስ ጴጥሮስ ኢቫንጀሊካል",  # Evangelical
+        "ቅዱስ ሚካኤል ጴንጤቆስጤ",  # Pentecostal
+        "ቅዱስ ዮሐንስ ባፕቲስት",  # Baptist
+        "ኢየሱስ ክርስቶስ የኋለኛው ቀን ቅዱሳን",  # Latter-day Saints
+    ],
+)
+def test_other_churches_written_in_amharic_are_not_ours(name):
+    assert not is_our_church({**CHURCH, "name": name}, "ET")
+
+
+@pytest.mark.parametrize(
+    "name", ["ቅዱስ ዮሐንስ ሉተራን", "ቅዱስ ጴጥሮስ ኢቫንጀሊካል", "የኋለኛው ቀን ቅዱሳን"]
+)
+def test_their_amharic_names_win_over_an_orthodox_tag(name):
+    tags = {**CHURCH, "denomination": "ethiopian_orthodox", "name": name}
+    assert not is_our_church(tags, "ET")
+
+
+def test_john_the_baptist_in_amharic_is_still_ours():
+    assert is_our_church({**CHURCH, "name": "ቅዱስ ዮሐንስ መጥምቅ"}, "ET")
+
+
+@pytest.mark.parametrize(
+    ("country", "lat", "lng", "problem"),
+    [
+        ("ET", 9.0108, 38.7613, None),  # Addis Ababa
+        ("ET", 6.0, 46.5, None),  # the far east of Ethiopia (Ogaden)
+        ("ER", 15.3229, 38.9251, None),  # Asmara
+        ("ET", 38.7613, 9.0108, "look swapped"),
+        ("ER", 38.9251, 15.3229, "look swapped"),
+        ("ET", 0.0, 0.0, "not in Ethiopia"),
+        ("ER", 9.0108, 38.7613, "not in Eritrea"),  # Addis is not in Eritrea
+        ("US", 38.9, -77.0, None),  # other countries are not checked
+    ],
+)
+def test_a_position_must_be_in_its_country(country, lat, lng, problem):
+    found = position_problem(country, lat, lng)
+    assert found is None if problem is None else problem in found
 
 
 def test_an_amharic_name_typed_into_name_en_is_the_amharic_name():

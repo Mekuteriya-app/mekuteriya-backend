@@ -17,6 +17,7 @@ so a new server gets it too (load_content churches-added data/churches_added.jso
 
 import argparse
 import json
+import math
 import re
 from datetime import UTC, datetime
 from pathlib import Path
@@ -24,7 +25,7 @@ from pathlib import Path
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from mekuteriya_backend.churches_osm import km_between
+from mekuteriya_backend.churches_osm import km_between, position_problem
 from mekuteriya_backend.database import SessionLocal
 from mekuteriya_backend.load_content import load_added_churches
 from mekuteriya_backend.models import Church, ChurchSuggestion, Saint
@@ -74,11 +75,13 @@ def find(db: Session, short_id: str) -> ChurchSuggestion:
 
 
 def churches_near(db: Session, lat: float, lng: float) -> list[tuple[float, Church]]:
-    box = 0.005  # about 500 m
+    box = 0.005  # about 500 m north-south
+    # A degree east-west is shorter away from the equator (half as long at 60° N).
+    box_lng = min(box / max(math.cos(math.radians(lat)), 0.01), 180.0)
     around = db.scalars(
         select(Church).where(
             Church.latitude.between(lat - box, lat + box),
-            Church.longitude.between(lng - box, lng + box),
+            Church.longitude.between(lng - box_lng, lng + box_lng),
         )
     ).all()
     here = {"latitude": lat, "longitude": lng}
@@ -121,6 +124,8 @@ def approve(db: Session, args: argparse.Namespace) -> None:
         raise SystemExit("No position: give --lat and --lng (check it on a map first).")
     if not (-90 <= lat <= 90 and -180 <= lng <= 180):
         raise SystemExit("That position is not on Earth: check --lat and --lng.")
+    if problem := position_problem(args.country.upper(), lat, lng):
+        raise SystemExit(f"{problem} Check --lat and --lng.")
     if args.saint and db.get(Saint, args.saint) is None:
         raise SystemExit(f"No saint {args.saint!r}: use an id from the saints list, e.g. st-mary.")
     name_am, name_en = by_script(suggestion.name)
