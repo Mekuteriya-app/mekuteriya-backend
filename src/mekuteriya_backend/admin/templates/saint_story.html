@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ when }} · {{ saint.name_en or saint.name_am }}{% endblock %}
 {% block content %}
-<p><a class="back" href="/admin/saints/{{ saint.id }}">← {{ saint.name_am or saint.name_en }}</a></p>
+<div class="topbar"><a class="back" href="/admin/saints/{{ saint.id }}">← {{ saint.name_am or saint.name_en }}</a><a class="close" href="/admin/saints/{{ saint.id }}" aria-label="Close" title="Close">×</a></div>
 <div class="heading">
   <div>
     <h1>{{ when }}</h1>
@@ -18,7 +18,7 @@
     <label class="wide">Amharic <textarea name="about_am" rows="18" maxlength="60000" lang="am">{{ form.about_am }}</textarea></label>
     <label class="wide">English <textarea name="about_en" rows="18" maxlength="60000">{{ form.about_en }}</textarea></label>
     {% include "_password.html" %}
-    <div class="wide"><button type="submit">Save changes</button></div>
+    <div class="wide"><button type="submit">Save changes</button><a class="cancel" href="/admin/saints/{{ saint.id }}">Cancel</a></div>
   </form>
 </section>
 {% include "_history.html" %}

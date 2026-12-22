@@ -165,3 +165,15 @@ form.inline { margin-top: 8px; }
 label.check { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 label.check input { display: inline-block; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 .narrow-card { max-width: 520px; margin: 32px auto; }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 16px; }
+.close {
+  display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px;
+  font-size: 24px; line-height: 1; color: var(--muted); text-decoration: none;
+  border: 1px solid var(--line); border-radius: 50%; background: var(--card);
+}
+.close:hover { color: var(--accent); background: var(--bg); }
+.cancel {
+  display: inline-flex; align-items: center; margin-left: 10px; padding: 9px 18px; font-weight: 600;
+  color: var(--accent); text-decoration: none; border: 1px solid var(--line); border-radius: 10px;
+}
+.cancel:hover { background: var(--bg); }

@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Add a church{% endblock %}
 {% block content %}
-<p><a class="back" href="/admin/churches">← Churches</a></p>
+<div class="topbar"><a class="back" href="/admin/churches">← Churches</a><a class="close" href="/admin/churches" aria-label="Close" title="Close">×</a></div>
 <h1>Add a church</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 <section class="card">
@@ -12,7 +12,7 @@
     <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
     {% include "_church_fields.html" %}
     {% include "_password.html" %}
-    <div class="wide"><button type="submit">Add to the app</button></div>
+    <div class="wide"><button type="submit">Add to the app</button><a class="cancel" href="/admin/churches">Cancel</a></div>
   </form>
 </section>
 {% endblock %}

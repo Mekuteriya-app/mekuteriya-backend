@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ church.name_en or church.name_am or "Church" }}{% endblock %}
 {% block content %}
-<p><a class="back" href="/admin/churches">← Churches</a></p>
+<div class="topbar"><a class="back" href="/admin/churches">← Churches</a><a class="close" href="/admin/churches" aria-label="Close" title="Close">×</a></div>
 <div class="heading">
   <div>
     <h1>{{ church.name_am or church.name_en or "(no name)" }}</h1>
@@ -57,7 +57,7 @@
     <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
     {% include "_church_fields.html" %}
     {% include "_password.html" %}
-    <div class="wide"><button type="submit">Save changes</button></div>
+    <div class="wide"><button type="submit">Save changes</button><a class="cancel" href="/admin/churches">Cancel</a></div>
   </form>
 </section>
 

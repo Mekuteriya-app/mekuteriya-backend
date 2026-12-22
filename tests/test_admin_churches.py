@@ -222,3 +222,10 @@ def test_the_church_form_can_fill_in_where_the_admin_is(signed_in):
     assert "script-src 'self'" in csp and "unsafe-inline" not in csp
     assert page.headers["permissions-policy"].startswith("geolocation=(self)")
     assert signed_in.get("/admin/static/admin.js").status_code == 200
+
+
+def test_the_form_pages_can_be_closed_without_saving(signed_in, churches):
+    for path in ("/admin/churches/new", "/admin/churches/osm-n1"):
+        page = signed_in.get(path).text
+        assert 'class="close" href="/admin/churches"' in page  # the × at the top
+        assert 'class="cancel" href="/admin/churches">Cancel</a>' in page  # next to Save

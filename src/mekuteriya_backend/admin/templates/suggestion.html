@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Suggestion{% endblock %}
 {% block content %}
-<p><a class="back" href="/admin/suggestions">← All suggestions</a></p>
+<div class="topbar"><a class="back" href="/admin/suggestions">← All suggestions</a><a class="close" href="/admin/suggestions" aria-label="Close" title="Close">×</a></div>
 <h1>{{ s.name }}</h1>
 {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
 
@@ -54,7 +54,7 @@
     <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
     {% include "_church_fields.html" %}
     {% include "_password.html" %}
-    <div class="wide"><button type="submit">{{ "Save changes" if s.status == "approved" else "Approve and add to the app" }}</button></div>
+    <div class="wide"><button type="submit">{{ "Save changes" if s.status == "approved" else "Approve and add to the app" }}</button><a class="cancel" href="/admin/suggestions">Cancel</a></div>
   </form>
 </section>
 

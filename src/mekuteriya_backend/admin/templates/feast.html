@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ (feast.name_en or feast.name_am) if feast else "Add a feast" }}{% endblock %}
 {% block content %}
-<p><a class="back" href="/admin/feasts">← Calendar · Feasts</a></p>
+<div class="topbar"><a class="back" href="/admin/feasts">← Calendar · Feasts</a><a class="close" href="/admin/feasts" aria-label="Close" title="Close">×</a></div>
 <div class="heading">
   <div>
     <h1>{{ (feast.name_am or feast.name_en) if feast else "Add a feast" }}</h1>
@@ -39,7 +39,7 @@
     <label class="check wide"><input type="checkbox" name="major" {% if form.major %}checked{% endif %}> Shown on the app's calendar</label>
     <label class="check wide"><input type="checkbox" name="annual" {% if form.annual %}checked{% endif %}> A saint's yearly feast (ዓመታዊ ክብረ በዓል): the calendar's ★</label>
     {% include "_password.html" %}
-    <div class="wide"><button type="submit">{{ "Save changes" if feast else "Add to the app" }}</button></div>
+    <div class="wide"><button type="submit">{{ "Save changes" if feast else "Add to the app" }}</button><a class="cancel" href="/admin/feasts">Cancel</a></div>
   </form>
 </section>
 {% if feast %}
