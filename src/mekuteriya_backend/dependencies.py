@@ -50,6 +50,18 @@ def get_current_user(
     return db.get_one(User, session.user_id)
 
 
+def get_optional_user(
+    credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
+    db: Session = Depends(get_db),
+) -> User | None:
+    """The signed-in user, or None for a guest (no token). A token that is sent
+    but not valid (expired, signed out) is refused as everywhere else, so the
+    app signs in again instead of sending as a guest without knowing it."""
+    if credentials is None:
+        return None
+    return get_current_user(get_current_session(credentials, db), db)
+
+
 def cache_for_one_hour(response: Response) -> None:
     """Content that rarely changes (saints, Synaxarium, churches): phones may reuse
     an answer for 1 hour."""

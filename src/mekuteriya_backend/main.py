@@ -11,7 +11,7 @@ from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
-from mekuteriya_backend import auth, churches, pages, reminders, saints
+from mekuteriya_backend import auth, churches, feedback, pages, reminders, saints
 from mekuteriya_backend.body_limit import LimitBodySize
 from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 from mekuteriya_backend.config import settings
@@ -77,6 +77,7 @@ app.include_router(churches.router)
 app.include_router(auth.router)
 app.include_router(saints.router)
 app.include_router(reminders.router)
+app.include_router(feedback.router)
 app.include_router(pages.router)
 
 

@@ -302,6 +302,33 @@ class ChurchSuggestionOut(BaseModel):
     status: str  # "pending" until an admin checks it
 
 
+# ---------- feedback ----------
+
+FEEDBACK_MAX_LENGTH = 2000  # characters (Unicode code points; an emoji may be 2 or more)
+
+
+class FeedbackIn(BaseModel):
+    """What the app's feedback form sends. Guests may add an email to be answered."""
+
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    kind: Literal["idea", "problem", "other"]
+    message: str = Field(min_length=1, max_length=FEEDBACK_MAX_LENGTH)
+    language: Literal["am", "en"]
+    email: EmailStr | None = Field(None, max_length=254)
+    app_version: str | None = Field(None, max_length=32, pattern=r"^[0-9A-Za-z.+\-]+$")  # "1.0.0+3"
+    platform: str | None = Field(None, max_length=20, pattern=r"^[a-z]+$")  # "android"
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def _empty_email_is_none(cls, email: object) -> object:
+        return None if isinstance(email, str) and not email.strip() else email
+
+
+class FeedbackOut(BaseModel):
+    id: uuid.UUID
+
+
 # ---------- reminders ----------
 
 ReminderKind = Literal["saint", "feast", "fast", "custom"]

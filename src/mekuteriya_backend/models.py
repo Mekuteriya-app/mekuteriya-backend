@@ -280,6 +280,32 @@ class ChurchSuggestion(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
+class Feedback(Base):
+    """An idea, a problem or anything else a user sends from the app. Guests may
+    send it too (user_id empty, maybe an email to answer); an admin reads it."""
+
+    __tablename__ = "feedback"
+    __table_args__ = (
+        CheckConstraint("kind IN ('idea', 'problem', 'other')", name="feedback_kind"),
+        CheckConstraint("language IN ('am', 'en')", name="feedback_language"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Deleting the account deletes what they sent, like the rest of their data.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    kind: Mapped[str] = mapped_column(String(10))
+    message: Mapped[str] = mapped_column(String(2000))
+    language: Mapped[str] = mapped_column(String(2))
+    email: Mapped[str | None] = mapped_column(String(254))  # guests only, to answer them
+    app_version: Mapped[str | None] = mapped_column(String(32))
+    platform: Mapped[str | None] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), index=True
+    )
+
+
 class Reminder(Base):
     """A signed-in user's reminder, kept with the account so it survives a new phone.
 

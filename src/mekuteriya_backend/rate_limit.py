@@ -37,6 +37,11 @@ PASSWORD_FAILS = Rule(5, timedelta(minutes=15))  # per signed-in user
 # Suggesting missing churches (each one is checked by hand)
 CHURCH_SUGGESTIONS = Rule(10, timedelta(days=1))  # per signed-in user
 
+# Feedback (read by hand). Guests are counted by address: many phones in
+# Ethiopia share one mobile network address, so that limit is wider.
+FEEDBACK = Rule(10, timedelta(days=1))  # per signed-in user
+FEEDBACK_PER_IP = Rule(30, timedelta(hours=1))  # guests
+
 
 def _caller_address(request: Request) -> str:
     """The caller's address. Behind proxies (settings.proxy_hops), it is the
