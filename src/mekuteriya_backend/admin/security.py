@@ -132,7 +132,7 @@ def confirm_change(db: Session, admin: Admin, password: str | None) -> str | Non
     tries = rate_limit.reserve(
         db, (f"admin-confirm-fail:{admin.user.id}", rate_limit.ADMIN_SIGN_IN_FAILS)
     )
-    if not verify_password(password[:200], admin.user.password_hash or DUMMY_HASH):
+    if not verify_password(password[:200], admin.user.admin_password_hash or DUMMY_HASH):
         return "Wrong password. Nothing was changed."
     rate_limit.release(db, tries)
     admin.session.confirmed_at = datetime.now(UTC)

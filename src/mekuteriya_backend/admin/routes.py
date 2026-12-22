@@ -76,7 +76,8 @@ def sign_in(
         (f"admin-sign-in-fail-email:{email}", rate_limit.ADMIN_SIGN_IN_FAILS_PER_EMAIL),
     )
     user = db.scalar(select(User).where(User.email == email))
-    stored_hash = user.password_hash if user else None
+    # The admin's own password (make_admin), never the app's.
+    stored_hash = user.admin_password_hash if user else None
     db.commit()  # hand the connection back while the slow check runs
     password_ok, upgraded_hash = verify_and_upgrade_password(password, stored_hash or DUMMY_HASH)
     # Not an admin gets the same answer as a wrong password: the page tells
@@ -100,7 +101,7 @@ def sign_in(
             status.HTTP_403_FORBIDDEN,
         )
     if upgraded_hash is not None:
-        user.password_hash = upgraded_hash
+        user.admin_password_hash = upgraded_hash
     token = start_session(db, user)
     log(db, user, "sign-in")
     db.commit()

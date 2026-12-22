@@ -21,7 +21,16 @@ from mekuteriya_backend.mailer import (
     send_password_reset_code,
     send_sign_up_code,
 )
-from mekuteriya_backend.models import AdminSession, PasswordReset, PendingSignUp, User, UserSession
+from mekuteriya_backend.models import (
+    AppInstall,
+    ChurchSuggestion,
+    Feedback,
+    PasswordReset,
+    PendingSignUp,
+    Reminder,
+    User,
+    UserSession,
+)
 from mekuteriya_backend.rate_limit import client_ip
 from mekuteriya_backend.schemas import (
     AuthResponse,
@@ -347,7 +356,6 @@ def sign_out_everywhere(
     db: Session = Depends(get_db),
 ) -> None:
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
-    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))  # the admin pages too
     db.commit()
 
 
@@ -420,8 +428,6 @@ def reset_password(
     user = db.get_one(User, reset.user_id)
     user.password_hash = hash_password(body.password)
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
-    # An admin's pages too: a reset may be the answer to a stolen password.
-    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.delete(reset)
     db.commit()
 
@@ -449,7 +455,6 @@ def change_password(
             UserSession.user_id == user.id, UserSession.id != session.id
         )
     )
-    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.commit()
 
     background_tasks.add_task(send_password_changed, user.email)
@@ -468,5 +473,20 @@ def delete_account(
     else:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, CONFIRM_IDENTITY)
 
-    db.delete(user)
+    if user.is_admin:
+        # The admin role and its own password are not the app's to delete
+        # (only make_admin remove): everything of the app account goes, as
+        # below, and the admin pages stay as they were.
+        _delete_app_side(db, user)
+    else:
+        db.delete(user)
     db.commit()
+
+
+def _delete_app_side(db: Session, user: User) -> None:
+    """What deleting the account removes (the CASCADE / SET NULL of its rows)."""
+    for model in (PasswordReset, UserSession, ChurchSuggestion, Feedback, Reminder):
+        db.execute(delete(model).where(model.user_id == user.id))
+    db.execute(update(AppInstall).where(AppInstall.user_id == user.id).values(user_id=None))
+    user.password_hash = None
+    user.google_sub = None

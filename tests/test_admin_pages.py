@@ -10,7 +10,7 @@ from sqlalchemy import func, select, update
 from mekuteriya_backend.admin.make_admin import (
     admins,
     create_admin,
-    set_admin,
+    remove_admin,
     set_password,
     unlock,
 )
@@ -18,6 +18,7 @@ from mekuteriya_backend.admin.security import COOKIE
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.main import app
 from mekuteriya_backend.models import AdminAction, AdminSession, AppInstall, Feedback, User
+from mekuteriya_backend.security import hash_password
 
 SITE = "https://testserver"
 FORM = {"Origin": SITE}  # what a browser sends with a form from our own pages
@@ -34,8 +35,8 @@ def browser(db, client):
 
 @pytest.fixture
 def admin_account(sign_up, db):
-    sign_up(EMAIL)
-    set_admin(db, EMAIL, True)
+    sign_up(EMAIL)  # an app account too: its app password is PASSWORD as well
+    create_admin(db, EMAIL, PASSWORD)
     return EMAIL
 
 
@@ -94,9 +95,13 @@ def test_a_locked_admin_can_be_unlocked_from_the_terminal(browser, db):
     assert _sign_in(browser, "boss@example.com", "a-long-church-key").status_code == 303
 
 
-def test_an_admin_with_a_weak_app_password_must_set_a_stronger_one(browser, db, sign_up):
-    sign_up("member@example.com", "short-pass")  # fine for the app (8+)
-    set_admin(db, "member@example.com", True)
+def test_an_admin_with_a_weak_password_from_before_must_set_a_stronger_one(browser, db, sign_up):
+    # An admin of before, whose app password (8+) was copied as the admin one.
+    sign_up("member@example.com", "short-pass")
+    create_admin(db, "member@example.com", "a-long-church-key")
+    member = db.scalar(select(User).where(User.email == "member@example.com"))
+    member.admin_password_hash = hash_password("short-pass")
+    db.flush()
     weak = _sign_in(browser, "member@example.com", "short-pass")
     assert weak.status_code == 403 and "too weak" in weak.text
     assert COOKIE not in weak.headers.get("set-cookie", "")  # not signed in
@@ -154,9 +159,10 @@ def test_a_session_ends_after_a_day(browser, admin_account, db):
 def test_an_admin_taken_off_is_out_at_once(browser, admin_account, db):
     _sign_in(browser)
     assert browser.get("/admin").status_code == 200
-    set_admin(db, EMAIL, False)
+    remove_admin(db, EMAIL)
     assert browser.get("/admin").status_code == 303
     assert admins(db) == []
+    assert _sign_in(browser).status_code == 401  # the admin password is gone too
 
 
 def test_the_app_sign_in_token_does_not_open_the_admin_pages(browser, admin_account, sign_in):
@@ -174,13 +180,11 @@ def test_every_admin_answer_has_the_strict_headers(browser, admin_account):
     assert "x-robots-tag" not in browser.get("/privacy").headers  # public pages untouched
 
 
-def test_make_admin_needs_an_account_with_a_password(db):
-    with pytest.raises(SystemExit):
-        set_admin(db, "nobody@example.com", True)
-    db.add(User(email="google@example.com", google_sub="123"))
-    db.flush()
-    with pytest.raises(SystemExit):
-        set_admin(db, "google@example.com", True)
+def test_removing_needs_an_admin(db, sign_up):
+    sign_up("member@example.com")
+    for email in ("nobody@example.com", "member@example.com"):
+        with pytest.raises(SystemExit):
+            remove_admin(db, email)
 
 
 # ---------- the pages ----------
@@ -260,7 +264,6 @@ def test_creating_an_admin_is_checked(db, sign_up):
     sign_up("member@example.com")
     for email, password in [
         ("not-an-email", "a-long-church-key"),
-        ("member@example.com", "a-long-church-key"),  # an app account: use add
         ("new@example.com", "short-pass"),  # under 12 characters
         ("new@example.com", "aaaaaaaaaaaaaaaa"),  # too few different letters
         ("new@example.com", "Password2026!"),  # a word guessers try first
@@ -280,3 +283,58 @@ def test_a_new_admin_password_signs_the_admin_out(browser, db):
     assert _sign_in(browser, "boss@example.com", "another-long-pass").status_code == 303
     with pytest.raises(SystemExit):
         set_password(db, "nobody@example.com", "another-long-pass")
+
+
+# ---------- the admin password is not the app's ----------
+
+
+def test_the_app_password_and_the_admin_password_are_separate(browser, client, db, sign_up, sign_in):
+    sign_up("member@example.com")  # app password: PASSWORD
+    create_admin(db, "member@example.com", "a-long-church-key")
+    assert _sign_in(browser, "member@example.com", PASSWORD).status_code == 401  # the app's: no
+    assert _sign_in(browser, "member@example.com", "a-long-church-key").status_code == 303
+    sign_in("member@example.com")  # the app still takes its own password
+    assert client.post(
+        "/auth/sign-in", json={"email": "member@example.com", "password": "a-long-church-key"}
+    ).status_code == 401  # and not the admin's
+
+
+def test_nothing_in_the_app_touches_the_admin(browser, client, db, admin_account, sign_in, outbox):
+    _sign_in(browser)
+    token = sign_in(EMAIL)
+    headers = {"Authorization": f"Bearer {token}"}
+    # A new app password, then signing out everywhere: the admin stays in.
+    assert client.post(
+        "/auth/change-password",
+        headers=headers,
+        json={"current_password": PASSWORD, "new_password": "short-pass"},
+    ).status_code == 204
+    assert client.post("/auth/sign-out-everywhere", headers=headers).status_code == 204
+    assert browser.get("/admin").status_code == 200
+    # "Forgot password" with the admin's email changes only the app password.
+    client.post("/auth/forgot-password", json={"email": EMAIL})
+    reset_token = client.post(
+        "/auth/verify-reset-code", json={"email": EMAIL, "code": outbox.last_code(EMAIL)}
+    ).json()["reset_token"]
+    assert client.post(
+        "/auth/reset-password", json={"reset_token": reset_token, "password": "taken-over"}
+    ).status_code == 204
+    assert browser.get("/admin").status_code == 200
+    browser.cookies.clear()
+    assert _sign_in(browser, EMAIL, "taken-over").status_code == 401  # opens the app only
+    assert _sign_in(browser).status_code == 303  # the admin password is unchanged
+
+
+def test_deleting_the_app_account_of_an_admin_keeps_the_admin(browser, client, db, admin_account, sign_in):
+    token = sign_in(EMAIL)
+    assert client.post(
+        "/auth/delete-account",
+        headers={"Authorization": f"Bearer {token}"},
+        json={"password": PASSWORD},
+    ).status_code == 204
+    assert client.get("/auth/me", headers={"Authorization": f"Bearer {token}"}).status_code == 401
+    assert client.post(
+        "/auth/sign-in", json={"email": EMAIL, "password": PASSWORD}
+    ).status_code == 401  # the app account is gone
+    assert _sign_in(browser).status_code == 303  # the admin is not
+    assert admins(db) == [EMAIL]

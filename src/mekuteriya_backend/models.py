@@ -28,9 +28,12 @@ class User(Base):
     email: Mapped[str] = mapped_column(String(254), unique=True)
     password_hash: Mapped[str | None]
     google_sub: Mapped[str | None] = mapped_column(String(255), unique=True)
-    # May open the admin pages (/admin). Set only from the server's terminal:
-    # python -m mekuteriya_backend.admin.make_admin add EMAIL
+    # May open the admin pages (/admin). Set only from the server's terminal
+    # (python -m mekuteriya_backend.admin.make_admin create), with the admin's
+    # own password: separate from the app's password_hash, which the app can
+    # change or reset by email; nothing in the app can touch this one.
     is_admin: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    admin_password_hash: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )

@@ -2,17 +2,18 @@
 
     uv run python -m mekuteriya_backend.admin.make_admin create   # a new admin
     uv run python -m mekuteriya_backend.admin.make_admin password # a new password
-    uv run python -m mekuteriya_backend.admin.make_admin add EMAIL
     uv run python -m mekuteriya_backend.admin.make_admin remove EMAIL
     uv run python -m mekuteriya_backend.admin.make_admin list
     uv run python -m mekuteriya_backend.admin.make_admin unlock EMAIL
 
-create asks for an email and a password (hidden, twice) and makes an admin
-account: no app, no email code. add makes an existing app account an admin.
+create asks for an email and an admin password (hidden, twice). The admin
+password is the admin's own: it is not the app's password for the same email,
+and nothing in the app (change or forgot password, sign out everywhere,
+delete account) touches it or the admin's sessions. password sets a new one.
 remove takes the admin role away and ends that admin's open sessions at once.
 unlock lets an admin sign in again at once after many wrong passwords (someone
 guessing locks the email for the day); password does that too.
-The admin pages sign in with email and password only.
+The admin pages sign in with the email and the admin password.
 """
 
 import argparse
@@ -53,46 +54,52 @@ def _unlock(db: Session, email: str) -> None:
 
 
 def create_admin(db: Session, email: str, password: str) -> str:
-    """A new account that is an admin, with [password]."""
+    """Makes [email] an admin with its own admin [password]. An app account
+    with that email keeps its app password (and its Google sign-in): the two
+    are separate, and nothing in the app can change the admin one."""
     try:
         email = _EMAIL.validate_python(email.strip()).lower()
     except ValidationError:
         raise SystemExit(f"{email!r} is not an email address.") from None
-    if _find(db, email) is not None:
-        raise SystemExit(
-            f"{email} already has an account: make it an admin with `add {email}`, "
-            "or choose another email."
-        )
+    user = _find(db, email)
+    if user is not None and user.is_admin:
+        raise SystemExit(f"{email} is already an admin: a new password is `password`.")
     _check_password(password, email)
-    db.add(User(email=email, password_hash=hash_password(password), is_admin=True))
+    if user is None:
+        # An admin only: no app password (the app's "Forgot password" or
+        # Google can give it one later, for the app alone).
+        user = User(email=email)
+        db.add(user)
+    user.is_admin = True
+    user.admin_password_hash = hash_password(password)
     db.commit()
-    return f"{email} is now an admin. Sign in at /admin."
+    return f"{email} is now an admin, with its own admin password. Sign in at /admin."
 
 
 def set_password(db: Session, email: str, password: str) -> str:
-    """A new password for an admin; their open admin sessions end."""
+    """A new admin password; the admin's open admin sessions end."""
     user = _find(db, email)
     if user is None or not user.is_admin:
         raise SystemExit(f"No admin with the email {email}.")
     _check_password(password, user.email)
-    user.password_hash = hash_password(password)
+    user.admin_password_hash = hash_password(password)
     db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     _unlock(db, user.email)
     db.commit()
-    return f"New password set for {user.email}; it is signed out everywhere."
+    return f"New admin password set for {user.email}; it is signed out of the admin pages everywhere."
 
 
-def set_admin(db: Session, email: str, admin: bool) -> str:
+def remove_admin(db: Session, email: str) -> str:
+    """Takes the admin role and password away, and ends the admin's sessions
+    at once. The app account (if any) stays as it is."""
     user = _find(db, email)
-    if user is None:
-        raise SystemExit(f"No account with the email {email}.")
-    if admin and user.password_hash is None:
-        raise SystemExit(f"{email} has no password (Google only): use `create` with another email.")
-    user.is_admin = admin
-    if not admin:
-        db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
+    if user is None or not user.is_admin:
+        raise SystemExit(f"No admin with the email {email}.")
+    user.is_admin = False
+    user.admin_password_hash = None
+    db.execute(delete(AdminSession).where(AdminSession.user_id == user.id))
     db.commit()
-    return f"{user.email} is {'now' if admin else 'no longer'} an admin."
+    return f"{user.email} is no longer an admin."
 
 
 def unlock(db: Session, email: str) -> str:
@@ -109,7 +116,7 @@ def admins(db: Session) -> list[str]:
 
 
 def _ask_password() -> str:
-    password = getpass.getpass(f"Password (at least {ADMIN_PASSWORD_MIN} characters, hidden): ")
+    password = getpass.getpass(f"Admin password (at least {ADMIN_PASSWORD_MIN} characters, hidden): ")
     if getpass.getpass("The same password again: ") != password:
         raise SystemExit("The two passwords are not the same. Nothing was changed.")
     return password
@@ -119,8 +126,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("create", help="a new admin account (asks for email and password)")
-    commands.add_parser("password", help="a new password for an admin")
-    for name in ("add", "remove", "unlock"):
+    commands.add_parser("password", help="a new admin password")
+    for name in ("remove", "unlock"):
         commands.add_parser(name).add_argument("email")
     commands.add_parser("list")
     args = parser.parse_args()
@@ -136,7 +143,7 @@ def main() -> None:
         elif args.command == "unlock":
             print(unlock(db, args.email))
         else:
-            print(set_admin(db, args.email, args.command == "add"))
+            print(remove_admin(db, args.email))
 
 
 if __name__ == "__main__":
