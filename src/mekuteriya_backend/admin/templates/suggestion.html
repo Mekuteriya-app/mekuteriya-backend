@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Suggestion{% endblock %}
+{% block content %}
+<p><a class="back" href="/admin/suggestions">← All suggestions</a></p>
+<h1>{{ s.name }}</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <h2>What the user sent</h2>
+  <dl class="facts">
+    <div><dt>Name</dt><dd>{{ s.name }}</dd></div>
+    <div><dt>Area</dt><dd>{{ s.area }}</dd></div>
+    <div><dt>City</dt><dd>{{ s.city }}</dd></div>
+    <div><dt>Saint</dt><dd>{{ s.dedicated_to or "not given" }}</dd></div>
+    <div><dt>Note</dt><dd>{{ s.note or "none" }}</dd></div>
+    <div><dt>Position</dt><dd>
+      {% if s.latitude is not none %}{{ "%.6f, %.6f" | format(s.latitude, s.longitude) }} ·
+      <a href="https://www.openstreetmap.org/?mlat={{ s.latitude }}&amp;mlon={{ s.longitude }}#map=18/{{ s.latitude }}/{{ s.longitude }}" target="_blank" rel="noopener noreferrer">Open on the map ↗</a>
+      {% else %}not given: find it on a map before approving{% endif %}
+    </dd></div>
+    <div><dt>Sent</dt><dd>{{ s.created_at | local }} by {{ sender or "a deleted account" }}</dd></div>
+    <div><dt>Status</dt><dd>{{ "waiting" if s.status == "pending" else s.status }}{% if s.decided_at %} ({{ s.decided_at | local }}){% endif %}{% if s.church_id %} · church {{ s.church_id }}{% endif %}</dd></div>
+  </dl>
+</section>
+
+{% if s.latitude is not none %}
+<section class="card">
+  <h2>Already in the app within 300 m</h2>
+  {% if near %}
+  <p class="muted">If one of these is the same church, reject the suggestion instead of adding a copy.</p>
+  <ul class="plain">
+  {% for km, church in near %}
+    <li><strong>{{ "%.0f" | format(km * 1000) }} m</strong> · {{ church.name_am or church.name_en or "(no name)" }}
+      {% if church.name_am and church.name_en %}<span class="muted">/ {{ church.name_en }}</span>{% endif %}</li>
+  {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">None. This looks like a new church.</p>
+  {% endif %}
+</section>
+{% endif %}
+
+<section class="card">
+  {% if s.status == "approved" %}
+  <h2>The church in the app</h2>
+  <p class="muted">Correct anything here and save: the app shows the change at once.</p>
+  {% else %}
+  <h2>{{ "Approve after all" if s.status == "rejected" else "Approve" }}</h2>
+  <p class="muted">Check first: an Ethiopian or Eritrean Orthodox Tewahedo church, at this exact place. Never guess.</p>
+  {% endif %}
+  <form method="post" action="/admin/suggestions/{{ s.id }}/approve" class="form-grid">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    <label>Amharic name <input name="name_am" value="{{ form.name_am }}" maxlength="200" lang="am"></label>
+    <label>English name <input name="name_en" value="{{ form.name_en }}" maxlength="200"></label>
+    <label>Amharic area <input name="area_am" value="{{ form.area_am }}" maxlength="200" lang="am"></label>
+    <label>English area <input name="area_en" value="{{ form.area_en }}" maxlength="200"></label>
+    <label>City <input name="city" value="{{ form.city }}" maxlength="100"></label>
+    <label>Country (2 letters) <input name="country" value="{{ form.country }}" maxlength="2" required></label>
+    <label>Latitude <input name="latitude" value="{{ form.latitude }}" inputmode="decimal" required></label>
+    <label>Longitude <input name="longitude" value="{{ form.longitude }}" inputmode="decimal" required></label>
+    <label class="wide">Saint (tabot)
+      <select name="dedicated_to">
+        <option value="">Not known</option>
+        {% for saint in saints %}
+        <option value="{{ saint.id }}" {% if saint.id == form.dedicated_to %}selected{% endif %}>{{ saint.name_en or saint.id }}{% if saint.name_am %} · {{ saint.name_am }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% if needs_password %}
+    <label class="wide">Your password <span class="muted">(asked every 15 minutes before a change)</span>
+      <input type="password" name="password" autocomplete="current-password" required maxlength="200"></label>
+    {% endif %}
+    <div class="wide"><button type="submit">{{ "Save changes" if s.status == "approved" else "Approve and add to the app" }}</button></div>
+  </form>
+</section>
+
+{% if s.status != "rejected" %}
+<section class="card">
+  <h2>Reject</h2>
+  <p class="muted">Not one of our churches, already in the app, or it can't be found.{% if s.status == "approved" %} The church leaves the app.{% endif %}</p>
+  <form method="post" action="/admin/suggestions/{{ s.id }}/reject">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    {% if needs_password %}
+    <label>Your password <input type="password" name="password" autocomplete="current-password" required maxlength="200"></label>
+    {% endif %}
+    <button type="submit" class="danger">{{ "Reject and take it off the app" if s.status == "approved" else "Reject" }}</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

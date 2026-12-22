@@ -8,6 +8,8 @@
 - Every form carries a token made from the session (CSRF token), and a POST
   must come from our own site (its Origin): another site can't make the
   admin's browser send a form.
+- A change (approving, editing...) asks for the password again once it was
+  last typed more than CONFIRM_FOR ago: an open laptop can look, not change.
 """
 
 import hashlib
@@ -21,12 +23,15 @@ from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend import rate_limit
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.models import AdminAction, AdminSession, User
+from mekuteriya_backend.security import DUMMY_HASH, verify_password
 
 COOKIE = "__Host-mekuteriya-admin"  # __Host-: only over https, only this site
 SESSION_LENGTH = timedelta(days=1)
+CONFIRM_FOR = timedelta(minutes=15)
 _CSRF_KEY = hmac.new(settings.jwt_secret.encode(), b"mekuteriya admin csrf", hashlib.sha256).digest()
 
 
@@ -57,6 +62,7 @@ def start_session(db: Session, user: User) -> str:
             user_id=user.id,
             token_hash=token_hash(token),
             expires_at=datetime.now(UTC) + SESSION_LENGTH,
+            confirmed_at=datetime.now(UTC),  # the password was just typed
         )
     )
     return token
@@ -88,6 +94,30 @@ def current_admin(request: Request, db: Session = Depends(get_db)) -> Admin:
         db.commit()
         raise _go_to_sign_in()
     return Admin(user=user, session=session, csrf_token=csrf_token_for(session))
+
+
+def needs_password(admin: Admin) -> bool:
+    """Whether a change must ask for the password (typed over CONFIRM_FOR ago)."""
+    confirmed = admin.session.confirmed_at
+    return confirmed is None or confirmed <= datetime.now(UTC) - CONFIRM_FOR
+
+
+def confirm_change(db: Session, admin: Admin, password: str | None) -> str | None:
+    """None when the change may go ahead: the password was typed lately, or is
+    typed now and right (then it counts for CONFIRM_FOR more). Otherwise what
+    to tell the admin. Wrong passwords are limited like signing in."""
+    if not needs_password(admin):
+        return None
+    if not password:
+        return "Type your password to save this change."
+    tries = rate_limit.reserve(
+        db, (f"admin-confirm-fail:{admin.user.id}", rate_limit.ADMIN_SIGN_IN_FAILS)
+    )
+    if not verify_password(password[:200], admin.user.password_hash or DUMMY_HASH):
+        return "Wrong password. Nothing was changed."
+    rate_limit.release(db, tries)
+    admin.session.confirmed_at = datetime.now(UTC)
+    return None
 
 
 def check_origin(request: Request) -> None:

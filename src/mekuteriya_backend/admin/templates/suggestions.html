@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Church suggestions{% endblock %}
+{% block content %}
+<h1>Church suggestions</h1>
+{% if done == "approved" %}<p class="notice" role="status">Approved. The church is now in the app.</p>
+{% elif done == "saved" %}<p class="notice" role="status">Saved. The app shows the change.</p>
+{% elif done == "rejected" %}<p class="notice" role="status">Rejected. It isn't in the app.</p>{% endif %}
+<nav class="filters" aria-label="Which suggestions">
+  <a href="/admin/suggestions" {% if show == "waiting" %}aria-current="page"{% endif %}>Waiting</a>
+  <a href="/admin/suggestions?show=all" {% if show == "all" %}aria-current="page"{% endif %}>All</a>
+</nav>
+{% if not rows %}
+<p class="muted">{{ "No suggestions waiting." if show == "waiting" else "No suggestions yet." }}</p>
+{% endif %}
+<ul class="list">
+{% for s, sender in rows %}
+  <li class="card">
+    <p class="meta">
+      <span class="tag tag-{{ s.status }}">{{ "waiting" if s.status == "pending" else s.status }}</span>
+      <span>{{ s.created_at | local }}</span>
+      <span>{{ sender or "deleted account" }}</span>
+    </p>
+    <h2 class="item-title">{{ s.name }}</h2>
+    <p class="muted">{{ s.area }}, {{ s.city }}{% if s.dedicated_to %} · saint: {{ s.dedicated_to }}{% endif %}</p>
+    <a class="more" href="/admin/suggestions/{{ s.id }}">{{ "Check and decide →" if s.status == "pending" else "View or change →" }}</a>
+  </li>
+{% endfor %}
+</ul>
+{% endblock %}

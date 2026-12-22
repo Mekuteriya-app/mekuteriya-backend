@@ -2,7 +2,7 @@
 {% block title %}Sign in{% endblock %}
 {% block content %}
 <section class="card narrow">
-  <div class="title"><span class="name">Mekuteriya</span><span class="badge">Admin</span></div>
+  <div class="brand"><span class="mark" aria-hidden="true">መ</span><span class="brand-text"><span class="name">Mekuteriya</span><span class="sub">Admin</span></span></div>
   <h1>Sign in</h1>
   {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
   <form method="post" action="/admin/sign-in">

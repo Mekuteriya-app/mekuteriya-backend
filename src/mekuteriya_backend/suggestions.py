@@ -34,11 +34,34 @@ ETHIOPIC = re.compile(r"[ሀ-፿]")
 CLOSE_KM = 0.3  # a church this near may be the same one, already on the map
 
 
+LATIN = re.compile(r"[A-Za-z]")
+EDGE_MARKS = " \t/|-–—,;:"  # left at the ends when "ቅዱስ ሚካኤል / St. Michael" is split
+
+
 def by_script(text: str | None) -> tuple[str | None, str | None]:
-    """(Amharic, English) for one text, by its letters."""
-    if not text:
-        return None, None
-    return (text, None) if ETHIOPIC.search(text) else (None, text)
+    """(Amharic, English) for one text, word by word: "ቅዱስ ሚካኤል St. Michael"
+    gives ("ቅዱስ ሚካኤል", "St. Michael"). A word with no letters (a number, a
+    mark) goes with the word before it."""
+    words: dict[str, list[str]] = {"am": [], "en": []}
+    last = None
+    waiting: list[str] = []  # words with no letters before the first that has some
+    for word in (text or "").split():
+        script = "am" if ETHIOPIC.search(word) else "en" if LATIN.search(word) else last
+        if script is None:
+            waiting.append(word)
+            continue
+        words[script] += waiting + [word]
+        waiting, last = [], script
+    if waiting:  # no letters at all: keep it as it was written
+        words["en"] += waiting
+
+    def joined(script: str) -> str | None:
+        part = " ".join(words[script]).strip(EDGE_MARKS)
+        if part.startswith("(") and part.endswith(")") and part.count("(") == 1:
+            part = part[1:-1].strip()  # "St. Mary (ማርያም)"
+        return part or None
+
+    return joined("am"), joined("en")
 
 
 def find(db: Session, short_id: str) -> ChurchSuggestion:

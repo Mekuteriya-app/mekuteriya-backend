@@ -10,14 +10,15 @@
 <body>
 {% if admin %}
 <header class="bar">
-  <div class="title"><span class="name">Mekuteriya</span><span class="badge">Admin</span></div>
+  <div class="brand"><span class="mark" aria-hidden="true">መ</span><span class="brand-text"><span class="name">Mekuteriya</span><span class="sub">Admin</span></span></div>
   <nav class="tabs" aria-label="Admin pages">
     <a href="/admin" {% if page == "overview" %}aria-current="page"{% endif %}>Overview</a>
     <a href="/admin/feedback" {% if page == "feedback" %}aria-current="page"{% endif %}>Feedback</a>
+    <a href="/admin/suggestions" {% if page == "suggestions" %}aria-current="page"{% endif %}>Suggestions</a>
   </nav>
   <form method="post" action="/admin/sign-out" class="out">
     <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
-    <span class="who">{{ admin.user.email }}</span>
+    <span class="who"><span class="avatar" aria-hidden="true">{{ admin.user.email[0] | upper }}</span><span class="email">{{ admin.user.email }}</span></span>
     <button type="submit" class="ghost">Sign out</button>
   </form>
 </header>

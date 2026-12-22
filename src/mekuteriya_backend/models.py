@@ -93,6 +93,9 @@ class AdminSession(Base):
     )
     token_hash: Mapped[str] = mapped_column(String(64), unique=True)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    # When the admin last typed their password (signing in counts). A change
+    # asks for it again once this is older than admin.security.CONFIRM_FOR.
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now()
     )
@@ -339,6 +342,9 @@ class ChurchSuggestion(Base):
     note: Mapped[str | None] = mapped_column(String(1000))
     status: Mapped[str] = mapped_column(String(10), default="pending")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    # Set when an admin approves or rejects it; approved, the church it became.
+    decided_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    church_id: Mapped[str | None] = mapped_column(String(80))
 
 
 class Feedback(Base):
