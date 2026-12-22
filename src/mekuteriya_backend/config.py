@@ -45,6 +45,15 @@ class Settings(BaseSettings):
     # The phone app doesn't need it: unset (the default), browsers are refused.
     cors_origin_regex: str | None = None
 
+    @field_validator("jwt_secret")
+    @classmethod
+    def _not_the_example(cls, secret: str) -> str:
+        # .env.example's placeholder is long enough to pass min_length, and
+        # everyone can read it: a server copied from the example must not start.
+        if "change-me" in secret.lower():
+            raise ValueError("JWT_SECRET is still the example's: make a new random one")
+        return secret
+
     @field_validator("database_url")
     @classmethod
     def _use_psycopg(cls, url: str) -> str:

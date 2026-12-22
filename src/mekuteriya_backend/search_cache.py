@@ -2,7 +2,12 @@
 names), kept a few minutes in memory: each search would otherwise read all
 ~5,400 churches from the database. Any change to churches forgets them at once
 (an admin's edit, hiding, a load), so a search never finds a church that was
-just hidden (the results are checked again in the database anyway)."""
+just hidden (the results are checked again in the database anyway).
+
+The memory is each server process's own. Render runs one process, so a change
+is found at once. With several (deploy/mekuteriya.service has --workers 2), the
+other process may still use its copy: a church added or renamed there can take
+up to KEEP_FOR to be found by search (a hidden one is still never shown)."""
 
 import time
 

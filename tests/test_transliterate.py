@@ -49,3 +49,8 @@ def test_the_church_form_has_the_buttons_and_the_server_answers(signed_in):  # n
 def test_only_an_admin_gets_suggestions(browser):  # noqa: F811
     answer = browser.get("/admin/churches/transliterate", params={"text": "ቦሌ", "to": "en"})
     assert answer.headers["location"] == "/admin/sign-in"
+
+
+def test_a_woman_saint_written_kidist_gets_kidist_in_amharic():
+    assert to_amharic("Kidist Arsema") == "ቅድስት አርሴማ"
+    assert to_amharic("Kidus Mikael") == "ቅዱስ ሚካኤል"

@@ -30,7 +30,8 @@ WORDS = [
 # English spellings the other way (letters only, lower case), also the usual variants.
 ENGLISH = {
     "church": "ቤተ ክርስቲያን", "cathedral": "ካቴድራል", "monastery": "ገዳም", "st": "ቅዱስ",
-    "saint": "ቅዱስ", "kidus": "ቅዱስ", "saints": "ቅዱሳን", "michael": "ሚካኤል", "mikael": "ሚካኤል",
+    "saint": "ቅዱስ", "kidus": "ቅዱስ", "qidus": "ቅዱስ",
+    "kidist": "ቅድስት", "kiddist": "ቅድስት", "qidist": "ቅድስት", "saints": "ቅዱሳን", "michael": "ሚካኤል", "mikael": "ሚካኤል",
     "gabriel": "ገብርኤል", "gebriel": "ገብርኤል", "george": "ጊዮርጊስ", "giorgis": "ጊዮርጊስ",
     "giyorgis": "ጊዮርጊስ", "mary": "ማርያም", "mariam": "ማርያም", "maryam": "ማርያም",
     "john": "ዮሐንስ", "yohannes": "ዮሐንስ", "uriel": "ኡራኤል", "raguel": "ራጉኤል",

@@ -22,3 +22,13 @@ def test_database_addresses_from_hosts_use_psycopg(given, used):
         _env_file=None,
     )
     assert settings.database_url == used
+
+
+def test_the_example_jwt_secret_is_refused():
+    import pytest
+    from pydantic import ValidationError
+
+    from mekuteriya_backend.config import Settings
+
+    with pytest.raises(ValidationError, match="example"):
+        Settings(jwt_secret="change-me-to-a-long-random-string")
