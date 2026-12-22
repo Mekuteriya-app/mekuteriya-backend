@@ -159,12 +159,13 @@ def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict])
     return sorted(set(overrides) - {c["id"] for c in churches})
 
 
-def load_added_churches(db: Session, churches: list[dict], prune: bool = False) -> int:
+def load_added_churches(db: Session, churches: list[dict]) -> int:
     """The churches users suggested and an admin checked (data/churches_added.json,
     written by `python -m mekuteriya_backend.suggestions approve`). Kept apart from
-    the OpenStreetMap list, so a new OSM file never removes them. An older copy
-    of the file never removes a church approved since: only with [prune] are
-    churches missing from the file removed. Returns how many were loaded."""
+    the OpenStreetMap list, so a new OSM file never removes them. Loading never
+    removes a church: the file is not the only list (the admin pages add
+    churches straight to the database), and they take churches off themselves
+    (reject, hide). Returns how many were loaded."""
     saint_ids = set(db.scalars(select(Saint.id)))
     for church in churches:
         if not str(church["id"]).startswith("added-"):
@@ -179,9 +180,6 @@ def load_added_churches(db: Session, churches: list[dict], prune: bool = False) 
                 set_={f: statement.excluded[f] for f in (*CHURCH_FIELDS, "hidden")},
             )
         )
-    if prune:
-        kept = [c["id"] for c in churches]
-        db.execute(delete(Church).where(Church.source == "added", Church.id.not_in(kept)))
     db.commit()
     return len(churches)
 
@@ -382,11 +380,6 @@ def main() -> None:
         nargs="?",
         help="review-am: where to write the files; churches: the overrides file",
     )
-    parser.add_argument(
-        "--prune",
-        action="store_true",
-        help="churches-added: also remove added churches that are not in the file",
-    )
     args = parser.parse_args()
 
     with SessionLocal() as db:
@@ -409,7 +402,7 @@ def main() -> None:
                 print(f"Warning: overrides for churches not in the file (remove them): {unused}")
         elif args.what == "churches-added":
             added = json.loads(args.path.read_text(encoding="utf-8"))["churches"]
-            count = load_added_churches(db, added, prune=args.prune)
+            count = load_added_churches(db, added)
             print(f"Loaded {count} churches added by users.")
         elif args.what == "review-am":
             if args.out is None:

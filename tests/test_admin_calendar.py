@@ -167,3 +167,19 @@ def test_the_calendar_pages_need_an_admin(browser, calendar):  # noqa: F811
 def test_unknown_feasts_and_fasts_are_404(signed_in):
     assert signed_in.get("/admin/feasts/nothing").status_code == 404
     assert signed_in.get("/admin/fasts/nothing").status_code == 404
+
+
+def test_bringing_back_only_the_month_cannot_make_a_day_that_is_not_there(signed_in, calendar, client):
+    page = signed_in.get("/admin/feasts/new")
+    added = signed_in.post("/admin/feasts/new", data=_feast_form(
+        page.text, name_am="ቅድስት አርሴማ", name_en="", month="13", day="3", major=None), headers=FORM)
+    feast_id = added.headers["location"].split("/")[-1].split("?")[0]
+    page = signed_in.get(f"/admin/feasts/{feast_id}")
+    signed_in.post(f"/admin/feasts/{feast_id}", data=_feast_form(
+        page.text, name_am="ቅድስት አርሴማ", name_en="", month="1", day="30", major=None), headers=FORM)
+    month_edit = calendar.scalar(select(TextEdit).where(TextEdit.key == feast_id, TextEdit.field == "month"))
+    page = signed_in.get(f"/admin/feasts/{feast_id}")
+    undo = signed_in.post(f"/admin/changes/{month_edit.id}/undo", data={"csrf": _csrf(page.text)}, headers=FORM)
+    assert undo.status_code == 409 and "ጳጉሜን" in undo.text  # ጳጉሜን 30 refused
+    feast = calendar.get(Feast, feast_id)
+    assert (feast.month, feast.day) == (1, 30)  # unchanged, still on the calendar

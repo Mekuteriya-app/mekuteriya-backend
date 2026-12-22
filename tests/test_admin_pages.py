@@ -83,7 +83,18 @@ def test_a_wrong_password_and_a_user_who_is_not_admin_get_the_same_answer(browse
 def test_wrong_passwords_are_limited(browser, admin_account):
     codes = [_sign_in(browser, password=f"wrong-{i}-pass").status_code for i in range(6)]
     assert codes == [401] * 5 + [429]
-    assert _sign_in(browser).status_code == 429  # even the right one waits now
+    locked = _sign_in(browser)
+    assert locked.status_code == 429  # even the right one waits now
+    # The sign-in page with a message, not the API's JSON
+    assert "Too many wrong tries. Wait 15 minutes" in locked.text and "<form" in locked.text
+
+
+def test_an_email_that_grows_when_lower_cased_is_a_wrong_sign_in_not_a_crash(browser, admin_account):
+    # "İ".lower() is 2 characters: 254 of them pass the form, then make 508.
+    response = _sign_in(browser, email="İ" * 254)
+    assert response.status_code == 401 and "Wrong email or password." in response.text
+    response = _sign_in(browser, email="İ" * 120 + "@example.com")  # an email still, a long key
+    assert response.status_code == 401
 
 
 def test_a_locked_admin_can_be_unlocked_from_the_terminal(browser, db):

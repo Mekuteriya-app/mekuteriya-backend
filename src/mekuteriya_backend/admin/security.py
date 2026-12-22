@@ -14,6 +14,7 @@
 
 import hashlib
 import hmac
+import math
 import secrets
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -129,9 +130,13 @@ def confirm_change(db: Session, admin: Admin, password: str | None) -> str | Non
         return None
     if not password:
         return "Type your password to save this change."
-    tries = rate_limit.reserve(
-        db, (f"admin-confirm-fail:{admin.user.id}", rate_limit.ADMIN_SIGN_IN_FAILS)
-    )
+    try:
+        tries = rate_limit.reserve(
+            db, (f"admin-confirm-fail:{admin.user.id}", rate_limit.ADMIN_SIGN_IN_FAILS)
+        )
+    except HTTPException as refused:  # shown on the page, like a wrong password
+        minutes = math.ceil(int(refused.headers["Retry-After"]) / 60)
+        return f"Too many wrong passwords. Wait {minutes} minute{'s' if minutes != 1 else ''}. Nothing was changed."
     if not verify_password(password[:200], admin.user.admin_password_hash or DUMMY_HASH):
         return "Wrong password. Nothing was changed."
     rate_limit.release(db, tries)

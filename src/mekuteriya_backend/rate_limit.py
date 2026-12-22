@@ -1,3 +1,4 @@
+import hashlib
 import ipaddress
 import math
 from dataclasses import dataclass
@@ -11,6 +12,16 @@ from mekuteriya_backend.config import settings
 from mekuteriya_backend.models import RateLimitHit
 
 TOO_MANY_ATTEMPTS = "Too many attempts. Please wait and try again."
+_KEY_MAX = 300  # rate_limit_hits.key is VARCHAR(300)
+
+
+def stored_key(key: str) -> str:
+    """[key] as kept in the table. A key made from what someone typed can be
+    longer than the column (an email of 254 letters that grow when lower-cased,
+    "İ" → "i̇"): such a key is kept as its SHA-256, still one key per value."""
+    if len(key) <= _KEY_MAX:
+        return key
+    return "sha256:" + hashlib.sha256(key.encode()).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -83,6 +94,7 @@ def client_ip(request: Request) -> str:
 
 
 def check(db: Session, key: str, *rules: Rule) -> None:
+    key = stored_key(key)
     now = datetime.now(UTC)
     for rule in rules:
         hits = db.scalars(
@@ -100,7 +112,7 @@ def check(db: Session, key: str, *rules: Rule) -> None:
 
 
 def record(db: Session, key: str) -> None:
-    db.add(RateLimitHit(key=key, created_at=datetime.now(UTC)))
+    db.add(RateLimitHit(key=stored_key(key), created_at=datetime.now(UTC)))
     db.commit()
 
 
@@ -123,7 +135,7 @@ def reserve(db: Session, *limits: tuple[str, Rule]) -> list[int]:
         db.execute(select(func.pg_advisory_xact_lock(func.hashtext(key))))
     for key, rule in limits:
         check(db, key, rule)
-    hits = [RateLimitHit(key=key, created_at=datetime.now(UTC)) for key, _ in limits]
+    hits = [RateLimitHit(key=stored_key(key), created_at=datetime.now(UTC)) for key, _ in limits]
     db.add_all(hits)
     db.commit()  # also hands the connection back while the slow check runs
     return [hit.id for hit in hits]

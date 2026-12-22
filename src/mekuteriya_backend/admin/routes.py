@@ -1,9 +1,10 @@
 """The admin pages: sign in and out, the Overview, and the feedback users sent."""
 
+import math
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from fastapi import APIRouter, Depends, Form, Query, Request, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, Request, status
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import func, select
@@ -67,14 +68,28 @@ def sign_in(
 ) -> Response:
     check_origin(request)
     email = email.strip().lower()
+    if len(email) > 254 or "@" not in email:  # checked after lower(): some letters grow
+        return templates.TemplateResponse(
+            request, "sign_in.html", {"error": WRONG_SIGN_IN}, status.HTTP_401_UNAUTHORIZED
+        )
     ip = rate_limit.client_ip(request)
-    tries = rate_limit.reserve(
-        db,
-        (f"admin-sign-in-fail:{email}:{ip}", rate_limit.ADMIN_SIGN_IN_FAILS),
-        (f"admin-sign-in-fail-ip:{ip}", rate_limit.ADMIN_SIGN_IN_FAILS_PER_IP),
-        # from every address together: many addresses can't guess on and on
-        (f"admin-sign-in-fail-email:{email}", rate_limit.ADMIN_SIGN_IN_FAILS_PER_EMAIL),
-    )
+    try:
+        tries = rate_limit.reserve(
+            db,
+            (f"admin-sign-in-fail:{email}:{ip}", rate_limit.ADMIN_SIGN_IN_FAILS),
+            (f"admin-sign-in-fail-ip:{ip}", rate_limit.ADMIN_SIGN_IN_FAILS_PER_IP),
+            # from every address together: many addresses can't guess on and on
+            (f"admin-sign-in-fail-email:{email}", rate_limit.ADMIN_SIGN_IN_FAILS_PER_EMAIL),
+        )
+    except HTTPException as refused:  # the page, not the API's JSON
+        minutes = math.ceil(int(refused.headers["Retry-After"]) / 60)
+        return templates.TemplateResponse(
+            request,
+            "sign_in.html",
+            {"error": f"Too many wrong tries. Wait {minutes} minute{'s' if minutes != 1 else ''} and try again."},
+            status.HTTP_429_TOO_MANY_REQUESTS,
+            headers=refused.headers,
+        )
     user = db.scalar(select(User).where(User.email == email))
     # The admin's own password (make_admin), never the app's.
     stored_hash = user.admin_password_hash if user else None

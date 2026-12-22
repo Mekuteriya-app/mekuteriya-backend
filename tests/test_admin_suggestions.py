@@ -187,9 +187,12 @@ def test_wrong_confirm_passwords_are_limited(signed_in, suggestion, db):
     _go_stale(db)
     page = signed_in.get(f"/admin/suggestions/{suggestion.id}")
     url = f"/admin/suggestions/{suggestion.id}/reject"
-    codes = [signed_in.post(url, data={"csrf": _csrf(page.text), "password": f"wrong-{i}-pass"},
-                            headers=FORM).status_code for i in range(6)]
-    assert codes == [403] * 5 + [429]
+    answers = [signed_in.post(url, data={"csrf": _csrf(page.text), "password": f"wrong-{i}-pass"},
+                              headers=FORM) for i in range(6)]
+    assert [a.status_code for a in answers] == [403] * 6
+    # The 6th is refused before the password is even checked, shown on the page.
+    assert "Too many wrong passwords. Wait 15 minutes." in answers[-1].text
+    assert db.get(ChurchSuggestion, suggestion.id).status == "pending"
 
 
 def test_changes_need_the_form_token_and_our_own_site(signed_in, suggestion, db):
@@ -234,3 +237,29 @@ def test_what_a_user_wrote_is_shown_as_text_never_run(signed_in, suggestion, db)
         page = signed_in.get(url).text
         assert "<script>alert" not in page and "<img src=x" not in page
         assert "&lt;script&gt;alert(1)&lt;/script&gt;" in page
+
+
+def test_a_church_approved_in_the_terminal_is_taken_off_by_the_page(signed_in, suggestion, db, client,
+                                                                     tmp_path, monkeypatch):
+    import argparse
+    import json
+
+    from mekuteriya_backend import suggestions
+
+    added_file = tmp_path / "churches_added.json"
+    monkeypatch.setattr(suggestions, "ADDED_FILE", added_file)
+    flags = dict.fromkeys(("lat", "lng", "name_am", "area_am", "area_en", "city", "saint"))
+    suggestions.approve(db, argparse.Namespace(id=str(suggestion.id), country="ET",
+                                               name_en="St. Michael", **flags))
+    church_id = f"added-{suggestion.id.hex[:12]}"
+    assert suggestion.church_id == church_id and suggestion.decided_at is not None
+    # One approved before church_id was kept: the page finds it all the same.
+    suggestion.church_id = None
+    db.flush()
+
+    page = signed_in.get(f"/admin/suggestions/{suggestion.id}")
+    response = signed_in.post(f"/admin/suggestions/{suggestion.id}/reject",
+                              data={"csrf": _csrf(page.text)}, headers=FORM)
+    assert response.status_code == 303
+    assert db.get(Church, church_id) is None  # off the map
+    assert json.loads(added_file.read_text(encoding="utf-8"))["churches"] == []  # and the file

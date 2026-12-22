@@ -18,6 +18,7 @@ so a new server gets it too (load_content churches-added data/churches_added.jso
 import argparse
 import json
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 
 from sqlalchemy import select
@@ -145,7 +146,9 @@ def approve(db: Session, args: argparse.Namespace) -> None:
     added = [c for c in read_added() if c["id"] != church["id"]] + [church]
     write_added(added)
     load_added_churches(db, added)  # commits: on the map straight away
-    suggestion.status = "approved"
+    # As the admin pages record it, so their reject takes this church off too.
+    suggestion.status, suggestion.church_id = "approved", church["id"]
+    suggestion.decided_at = datetime.now(UTC)
     db.commit()
     print(f"Approved: {church['id']} is on the map. Commit {ADDED_FILE} so it is kept.")
 
@@ -154,7 +157,7 @@ def reject(db: Session, short_id: str) -> None:
     suggestion = find(db, short_id)
     if suggestion.status != "pending":
         raise SystemExit(f"This suggestion is already {suggestion.status}.")
-    suggestion.status = "rejected"
+    suggestion.status, suggestion.decided_at = "rejected", datetime.now(UTC)
     db.commit()
     print("Rejected.")
 

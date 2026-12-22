@@ -29,7 +29,7 @@ from mekuteriya_backend.church_changes import change, forget
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.models import Church, ChurchSuggestion, User
 from mekuteriya_backend.search_cache import forget_search_names
-from mekuteriya_backend.suggestions import by_script, churches_near
+from mekuteriya_backend.suggestions import by_script, churches_near, read_added, write_added
 
 router = APIRouter(prefix="/admin/suggestions", include_in_schema=False)
 
@@ -179,10 +179,19 @@ def reject(
     if problem := confirm_change(db, admin, password):
         return _page(request, db, admin, found, _form_from(db, found), problem, status.HTTP_403_FORBIDDEN)
     detail = f"{found.id} {found.name}"
-    if found.church_id:  # approved before: the church leaves the map
-        db.execute(delete(Church).where(Church.id == found.church_id, Church.source == "added"))
-        forget(db, found.church_id)
-        detail += f" (took {found.church_id} off the map)"
+    # Approved before: the church leaves the map. One approved from the terminal
+    # before it kept church_id has the same id, made from the suggestion's.
+    church_id = found.church_id or (
+        f"added-{found.id.hex[:12]}" if found.status == "approved" else None
+    )
+    if church_id:
+        db.execute(delete(Church).where(Church.id == church_id, Church.source == "added"))
+        forget(db, church_id)
+        # and from data/churches_added.json, or the next load would bring it back
+        kept = read_added()
+        if any(c["id"] == church_id for c in kept):
+            write_added([c for c in kept if c["id"] != church_id])
+        detail += f" (took {church_id} off the map)"
     found.status, found.decided_at, found.church_id = "rejected", datetime.now(UTC), None
     log(db, admin.user, "reject-suggestion", detail)
     db.commit()

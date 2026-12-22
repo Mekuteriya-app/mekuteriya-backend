@@ -27,6 +27,7 @@ from sqlalchemy.orm import Session
 from mekuteriya_backend.admin.security import ADMIN_PASSWORD_MIN, admin_password_problem
 from mekuteriya_backend.database import SessionLocal
 from mekuteriya_backend.models import AdminSession, RateLimitHit, User
+from mekuteriya_backend.rate_limit import stored_key
 from mekuteriya_backend.security import hash_password
 
 _EMAIL = TypeAdapter(EmailStr)
@@ -46,7 +47,7 @@ def _unlock(db: Session, email: str) -> None:
     db.execute(
         delete(RateLimitHit).where(
             or_(
-                RateLimitHit.key == f"admin-sign-in-fail-email:{email}",
+                RateLimitHit.key == stored_key(f"admin-sign-in-fail-email:{email}"),
                 RateLimitHit.key.startswith(f"admin-sign-in-fail:{email}:", autoescape=True),
             )
         )

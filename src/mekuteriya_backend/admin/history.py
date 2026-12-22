@@ -65,6 +65,23 @@ def _message(request: Request, admin: Admin, text: str, back: str, code: int) ->
     )
 
 
+def _feast_problem(db: Session, feast: Feast, edit: TextEdit) -> str | None:
+    """What would be wrong with [feast] if only [edit] were undone, by the same
+    rules as the feast form: a month brought back without its day can make a
+    day that is not in the calendar (ጳጉሜን 30), and a feast would then vanish."""
+    from mekuteriya_backend.admin.calendar_pages import _checked  # it imports this module
+
+    form = {
+        "name_am": feast.name_am or "", "name_en": feast.name_en or "",
+        "month": str(feast.month), "day": str(feast.day),
+        "major": feast.major, "annual": feast.annual, "saint_id": feast.saint_id or "",
+    }
+    before = value_before(edit)
+    form[edit.field] = before if isinstance(before, bool) else ("" if before is None else str(before))
+    checked = _checked(db, form, feast)
+    return checked if isinstance(checked, str) else None
+
+
 @router.post("/{edit_id}/undo", response_class=HTMLResponse)
 def bring_back(
     request: Request,
@@ -94,6 +111,9 @@ def bring_back(
             other = "name_en" if edit.field == "name_am" else "name_am"
             if not getattr(row, other):
                 return _message(request, admin, "It would have no name left.", back, status.HTTP_409_CONFLICT)
+        if isinstance(row, Feast) and (problem := _feast_problem(db, row, edit)):
+            return _message(request, admin, f"It can't be brought back alone: {problem}", back,
+                            status.HTTP_409_CONFLICT)
         changed = change(db, row, {edit.field: value_before(edit)}, admin.user.id)
     if changed:
         log(db, admin.user, "undo-change", f"{edit.target} {edit.key}: {edit.field} as before change {edit.id}")
