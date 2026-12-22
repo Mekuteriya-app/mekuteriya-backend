@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Churches{% endblock %}
+{% block content %}
+<div class="heading">
+  <h1>Churches</h1>
+  <a class="button" href="/admin/churches/new">+ Add a church</a>
+</div>
+<form method="get" action="/admin/churches" class="search" role="search">
+  <input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="Name, area or city, in Amharic or English" aria-label="Search churches">
+  <input type="hidden" name="show" value="{{ show }}">
+  <button type="submit">Search</button>
+</form>
+<nav class="filters" aria-label="Which churches">
+  {% for key, label in [("all", "All"), ("hidden", "Hidden"), ("added", "Added by you"), ("photo", "With a photo")] %}
+  <a href="/admin/churches?show={{ key }}{% if q %}&amp;q={{ q | urlencode }}{% endif %}" {% if show == key %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+</nav>
+<p class="muted">{{ "{:,}".format(total) }} {{ "church" if total == 1 else "churches" }}{% if q %} for “{{ q }}”{% endif %}</p>
+<ul class="list rows">
+{% for c in rows %}
+  <li>
+    <a class="row" href="/admin/churches/{{ c.id }}">
+      <span class="row-main">
+        <strong>{{ c.name_am or c.name_en or "(no name)" }}</strong>
+        {% if c.name_am and c.name_en %}<span class="muted">{{ c.name_en }}</span>{% endif %}
+      </span>
+      <span class="row-side muted">
+        {{ c.area_en or c.area_am or "" }}{% if (c.area_en or c.area_am) and c.city %}, {% endif %}{{ c.city or "" }}
+        {% if c.dedicated_to %} · {{ saint_names.get(c.dedicated_to, c.dedicated_to) }}{% endif %}
+      </span>
+      <span class="chips">
+        {% if c.hidden %}<span class="chip chip-hidden">Hidden</span>{% endif %}
+        {% if c.source == "added" %}<span class="chip">Added</span>{% endif %}
+        {% if c.image_url %}<span class="chip">Photo</span>{% endif %}
+      </span>
+    </a>
+  </li>
+{% else %}
+  <li class="muted">No church found. Try another spelling, or the area's name.</li>
+{% endfor %}
+</ul>
+{% if last > 1 %}
+<nav class="pages" aria-label="Pages">
+  {% set base = "/admin/churches?show=" ~ show ~ ("&q=" ~ (q | urlencode) if q else "") %}
+  {% if number > 1 %}<a href="{{ base }}&amp;page={{ number - 1 }}">← Previous</a>{% else %}<span></span>{% endif %}
+  <span class="muted">Page {{ number }} of {{ last }}</span>
+  {% if number < last %}<a href="{{ base }}&amp;page={{ number + 1 }}">Next →</a>{% else %}<span></span>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

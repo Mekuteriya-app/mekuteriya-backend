@@ -12,12 +12,7 @@ main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
 h1 { font-size: 24px; margin: 8px 0 20px; }
 .muted { color: var(--muted); font-size: 14px; margin: 4px 0 0; }
 .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
-.mark {
-  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
-  font-size: 22px; font-weight: 700; color: #fff;
-  background: linear-gradient(135deg, #8B5CF6, var(--accent));
-  box-shadow: 0 4px 12px rgba(107, 56, 212, 0.3);
-}
+.mark { width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 4px 12px rgba(107, 56, 212, 0.25); }
 .brand-text { display: flex; flex-direction: column; line-height: 1.15; }
 .name { font-size: 18px; font-weight: 700; color: var(--text); letter-spacing: -0.01em; }
 .sub {
@@ -105,3 +100,32 @@ button.danger { background: var(--error); }
 .tag-pending { color: #8A5A00; }
 .tag-approved { color: #1E6B3A; }
 .tag-rejected { color: var(--muted); }
+.heading { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.heading h1 { margin-bottom: 4px; }
+.subtitle { margin: 0 0 16px; font-size: 16px; }
+a.button {
+  display: inline-block; padding: 10px 18px; font-weight: 600; color: #fff; background: var(--accent);
+  border-radius: 10px; text-decoration: none;
+}
+a.button:hover { filter: brightness(1.08); }
+.search { display: flex; gap: 8px; margin: 0 0 12px; }
+.search input { margin: 0; }
+.rows { gap: 8px; }
+.row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 14px 18px;
+  background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+  color: var(--text); text-decoration: none;
+}
+.row:hover { border-color: var(--accent); }
+.row-main { display: flex; flex-direction: column; flex: 1 1 260px; }
+.row-side { flex: 1 1 200px; margin: 0; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  padding: 2px 10px; font-size: 12px; font-weight: 700; border-radius: 999px;
+  color: var(--accent); background: #EDE5FF;
+}
+.chip-hidden { color: var(--error); background: #FCE8E6; }
+.photo { display: block; max-width: 100%; height: auto; max-height: 420px; border-radius: 12px; margin-bottom: 16px; object-fit: cover; }
+.photo-form { margin-bottom: 8px; }
+input[type="file"] { padding: 8px; background: var(--bg); }
+form.inline { margin-top: 8px; }

@@ -22,6 +22,11 @@
     <p class="muted">first opened the app today</p>
   </section>
   <section class="card">
+    <p class="label">Churches in the app</p>
+    <p class="number">{{ "{:,}".format(n.churches) }}</p>
+    <a class="more" href="/admin/churches">Manage churches →</a>
+  </section>
+  <section class="card">
     <p class="label">Feedback</p>
     <p class="number">{{ "{:,}".format(n.feedback) }}</p>
     <p class="muted">{{ n.feedback_today }} today</p>

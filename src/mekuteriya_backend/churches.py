@@ -153,7 +153,9 @@ def nearby(
     origin = (lat, lng) if lat is not None and lng is not None else ADDIS_ABABA
     km = distance_km(*origin).label("km")
     # Extra rows: some of them join a nearer church's card.
-    query = select(Church, km).order_by(km, Church.id).limit(limit * 3)
+    query = (
+        select(Church, km).where(Church.hidden.is_(False)).order_by(km, Church.id).limit(limit * 3)
+    )
     if saint is not None:
         query = query.where(Church.dedicated_to == saint)
     if lat is not None:
@@ -175,7 +177,7 @@ def nearby(
 @router.get("/{church_id}", dependencies=[Depends(cache_for_one_hour)])
 def get_church(church_id: str, db: Session = Depends(get_db)) -> ChurchOut:
     church = db.get(Church, church_id)
-    if church is None:
+    if church is None or church.hidden:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Church not found.")
     # The churches in the same place (about 0.0015 degrees is 150 m or more).
     box = 0.0015 / max(0.1, math.cos(math.radians(church.latitude)))
@@ -183,6 +185,7 @@ def get_church(church_id: str, db: Session = Depends(get_db)) -> ChurchOut:
         select(Church)
         .where(
             Church.id != church.id,
+            Church.hidden.is_(False),
             Church.latitude.between(church.latitude - 0.0015, church.latitude + 0.0015),
             Church.longitude.between(church.longitude - box, church.longitude + box),
         )

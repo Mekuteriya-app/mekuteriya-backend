@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Add a church{% endblock %}
+{% block content %}
+<p><a class="back" href="/admin/churches">← Churches</a></p>
+<h1>Add a church</h1>
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+<section class="card">
+  <p class="muted">Only an Ethiopian or Eritrean Orthodox Tewahedo church, at its exact place: never guess.
+    To find the position, open <a href="https://www.openstreetmap.org/" target="_blank" rel="noopener noreferrer">OpenStreetMap ↗</a>,
+    right-click on the church, choose “Show address”, and copy the two numbers.</p>
+  <form method="post" action="/admin/churches/new" class="form-grid">
+    <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">
+    {% include "_church_fields.html" %}
+    {% include "_password.html" %}
+    <div class="wide"><button type="submit">Add to the app</button></div>
+  </form>
+</section>
+{% endblock %}

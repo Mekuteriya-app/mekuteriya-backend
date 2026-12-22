@@ -6,15 +6,17 @@
 <meta name="robots" content="noindex, nofollow">
 <title>{% block title %}Admin{% endblock %} · Mekuteriya</title>
 <link rel="stylesheet" href="/admin/static/admin.css">
+<link rel="icon" href="/admin/static/logo.png">
 </head>
 <body>
 {% if admin %}
 <header class="bar">
-  <div class="brand"><span class="mark" aria-hidden="true">መ</span><span class="brand-text"><span class="name">Mekuteriya</span><span class="sub">Admin</span></span></div>
+  <div class="brand"><img class="mark" src="/admin/static/logo.png" alt="" width="40" height="40"><span class="brand-text"><span class="name">Mekuteriya</span><span class="sub">Admin</span></span></div>
   <nav class="tabs" aria-label="Admin pages">
     <a href="/admin" {% if page == "overview" %}aria-current="page"{% endif %}>Overview</a>
-    <a href="/admin/feedback" {% if page == "feedback" %}aria-current="page"{% endif %}>Feedback</a>
+    <a href="/admin/churches" {% if page == "churches" %}aria-current="page"{% endif %}>Churches</a>
     <a href="/admin/suggestions" {% if page == "suggestions" %}aria-current="page"{% endif %}>Suggestions</a>
+    <a href="/admin/feedback" {% if page == "feedback" %}aria-current="page"{% endif %}>Feedback</a>
   </nav>
   <form method="post" action="/admin/sign-out" class="out">
     <input type="hidden" name="csrf" value="{{ admin.csrf_token }}">

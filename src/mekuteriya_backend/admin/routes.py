@@ -21,7 +21,7 @@ from mekuteriya_backend.admin.security import (
     start_session,
 )
 from mekuteriya_backend.database import get_db
-from mekuteriya_backend.models import AppInstall, ChurchSuggestion, Feedback, User
+from mekuteriya_backend.models import AppInstall, Church, ChurchSuggestion, Feedback, User
 from mekuteriya_backend.security import DUMMY_HASH, verify_and_upgrade_password
 
 router = APIRouter(prefix="/admin", include_in_schema=False)
@@ -137,6 +137,7 @@ def overview(
         "active_today": db.scalar(select(count).where(AppInstall.last_seen >= today)) or 0,
         "feedback": db.scalar(select(count).select_from(Feedback)) or 0,
         "feedback_today": db.scalar(select(count).where(Feedback.created_at >= today)) or 0,
+        "churches": db.scalar(select(count).where(Church.hidden.is_(False))) or 0,
         "suggestions_waiting": db.scalar(
             select(count).where(ChurchSuggestion.status == "pending")
         )

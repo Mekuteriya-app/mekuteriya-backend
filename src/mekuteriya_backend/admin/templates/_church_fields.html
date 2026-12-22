@@ -1,0 +1,16 @@
+    <label>Amharic name <input name="name_am" value="{{ form.name_am }}" maxlength="200" lang="am"></label>
+    <label>English name <input name="name_en" value="{{ form.name_en }}" maxlength="200"></label>
+    <label>Amharic area <input name="area_am" value="{{ form.area_am }}" maxlength="200" lang="am"></label>
+    <label>English area <input name="area_en" value="{{ form.area_en }}" maxlength="200"></label>
+    <label>City <input name="city" value="{{ form.city }}" maxlength="100"></label>
+    <label>Country (2 letters) <input name="country" value="{{ form.country }}" maxlength="2" required></label>
+    <label>Latitude <input name="latitude" value="{{ form.latitude }}" inputmode="decimal" required></label>
+    <label>Longitude <input name="longitude" value="{{ form.longitude }}" inputmode="decimal" required></label>
+    <label class="wide">Saint (tabot)
+      <select name="dedicated_to">
+        <option value="">Not known</option>
+        {% for saint in saints %}
+        <option value="{{ saint.id }}" {% if saint.id == form.dedicated_to %}selected{% endif %}>{{ saint.name_en or saint.id }}{% if saint.name_am %} · {{ saint.name_am }}{% endif %}</option>
+        {% endfor %}
+      </select>
+    </label>

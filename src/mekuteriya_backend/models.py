@@ -8,11 +8,14 @@ from sqlalchemy import (
     Float,
     ForeignKey,
     ForeignKeyConstraint,
+    Integer,
+    LargeBinary,
     String,
     Text,
     UniqueConstraint,
     func,
 )
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from mekuteriya_backend.database import Base
@@ -314,6 +317,45 @@ class Church(Base):
     image_url: Mapped[str | None] = mapped_column(Text)
     phone: Mapped[str | None] = mapped_column(String(50))
     website: Mapped[str | None] = mapped_column(Text)
+    # Hidden by an admin: kept, but the app doesn't show it (GET /churches/{id} is 404).
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+
+
+class ChurchEdit(Base):
+    """What an admin changed on a church, kept apart from the churches table so a
+    new OpenStreetMap load (load_content churches) puts it back on top. No
+    foreign key: it stays even while the church is out of the map data."""
+
+    __tablename__ = "church_edits"
+
+    church_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    # only the fields the admin changed, e.g. {"name_en": "St. Mary Church"}
+    fields: Mapped[dict] = mapped_column(JSONB, default=dict, server_default="{}")
+    hidden: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false")
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
+    updated_by: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("users.id", ondelete="SET NULL")
+    )
+
+
+class ChurchPhoto(Base):
+    """A church's photo, added by an admin. In the database, not on disk: the
+    server's disk is wiped on every deploy. Always a JPEG, at most 1600 px, with
+    nothing from the phone kept (no GPS position, no camera details)."""
+
+    __tablename__ = "church_photos"
+
+    church_id: Mapped[str] = mapped_column(String(40), primary_key=True)
+    jpeg: Mapped[bytes] = mapped_column(LargeBinary)
+    width: Mapped[int] = mapped_column(Integer)
+    height: Mapped[int] = mapped_column(Integer)
+    # goes up with each new photo, so phones never keep showing an old one
+    version: Mapped[int] = mapped_column(Integer, default=1)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )
 
 
 class ChurchSuggestion(Base):

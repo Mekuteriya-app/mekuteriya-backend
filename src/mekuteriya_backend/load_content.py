@@ -25,6 +25,7 @@ from sqlalchemy import and_, delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
+from mekuteriya_backend.church_changes import with_admin_changes
 from mekuteriya_backend.database import SessionLocal
 from mekuteriya_backend.models import (
     Church,
@@ -136,6 +137,7 @@ def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict])
         if values["dedicated_to"] not in saint_ids | {None}:
             raise ValueError(f"{church['id']}: no saint {values['dedicated_to']!r} (load saints first)")
         rows.append({"id": church["id"], "source": "osm", **values})
+    rows = with_admin_changes(db, rows)  # the admin's fixes win over the file
     # In groups, not one by one: to a database far away (Render's is in the USA)
     # each statement waits for its answer, so 5,000 churches took many minutes.
     for start in range(0, len(rows), CHURCHES_AT_ONCE):
@@ -143,7 +145,7 @@ def load_churches(db: Session, churches: list[dict], overrides: dict[str, dict])
         db.execute(
             statement.on_conflict_do_update(
                 index_elements=[Church.id],
-                set_={f: statement.excluded[f] for f in CHURCH_FIELDS},
+                set_={f: statement.excluded[f] for f in (*CHURCH_FIELDS, "hidden")},
             )
         )
     kept = [row["id"] for row in rows]
@@ -164,12 +166,12 @@ def load_added_churches(db: Session, churches: list[dict], prune: bool = False) 
             raise ValueError(f"{church['id']}: added churches' ids start with 'added-'")
         if church.get("dedicated_to") not in saint_ids | {None}:
             raise ValueError(f"{church['id']}: no saint {church['dedicated_to']!r}")
-        values = {f: church.get(f) for f in CHURCH_FIELDS}
-        statement = insert(Church).values(id=church["id"], source="added", **values)
+        row = {"id": church["id"], "source": "added"} | {f: church.get(f) for f in CHURCH_FIELDS}
+        statement = insert(Church).values(with_admin_changes(db, [row]))
         db.execute(
             statement.on_conflict_do_update(
                 index_elements=[Church.id],
-                set_={f: statement.excluded[f] for f in CHURCH_FIELDS},
+                set_={f: statement.excluded[f] for f in (*CHURCH_FIELDS, "hidden")},
             )
         )
     if prune:
