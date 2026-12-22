@@ -19,7 +19,7 @@ from mekuteriya_backend.config import settings
 router = APIRouter(tags=["pages"])
 
 PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.mekuteriya.mekuteriya"
-PRIVACY_UPDATED = ("ታኅሣሥ 12 ቀን 2019 ዓ.ም.", "21 December 2026")
+PRIVACY_UPDATED = ("ታኅሣሥ 13 ቀን 2019 ዓ.ም.", "22 December 2026")
 
 _STYLE = """
 body{margin:0;background:#F3EEFF;color:#1C1530;
@@ -136,6 +136,19 @@ _PRIVACY_AM = [
         "እንይዛለን። የጸደቁ አብያተ ክርስቲያናት ያለ ስምዎ ለሁሉም ይታያሉ።"),
     ),
     (
+        "አስተያየት",
+        ("አስተያየት ሲልኩ፣ እንድናነበው መልእክትዎን፣ የመተግበሪያውን ስሪትና የስልክዎን ዓይነት (ለምሳሌ "
+        "Android) እንይዛለን። ከገቡ ከመለያዎ ጋር ይቀመጣል። ያለ መለያ ሲልኩ ኢሜይልዎ የሚቀመጠው "
+        "እንድንመልስልዎ ራስዎ ካስገቡት ብቻ ነው።"),
+    ),
+    (
+        "የተጠቃሚዎች ቁጥር",
+        ("መተግበሪያውን ስንት ሰው እንደሚጠቀም ለማወቅ፣ መተግበሪያው መጀመሪያ ሲከፈት የዘፈቀደ ቁጥር "
+        "ይሠራል፤ ሲከፈትም (በቀን ቢበዛ አንድ ጊዜ) ይህን ቁጥር ከመተግበሪያው ስሪትና ከስልኩ ዓይነት ጋር "
+        "ወደ አገልጋያችን ይልካል። ቁጥሩ ስለ እርስዎም ሆነ ስለ ስልክዎ ምንም አይገልጽም። ከገቡ ከመለያዎ "
+        "ጋር ይያያዛል፤ መለያዎን ሲሰርዙ ይህ ትስስር ይጠፋል።"),
+    ),
+    (
         "የመለያ ደህንነት",
         ("የይለፍ ቃልን ወይም ኮድን በግምት ለመሞከር የሚደረግን ጥረት ለማስቆም፣ አገልጋያችን ያልተሳኩ "
         "ሙከራዎችን ከመጡበት ኢሜይልና የኢንተርኔት አድራሻ ጋር ለጥቂት ጊዜ ይመዘግባል። እነዚህ መዝገቦች "
@@ -151,7 +164,7 @@ _PRIVACY_AM = [
     (
         "መረጃዎን መሰረዝ",
         ("በ«ተጨማሪ» ውስጥ ያለው «መለያ ይሰርዙ» መለያዎን፣ ማስታወሻዎችዎን፣ የቤተ ክርስቲያን "
-        "ጥቆማዎችዎንና መግቢያዎችዎን ከአገልጋያችን ወዲያውኑ ያጠፋል። መውጣት መግቢያዎን ከዚህ ስልክ "
+        "ጥቆማዎችዎን፣ አስተያየቶችዎንና መግቢያዎችዎን ከአገልጋያችን ወዲያውኑ ያጠፋል። መውጣት መግቢያዎን ከዚህ ስልክ "
         'ያስወግዳል። <a href="/account-deletion">መለያ ስለ መሰረዝ</a>'),
     ),
 ]
@@ -194,6 +207,21 @@ _PRIVACY_EN = [
         "without your name."),
     ),
     (
+        "Feedback",
+        ("When you send feedback, we keep your message, the app version and your phone "
+        "type (for example Android), so we can read it. If you are signed in, it is kept "
+        "with your account. Without an account, your email is kept only if you add it, so "
+        "we can answer you."),
+    ),
+    (
+        "Counting app users",
+        ("To know how many people use the app, it makes a random number the first time it "
+        "opens, and sends that number, the app version and the phone type to our server "
+        "when it opens (at most once a day). The number says nothing about you or your "
+        "phone. If you are signed in, it is linked to your account; deleting your account "
+        "removes that link."),
+    ),
+    (
         "Keeping accounts safe",
         ("To stop people guessing passwords or codes, our server briefly notes failed "
         "tries with the email and internet address they came from. These notes are "
@@ -208,8 +236,8 @@ _PRIVACY_EN = [
     ),
     (
         "Deleting your data",
-        ("Delete account, in More, removes your account, reminders, church suggestions "
-        "and sign-ins from our server at once. Signing out removes your sign-in from this "
+        ("Delete account, in More, removes your account, reminders, church suggestions, "
+        "feedback and sign-ins from our server at once. Signing out removes your sign-in from this "
         'phone. <a href="/account-deletion">How to delete your account</a>'),
     ),
 ]
@@ -273,8 +301,8 @@ def account_deletion() -> str:
 </ol>
 {contact_am}
 <h2>የሚሰረዘው</h2>
-<p>መለያዎ (ኢሜይልዎና የይለፍ ቃልዎ)፣ ማስታወሻዎችዎ፣ የጠቆሟቸው አብያተ ክርስቲያናት እና
-በሁሉም ስልኮች ላይ የገቡበት ሁሉ ወዲያውኑ ይሰረዛሉ። ምንም ነገር አይቀመጥም።</p>
+<p>መለያዎ (ኢሜይልዎና የይለፍ ቃልዎ)፣ ማስታወሻዎችዎ፣ የጠቆሟቸው አብያተ ክርስቲያናት፣ አስተያየቶችዎ
+እና በሁሉም ስልኮች ላይ የገቡበት ሁሉ ወዲያውኑ ይሰረዛሉ። ምንም ነገር አይቀመጥም።</p>
 
 <hr>
 
@@ -288,7 +316,7 @@ def account_deletion() -> str:
 {contact_en}
 <h2>What is deleted</h2>
 <p>Your account (your email and password), your reminders, the churches you
-suggested, and your sign-ins on every phone are deleted at once. Nothing is
-kept.</p>
+suggested, your feedback, and your sign-ins on every phone are deleted at once.
+Nothing is kept.</p>
 """,
     )

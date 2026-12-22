@@ -41,15 +41,18 @@ def test_the_privacy_policy_covers_every_kind_of_data_in_both_languages(
         "Your account",
         "Maps and directions",
         "Church suggestions",
+        "Feedback",
+        "Counting app users",
         "Keeping accounts safe",
         "Crash reports",
         "Deleting your data",
     ]:
         assert f"<h2>{title}</h2>" in page
-    for title in ["አካባቢ", "መለያዎ", "የብልሽት ሪፖርቶች", "መረጃዎን መሰረዝ"]:
+    for title in ["አካባቢ", "መለያዎ", "አስተያየት", "የተጠቃሚዎች ቁጥር", "የብልሽት ሪፖርቶች", "መረጃዎን መሰረዝ"]:
         assert f"<h2>{title}</h2>" in page
     assert "Last updated:" in page
     assert "about 100 metres" in page
+    assert "church suggestions, feedback and sign-ins" in page  # what Delete account removes
 
 
 def test_the_pages_give_the_support_address_only_when_it_is_set(
