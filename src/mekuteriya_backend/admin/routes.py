@@ -135,7 +135,7 @@ def overview(
         "without_account": people - with_account,
         "new_today": db.scalar(select(count).where(AppInstall.first_seen >= today)) or 0,
         "active_today": db.scalar(select(count).where(AppInstall.last_seen >= today)) or 0,
-        "accounts": db.scalar(select(count).select_from(User)) or 0,
+        "accounts": db.scalar(select(count).where(User.is_admin.is_(False))) or 0,  # app users
         "feedback": db.scalar(select(count).select_from(Feedback)) or 0,
         "feedback_today": db.scalar(select(count).where(Feedback.created_at >= today)) or 0,
         "suggestions_waiting": db.scalar(

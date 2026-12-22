@@ -7,7 +7,7 @@ from conftest import PASSWORD
 from fastapi.testclient import TestClient
 from sqlalchemy import func, select, update
 
-from mekuteriya_backend.admin.make_admin import admins, set_admin
+from mekuteriya_backend.admin.make_admin import admins, create_admin, set_admin, set_password
 from mekuteriya_backend.admin.security import COOKIE
 from mekuteriya_backend.database import get_db
 from mekuteriya_backend.main import app
@@ -216,3 +216,38 @@ def test_feedback_comes_in_pages_of_50(browser, admin_account, db):
 def test_the_pages_need_an_admin(browser):
     for path in ("/admin", "/admin/feedback"):
         assert browser.get(path).headers["location"] == "/admin/sign-in"
+
+
+# ---------- admin accounts from the terminal ----------
+
+
+def test_an_admin_made_from_the_terminal_signs_in_without_the_app(browser, db):
+    create_admin(db, "  Boss@Example.com ", "a-long-admin-pass")
+    assert admins(db) == ["boss@example.com"]
+    response = _sign_in(browser, "boss@example.com", "a-long-admin-pass")
+    assert response.status_code == 303
+    text = re.sub(r"\s+", " ", browser.get("/admin").text)
+    assert re.search(r"Accounts</p> <p class=\"number\">0<", text)  # admins are not app users
+
+
+def test_creating_an_admin_is_checked(db, sign_up):
+    sign_up("member@example.com")
+    for email, password in [
+        ("not-an-email", "a-long-admin-pass"),
+        ("member@example.com", "a-long-admin-pass"),  # an app account: use add
+        ("new@example.com", "short-pass"),  # under 12 characters
+    ]:
+        with pytest.raises(SystemExit):
+            create_admin(db, email, password)
+    assert admins(db) == []
+
+
+def test_a_new_admin_password_signs_the_admin_out(browser, db):
+    create_admin(db, "boss@example.com", "a-long-admin-pass")
+    _sign_in(browser, "boss@example.com", "a-long-admin-pass")
+    set_password(db, "boss@example.com", "another-long-pass")
+    assert browser.get("/admin").status_code == 303
+    assert _sign_in(browser, "boss@example.com", "a-long-admin-pass").status_code == 401
+    assert _sign_in(browser, "boss@example.com", "another-long-pass").status_code == 303
+    with pytest.raises(SystemExit):
+        set_password(db, "nobody@example.com", "another-long-pass")
