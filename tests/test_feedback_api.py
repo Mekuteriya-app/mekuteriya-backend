@@ -81,3 +81,10 @@ def test_deleting_the_account_deletes_its_feedback(client, sign_up, db):
     assert response.status_code == 204
     db.expire_all()
     assert db.scalars(select(Feedback.user_id)).all() == [None]
+
+
+def test_flutter_platform_names_are_taken_as_flutter_spells_them(client, db):
+    # defaultTargetPlatform.name: "android", "iOS", "macOS"
+    for platform in ("iOS", "macOS"):
+        assert client.post("/feedback", json=FEEDBACK | {"platform": platform}).status_code == 201
+    assert sorted(db.scalars(select(Feedback.platform)).all()) == ["ios", "macos"]

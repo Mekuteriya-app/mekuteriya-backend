@@ -307,6 +307,11 @@ class ChurchSuggestionOut(BaseModel):
 FEEDBACK_MAX_LENGTH = 2000  # characters (Unicode code points; an emoji may be 2 or more)
 
 
+
+def _lower_platform(value: object) -> object:
+    """Flutter names platforms "android", "iOS", "macOS": one spelling here."""
+    return value.lower() if isinstance(value, str) else value
+
 class FeedbackIn(BaseModel):
     """What the app's feedback form sends. Guests may add an email to be answered."""
 
@@ -318,6 +323,7 @@ class FeedbackIn(BaseModel):
     email: EmailStr | None = Field(None, max_length=254)
     app_version: str | None = Field(None, max_length=32, pattern=r"^[0-9A-Za-z.+\-]+$")  # "1.0.0+3"
     platform: str | None = Field(None, max_length=20, pattern=r"^[a-z]+$")  # "android"
+    _platform = field_validator("platform", mode="before")(_lower_platform)
 
     @field_validator("email", mode="before")
     @classmethod
@@ -339,6 +345,7 @@ class AppOpenIn(BaseModel):
     install_id: uuid.UUID
     app_version: str | None = Field(None, max_length=32, pattern=r"^[0-9A-Za-z.+\-]+$")
     platform: str | None = Field(None, max_length=20, pattern=r"^[a-z]+$")
+    _platform = field_validator("platform", mode="before")(_lower_platform)
 
 
 # ---------- reminders ----------

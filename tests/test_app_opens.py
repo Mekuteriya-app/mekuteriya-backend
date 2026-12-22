@@ -77,3 +77,8 @@ def test_new_phones_from_one_address_are_limited_but_known_ones_are_not(client, 
     assert _count(db) == 60
     known = db.scalar(select(AppInstall.id))
     assert _open(client, str(known)).status_code == 204  # a known phone still counts as seen
+
+
+def test_an_iphone_is_counted_too(client, db):
+    assert _open(client, platform="iOS").status_code == 204
+    assert db.get(AppInstall, uuid.UUID(PHONE)).platform == "ios"
