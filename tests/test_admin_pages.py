@@ -122,6 +122,15 @@ def test_an_admin_with_a_weak_password_from_before_must_set_a_stronger_one(brows
     assert _sign_in(browser, "member@example.com", "a-long-church-key").status_code == 303
 
 
+def test_password_boxes_get_a_show_button_from_our_own_script(browser):
+    page = browser.get("/admin/sign-in").text
+    assert '<script src="/admin/static/admin.js" defer></script>' in page
+    assert 'type="password"' in page  # hidden until the admin asks to see it
+    script = browser.get("/admin/static/admin.js").text
+    assert 'input[type="password"]' in script and "Show password" in script
+    assert 'addEventListener("submit", () => hide(true))' in script  # hidden again before sending
+
+
 def test_a_form_from_our_own_pages_is_accepted_as_browsers_send_it(browser, admin_account):
     # Chrome: Sec-Fetch-Site, and Origin (null under some referrer policies)
     for headers in ({"Sec-Fetch-Site": "same-origin", "Origin": "null"}, {"Origin": SITE}):

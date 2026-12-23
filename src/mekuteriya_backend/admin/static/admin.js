@@ -72,3 +72,31 @@ for (const button of document.querySelectorAll("[data-convert]")) {
     }
   });
 }
+
+// The eye: a "Show" button next to each password box, to check what was typed.
+// The password is hidden again before the form is sent, so the browser never
+// keeps it as plain text.
+for (const input of document.querySelectorAll('input[type="password"]')) {
+  const box = document.createElement("span");
+  box.className = "password-box";
+  input.replaceWith(box);
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "ghost show-password";
+  button.textContent = "👁 Show";
+  button.setAttribute("aria-label", "Show password");
+  button.setAttribute("aria-pressed", "false");
+  box.append(input, button);
+  const hide = (hidden) => {
+    input.type = hidden ? "password" : "text";
+    button.textContent = hidden ? "👁 Show" : "🙈 Hide";
+    button.setAttribute("aria-label", hidden ? "Show password" : "Hide password");
+    button.setAttribute("aria-pressed", String(!hidden));
+  };
+  button.addEventListener("click", (event) => {
+    event.preventDefault();  // inside a <label>: don't pass the click on
+    hide(input.type === "text");
+    input.focus();
+  });
+  input.form?.addEventListener("submit", () => hide(true));
+}
