@@ -24,6 +24,24 @@ def test_every_linked_holiday_has_its_book_story():
         assert story["about_am"] and story["about_en"], feast["id"]
 
 
+def test_every_candle_day_has_its_purple_dot_on_the_calendar():
+    """A saint's story on a day puts a candle on its entry in the day's list; the
+    calendar marks that day with the saint's yearly feast (annual, the purple saint dot),
+    or the day's holiday is that same saint's feast (መስቀል, ግዝረት, ገና...)."""
+    marked = {(f["month"], f["day"], f["saint_id"]) for f in _load("feasts.json")}
+    missing = [
+        (s["month"], s["day"], s["saint_id"])
+        for s in _load("saint_stories.json")
+        if (s["month"], s["day"], s["saint_id"]) not in marked
+    ]
+    assert missing == []
+
+
+def test_feast_ids_are_unique():
+    ids = [f["id"] for f in _load("feasts.json")]
+    assert len(ids) == len(set(ids))
+
+
 # "About" is short: the whole story is shown on the saint's own day.
 SHORT_ABOUT = {"am": 1000, "en": 1600}
 

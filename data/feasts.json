@@ -21,6 +21,16 @@
     "major": true
   },
   {
+    "id": "meskerem-mikael",
+    "name_am": "መስከረም ሚካኤል",
+    "name_en": "Meskerem Mikael",
+    "month": 1,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
     "id": "meskel",
     "name_am": "መስቀል",
     "name_en": "Meskel (Finding of the True Cross)",
@@ -41,6 +51,16 @@
     "major": true
   },
   {
+    "id": "meskerem-mariam",
+    "name_am": "መስከረም ማርያም",
+    "name_en": "Meskerem Mariam",
+    "month": 1,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
     "id": "meskerem-arsema",
     "name_am": "መስከረም ቅድስት አርሴማ",
     "name_en": "Meskerem St. Arsema",
@@ -49,6 +69,36 @@
     "annual": true,
     "saint_id": "arsema",
     "major": true
+  },
+  {
+    "id": "tikimt-thomas",
+    "name_am": "ጥቅምት ቅዱስ ቶማስ",
+    "name_en": "Tikimt St. Thomas",
+    "month": 2,
+    "day": 9,
+    "annual": true,
+    "saint_id": "thomas",
+    "major": false
+  },
+  {
+    "id": "tikimt-hanna-iyakem",
+    "name_am": "ጥቅምት ሐና ወኢያቄም",
+    "name_en": "Tikimt Sts. Hanna & Joachim",
+    "month": 2,
+    "day": 11,
+    "annual": true,
+    "saint_id": "hanna-iyakem",
+    "major": false
+  },
+  {
+    "id": "tikimt-mikael",
+    "name_am": "ጥቅምት ሚካኤል",
+    "name_en": "Tikimt Mikael",
+    "month": 2,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
   },
   {
     "id": "tikimt-aregawi",
@@ -69,6 +119,26 @@
     "annual": true,
     "saint_id": "estifanos",
     "major": true
+  },
+  {
+    "id": "tikimt-mariam",
+    "name_am": "ጥቅምት ማርያም",
+    "name_en": "Tikimt Mariam",
+    "month": 2,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
+    "id": "hidar-iyesus",
+    "name_am": "ኅዳር ኢየሱስ",
+    "name_en": "Hidar Iyesus",
+    "month": 3,
+    "day": 6,
+    "annual": true,
+    "saint_id": "iyesus",
+    "major": false
   },
   {
     "id": "hidar-hanna",
@@ -141,6 +211,16 @@
     "major": true
   },
   {
+    "id": "tahsas-mikael",
+    "name_am": "ታኅሣሥ ሚካኤል",
+    "name_en": "Tahsas Mikael",
+    "month": 4,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
     "id": "tahsas-gabriel",
     "name_am": "ታኅሣሥ ገብርኤል",
     "name_en": "Tahsas St. Gabriel",
@@ -151,6 +231,46 @@
     "major": true
   },
   {
+    "id": "tahsas-mariam",
+    "name_am": "ታኅሣሥ ማርያም",
+    "name_en": "Tahsas Mariam",
+    "month": 4,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
+    "id": "tahsas-gabriel-22",
+    "name_am": "ታኅሣሥ ገብርኤል",
+    "name_en": "Tahsas Gabriel",
+    "month": 4,
+    "day": 22,
+    "annual": true,
+    "saint_id": "st-gabriel",
+    "major": false
+  },
+  {
+    "id": "tahsas-tekle-haymanot",
+    "name_am": "ታኅሣሥ አቡነ ተክለ ሃይማኖት",
+    "name_en": "Tahsas Abune Tekle Haymanot",
+    "month": 4,
+    "day": 24,
+    "annual": true,
+    "saint_id": "tekle-haymanot",
+    "major": false
+  },
+  {
+    "id": "tahsas-amanuel",
+    "name_am": "ታኅሣሥ አማኑኤል",
+    "name_en": "Tahsas Amanuel",
+    "month": 4,
+    "day": 28,
+    "annual": true,
+    "saint_id": "amanuel",
+    "major": false
+  },
+  {
     "id": "genna",
     "name_am": "ገና (ልደት)",
     "name_en": "Genna (Nativity)",
@@ -159,6 +279,16 @@
     "annual": false,
     "saint_id": "bale-wold",
     "major": true
+  },
+  {
+    "id": "tir-estifanos",
+    "name_am": "ጥር ቅዱስ እስጢፋኖስ",
+    "name_en": "Tir St. Stephen",
+    "month": 5,
+    "day": 1,
+    "annual": true,
+    "saint_id": "estifanos",
+    "major": false
   },
   {
     "id": "tir-yohannes",
@@ -179,6 +309,16 @@
     "annual": false,
     "saint_id": "iyesus",
     "major": true
+  },
+  {
+    "id": "tir-elias",
+    "name_am": "ጥር ነቢዩ ኤልያስ",
+    "name_en": "Tir Prophet Elijah",
+    "month": 5,
+    "day": 6,
+    "annual": true,
+    "saint_id": "elias",
+    "major": false
   },
   {
     "id": "timket",
@@ -203,6 +343,16 @@
     "major": true
   },
   {
+    "id": "tir-mikael",
+    "name_am": "ጥር ሚካኤል",
+    "name_en": "Tir Mikael",
+    "month": 5,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
     "id": "tir-kirkos",
     "name_am": "ጥር ቅዱስ ቂርቆስ",
     "name_en": "Tir St. Kirkos",
@@ -223,6 +373,16 @@
     "major": true
   },
   {
+    "id": "tir-uriel",
+    "name_am": "ጥር ዑራኤል",
+    "name_en": "Tir Uriel",
+    "month": 5,
+    "day": 27,
+    "annual": true,
+    "saint_id": "st-uriel",
+    "major": false
+  },
+  {
     "id": "lidete-simeon",
     "name_am": "ልደተ ስምዖን (ሥርዓተ ቤተ መቅደስ)",
     "name_en": "Presentation of Christ in the Temple",
@@ -233,6 +393,16 @@
     "major": true
   },
   {
+    "id": "yekatit-mikael",
+    "name_am": "የካቲት ሚካኤል",
+    "name_en": "Yekatit Mikael",
+    "month": 6,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
     "id": "yekatit-kidane-mihret",
     "name_am": "የካቲት ኪዳነ ምሕረት",
     "name_en": "Yekatit Kidane Mihret",
@@ -241,6 +411,26 @@
     "annual": true,
     "saint_id": "kidane-mihret",
     "major": true
+  },
+  {
+    "id": "yekatit-mariam",
+    "name_am": "የካቲት ማርያም",
+    "name_en": "Yekatit Mariam",
+    "month": 6,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
+    "id": "yekatit-medhane-alem",
+    "name_am": "የካቲት መድኃኔ ዓለም",
+    "name_en": "Yekatit Medhane Alem",
+    "month": 6,
+    "day": 27,
+    "annual": true,
+    "saint_id": "medhane-alem",
+    "major": false
   },
   {
     "id": "megabit-gebre-menfes-kidus",
@@ -263,6 +453,26 @@
     "major": true
   },
   {
+    "id": "megabit-mikael",
+    "name_am": "መጋቢት ሚካኤል",
+    "name_en": "Megabit Mikael",
+    "month": 7,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
+    "id": "megabit-mariam",
+    "name_am": "መጋቢት ማርያም",
+    "name_en": "Megabit Mariam",
+    "month": 7,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
     "id": "megabit-medhane-alem",
     "name_am": "መጋቢት መድኃኔ ዓለም",
     "name_en": "Megabit Medhane Alem",
@@ -281,6 +491,36 @@
     "annual": false,
     "saint_id": "bale-wold",
     "major": true
+  },
+  {
+    "id": "miyazia-iyesus",
+    "name_am": "ሚያዝያ ኢየሱስ",
+    "name_en": "Miyazia Iyesus",
+    "month": 8,
+    "day": 6,
+    "annual": true,
+    "saint_id": "iyesus",
+    "major": false
+  },
+  {
+    "id": "miyazia-mikael",
+    "name_am": "ሚያዝያ ሚካኤል",
+    "name_en": "Miyazia Mikael",
+    "month": 8,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
+    "id": "miyazia-mariam",
+    "name_am": "ሚያዝያ ማርያም",
+    "name_en": "Miyazia Mariam",
+    "month": 8,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
   },
   {
     "id": "miyazia-giorgis",
@@ -313,6 +553,26 @@
     "major": true
   },
   {
+    "id": "ginbot-mikael",
+    "name_am": "ግንቦት ሚካኤል",
+    "name_en": "Ginbot Mikael",
+    "month": 9,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
+    "id": "ginbot-mariam",
+    "name_am": "ግንቦት ማርያም",
+    "name_en": "Ginbot Mariam",
+    "month": 9,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
     "id": "ginbot-thomas",
     "name_am": "ግንቦት ቅዱስ ቶማስ",
     "name_en": "Ginbot St. Thomas",
@@ -331,6 +591,16 @@
     "annual": true,
     "saint_id": "st-michael",
     "major": true
+  },
+  {
+    "id": "sene-mariam",
+    "name_am": "ሰኔ ማርያም",
+    "name_en": "Sene Mariam",
+    "month": 10,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
   },
   {
     "id": "hamle-thaddeus",
@@ -373,6 +643,16 @@
     "major": true
   },
   {
+    "id": "hamle-mikael",
+    "name_am": "ሐምሌ ሚካኤል",
+    "name_en": "Hamle Mikael",
+    "month": 11,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
+  },
+  {
     "id": "hamle-gabriel",
     "name_am": "ሐምሌ ገብርኤል",
     "name_en": "Hamle St. Gabriel",
@@ -381,6 +661,36 @@
     "annual": true,
     "saint_id": "st-gabriel",
     "major": true
+  },
+  {
+    "id": "hamle-mariam",
+    "name_am": "ሐምሌ ማርያም",
+    "name_en": "Hamle Mariam",
+    "month": 11,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
+    "id": "hamle-merkorios",
+    "name_am": "ሐምሌ ቅዱስ መርቆሬዎስ",
+    "name_en": "Hamle St. Mercurius",
+    "month": 11,
+    "day": 25,
+    "annual": true,
+    "saint_id": "merkorios",
+    "major": false
+  },
+  {
+    "id": "nehase-mikael",
+    "name_am": "ነሐሴ ሚካኤል",
+    "name_en": "Nehase Mikael",
+    "month": 12,
+    "day": 12,
+    "annual": true,
+    "saint_id": "st-michael",
+    "major": false
   },
   {
     "id": "debre-tabor",
@@ -403,6 +713,16 @@
     "major": true
   },
   {
+    "id": "nehase-mariam",
+    "name_am": "ነሐሴ ማርያም",
+    "name_en": "Nehase Mariam",
+    "month": 12,
+    "day": 21,
+    "annual": true,
+    "saint_id": "st-mary",
+    "major": false
+  },
+  {
     "id": "nehase-tekle-haymanot",
     "name_am": "ነሐሴ ተክለ ሃይማኖት",
     "name_en": "Nehase Abune Tekle Haymanot",
@@ -411,6 +731,16 @@
     "annual": true,
     "saint_id": "tekle-haymanot",
     "major": true
+  },
+  {
+    "id": "nehase-uriel",
+    "name_am": "ነሐሴ ዑራኤል",
+    "name_en": "Nehase Uriel",
+    "month": 12,
+    "day": 27,
+    "annual": true,
+    "saint_id": "st-uriel",
+    "major": false
   },
   {
     "id": "pagume-rufael",
