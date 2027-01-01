@@ -35,6 +35,7 @@ from mekuteriya_backend.cleanup import CLEANUP_EVERY, run_cleanup
 from mekuteriya_backend.config import settings
 from mekuteriya_backend.crash_reports import start_crash_reports
 from mekuteriya_backend.database import get_db
+from mekuteriya_backend.keep_awake import keep_awake_forever, own_health_url
 from mekuteriya_backend.security import ServerBusy
 
 logging.basicConfig(
@@ -67,9 +68,12 @@ async def _cleanup_forever() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-    cleanup_task = asyncio.create_task(_cleanup_forever())
+    tasks = [asyncio.create_task(_cleanup_forever())]
+    if url := own_health_url():  # only on Render: a free server would fall asleep
+        tasks.append(asyncio.create_task(keep_awake_forever(url)))
     yield
-    cleanup_task.cancel()
+    for task in tasks:
+        task.cancel()
 
 
 docs = settings.api_docs

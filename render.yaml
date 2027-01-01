@@ -6,8 +6,9 @@ services:
     name: mekuteriya-api
     runtime: python
     # Free while people test it. For real users: "starter" or bigger. A free
-    # service sleeps when unused (the next request waits ~1 minute, longer
-    # than the app waits) and, as far as we know, cannot send email.
+    # service sleeps when unused (the next request waits ~1 minute); the server
+    # calls its own /health every 10 minutes to stay awake (keep_awake.py).
+    # As far as we know, a free service cannot send email.
     plan: free
     # uv installs the Python of .python-version (3.14) inside the project, so
     # the running service has it too.

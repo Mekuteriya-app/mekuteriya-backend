@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     # http://localhost(:[0-9]+)? to run the app in Chrome on your computer.
     # The phone app doesn't need it: unset (the default), browsers are refused.
     cors_origin_regex: str | None = None
+    # On Render, the server asks its own /health every 10 minutes, so the free
+    # plan never falls asleep (keep_awake.py). False turns that off.
+    keep_awake: bool = True
 
     @field_validator("jwt_secret")
     @classmethod
