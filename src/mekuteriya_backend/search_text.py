@@ -66,14 +66,36 @@ def query_words(query: str) -> list[str]:
     return meaningful or words
 
 
+# A field ready to compare: its Amharic skeletons and its Latin letters.
+Forms = tuple[tuple[str, ...], tuple[str, ...]]
+# A typed word ready to compare: its Amharic skeleton and its Latin spellings.
+WordForms = list[tuple[str, set[str]]]
+
+
+def field_forms(fields: Iterable[str | None]) -> Forms:
+    """[fields] made ready once, so a search does not redo it for each church."""
+    values = [f or "" for f in fields]
+    return tuple(skeleton(f) for f in values), tuple(latin_letters(f) for f in values)
+
+
+def word_forms(words: list[str]) -> WordForms:
+    """The typed [words] made ready once per search."""
+    out: WordForms = []
+    for word in words:
+        letters = latin_letters(word)
+        out.append((skeleton(word), _alike(letters) if letters else set()))
+    return out
+
+
+def forms_match(words: WordForms, forms: Forms) -> bool:
+    """Whether every word is found in one of the fields."""
+    am, en = forms
+    return all(
+        (a and any(a in f for f in am)) or any(s in f for s in spellings for f in en)
+        for a, spellings in words
+    )
+
+
 def matches(words: list[str], fields: Iterable[str | None]) -> bool:
     """Whether every word is found in one of [fields]."""
-    values = [f or "" for f in fields]
-    am = [skeleton(f) for f in values]
-    en = [latin_letters(f) for f in values]
-    for word in words:
-        a, letters = skeleton(word), latin_letters(word)
-        spellings = _alike(letters) if letters else set()
-        if not ((a and any(a in f for f in am)) or any(s in f for s in spellings for f in en)):
-            return False
-    return True
+    return forms_match(word_forms(words), field_forms(fields))

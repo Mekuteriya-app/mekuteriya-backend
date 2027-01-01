@@ -15,11 +15,11 @@ from sqlalchemy import event, select
 from sqlalchemy.orm import Session
 
 from mekuteriya_backend.models import Church, Saint
+from mekuteriya_backend.search_text import Forms, field_forms
 
 KEEP_FOR = 300.0  # seconds
 
-Words = tuple[str | None, ...]
-_kept: tuple[float, list[tuple[str, Words]]] | None = None
+_kept: tuple[float, list[tuple[str, Forms]]] | None = None
 
 
 def _forget(*_: object) -> None:
@@ -36,8 +36,8 @@ def forget_search_names(db: Session) -> None:
         event.listen(db, "after_commit", _forget)
 
 
-def names_to_search(db: Session) -> list[tuple[str, Words]]:
-    """(church id, its words), for each church the app shows."""
+def names_to_search(db: Session) -> list[tuple[str, Forms]]:
+    """(church id, its words made ready to compare), for each church the app shows."""
     global _kept
     now = time.monotonic()
     if _kept is not None and now - _kept[0] < KEEP_FOR:
@@ -52,8 +52,8 @@ def names_to_search(db: Session) -> list[tuple[str, Words]]:
         ).where(Church.hidden.is_(False))
     )
     names = [
-        (row.id, (row.name_am, row.name_en, row.area_am, row.area_en, row.city,
-                  *saints.get(row.dedicated_to, ())))
+        (row.id, field_forms((row.name_am, row.name_en, row.area_am, row.area_en, row.city,
+                              *saints.get(row.dedicated_to, ()))))
         for row in rows
     ]
     _kept = (now, names)

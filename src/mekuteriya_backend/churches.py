@@ -24,7 +24,7 @@ from mekuteriya_backend.schemas import (
     Localized,
 )
 from mekuteriya_backend.search_cache import names_to_search
-from mekuteriya_backend.search_text import matches, query_words
+from mekuteriya_backend.search_text import forms_match, query_words, word_forms
 
 router = APIRouter(prefix="/churches", tags=["churches"])
 
@@ -218,7 +218,8 @@ def search(
     if not words:
         return []
     # Only the words are compared here: whole churches are read just for the ones found.
-    found = [church_id for church_id, fields in names_to_search(db) if matches(words, fields)]
+    ready = word_forms(words)
+    found = [church_id for church_id, forms in names_to_search(db) if forms_match(ready, forms)]
     if not found:
         return []
     found = found[:2000]  # "st" alone matches nearly every church: enough to sort
